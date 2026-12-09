@@ -1,0 +1,233 @@
+# Bust A Groove Ultimate — port Linux em desenvolvimento
+
+Este diretório contém a imagem norte-americana de **Bust A Groove 2** para
+PlayStation, não o código-fonte do jogo. O objetivo é criar um port Linux que
+preserve o ritmo e a precisão dos comandos. A primeira meta jogável é completar
+uma música; o primeiro jogo e a seleção conjunta de personagens e cenários
+dependem da imagem do primeiro jogo, que será fornecida mais tarde.
+
+## Estado verificado
+
+- Disco `MODE2/2352`, uma trilha, 260.379 setores; SHA-256 da imagem:
+  `b0384d6210808da733275f3909947ac990ee13e73748df51cdf8ac7b70814d30`.
+- Executável `SLUS_011.59` no formato `PS-X EXE`, entrada `0x80038270`.
+- `BUST2.BIN`: 501 entradas `DF2_` válidas, sendo 494 `DFS_`, 5 `DBI_` e
+  2 `BPE_`. Os `DFS_` contêm 1.467 recursos indexados; 750 têm assinatura TIM.
+- O decodificador de prévia leu 712 imagens TIM desenháveis. As outras 38 são
+  blocos de paleta sem pixels. O disco também contém 24 arquivos de áudio XA
+  de evento, quatro XA adicionais e um vídeo STR de abertura.
+
+O manifesto [analysis/disc_manifest.json](analysis/disc_manifest.json) contém
+apenas metadados: offsets, tamanhos, assinaturas e nomes do sistema de arquivos.
+Nenhum recurso do jogo foi copiado para o projeto.
+
+## Ferramentas locais
+
+```bash
+python3 tools/inspect_disc.py 'Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue' \
+  scan --output analysis/disc_manifest.json
+python3 -m unittest discover -s tests -v
+```
+
+Para inspecionar um recurso TIM localmente, sem acrescentá-lo ao projeto:
+
+```bash
+python3 tools/inspect_disc.py 'Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue' \
+  extract 0 --child 0 --output /tmp/bag2-first.tim
+python3 tools/tim_to_png.py /tmp/bag2-first.tim /tmp/bag2-first.png
+```
+
+Os formatos `DF2_/DFS_` e `BPE_` estão descritos no
+[PSX-SPX](https://psx-spx.consoledev.net/dev/ps1/cdr/cdromfileformats/archives/).
+O extrator lê apenas setores ISO Form 1; áudio XA e vídeo STR não são tratados
+como arquivos comuns de 2.048 bytes por setor. Os arquivos `BPE_` ainda não
+são descomprimidos.
+
+## Port Linux: estado atual
+
+O [PSXRecomp](https://github.com/RetroPortingToolKit/psxrecomp) está baixado
+em `psxrecomp/` e fixado na revisão registrada em
+[framework_pins.txt](framework_pins.txt). O projeto foi configurado em
+[game.toml](game.toml) e [CMakeLists.txt](CMakeLists.txt), pois o script
+`tools/new_project_layout/setup_project.sh` citado na documentação do framework
+não existe nesta revisão. O probe do framework encontrou 632 sementes de função
+e a geração produziu 79 arquivos C a partir do executável `SLUS_011.59`.
+
+O build Linux terminou e criou `build-release/Bust_A_Groove_2_Recompiled`.
+Um teste sem janela avançou além da BIOS até a demonstração de combate: o
+contador superou 7.000 quadros e uma captura local mostrou personagens,
+cenário e placar. O backend OpenGL também inicializou na GPU local com resolução
+interna 4×. Nele, o mixer processou áudio XA e entregou amostras não nulas ao
+dispositivo a 44,1 kHz, com zero underruns no trecho observado. Houve 71.366
+frames de áudio descartados no início da sessão; o contador não aumentou entre
+os quadros 437 e 2.790. É preciso determinar seu
+efeito na sincronização antes de afirmar precisão musical.
+
+O roteiro [tests/stage1_smoke.input](tests/stage1_smoke.input) confirmou
+visualmente o caminho `1 Player Game → Heat → Normal → Stage 1`. Rode
+`tools/smoke_stage1.sh` em uma sessão gráfica para reproduzir a captura; a
+imagem `analysis/stage1_smoke/frame_007300.png` mostra a primeira fase com
+Heat e Hiro. O teste encerra no quadro 7.502; ele verifica navegação e carga
+da fase. `tools/smoke_stage1.sh --long` executa a música inteira: a captura
+do quadro 15.000 mostrou a tela “You Lose”, esperada sem comandos de dança,
+e o processo saiu sem travar.
+
+Para reproduzir a preparação em outra máquina Linux com CMake, Ninja,
+compilador C/C++ e SDL3:
+
+```bash
+git clone --recurse-submodules https://github.com/RetroPortingToolKit/psxrecomp.git psxrecomp
+git -C psxrecomp checkout 3b68616cb5ae6cf61b8530edaf317006d41115aa
+git -C psxrecomp submodule update --init --recursive
+git -C psxrecomp apply ../patches/psxrecomp-ascii-patch.diff
+git clone https://github.com/RetroPortingToolKit/recomp-ui.git recomp-ui
+git -C recomp-ui checkout 5c4af8d103678a9a21ed56abc5351fed6353cfd8
+bash psxrecomp/tools/ci/vendor_deps.sh psx_libwebp
+python3 psxrecomp/tools/new_project_layout/probe_disc.py \
+  'Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue' \
+  --write-game-toml game.toml --write-seeds seeds/ghidra_funcs.txt \
+  --disc-rel 'Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue' \
+  --out-dir disc --players 2 --display-name 'Bust A Groove 2'
+python3 psxrecomp/psxrecomp_cli.py generate --config game.toml \
+  --project-root . --disc 'Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue'
+CMAKE_BUILD_PARALLEL_LEVEL=2 python3 psxrecomp/psxrecomp_cli.py rebuild \
+  --config game.toml --project-root . --build-dir build-release \
+  --no-pgo --no-toolchain-download
+# Menus traduzidos em imagem e teclas do teclado nos ícones
+# (requer ImageMagick e Liberation Sans):
+python3 tools/translate_images.py
+python3 tools/keyboard_prompts.py
+```
+
+Para abrir o executável com o disco local:
+
+```bash
+./build-release/Bust_A_Groove_2_Recompiled --no-launcher \
+  --game "$PWD/game.toml" --renderer opengl \
+  --disc 'Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue'
+```
+
+O teste sem janela usa `--headless --renderer software`; seu contador de quadros
+não mede a cadência da apresentação na janela. O OpenGL apresentou o jogo na
+cadência original de 59,94 Hz num monitor de 165 Hz.
+
+## Opções de vídeo, geometria 3D e idioma
+
+O build inclui a interface do [Recomp UI](https://github.com/RetroPortingToolKit/recomp-ui)
+(revisão em [framework_pins.txt](framework_pins.txt)) e o runtime com PGXP.
+Sem `--no-launcher`, o executável abre um launcher com resolução interna,
+tamanho da janela, tela cheia, filtros e idioma. Durante o jogo, o menu do
+runtime oferece resolução interna, escala da janela, **PGXP precision**,
+antialiasing, filtro CRT, suavização, filtragem de textura e dithering.
+
+```bash
+./build-release/Bust_A_Groove_2_Recompiled \
+  --game "$PWD/game.toml" --disc 'Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue'
+```
+
+**Geometria 3D.** `[video] geometry_correction = true` em [game.toml](game.toml)
+ativa o PGXP por padrão: os vértices dos modelos deixam de “tremer” e as
+texturas usam correção de perspectiva. `tools/compare_geometry.py --geom 0|1`
+captura a mesma fase em 4× com a correção desligada ou ligada. Com ela ligada,
+362.401 triângulos saíram com posição precisa, 13 mistos e 2.739 nativos
+(>99% corrigidos); as capturas em `analysis/geometry_probe/` não mostraram
+fissuras nos modelos. O culling continua o do jogo original.
+
+**Tela cheia.** `./jogar.sh` abre o jogo direto em tela cheia sem bordas
+(`--janela` para janela, `--exclusivo` para tela cheia exclusiva). O executável
+aceita `--fullscreen`, `--exclusive-fullscreen` e `--windowed`, que valem só
+naquela execução e têm prioridade sobre `settings.toml` e o launcher. A escolha
+permanente fica no launcher (Settings › Display › Fullscreen) ou no menu do
+jogo; Alt+Enter alterna durante a partida.
+
+**Português — textos.** [translations/bust2_ptbr.toml](translations/bust2_ptbr.toml)
+traduz 68 textos desenhados com a fonte do jogo: 34 no executável
+(carregamento, fase, cartão de memória, controle) e 34 nos overlays da seleção
+de personagem (HOMEM/MULHER, ALT, PES, B/C/Q), da partida (FASE, CONTINUAR?,
+REPETIR, SAIR, PONTOS, PLACAR, COMBO FINAL...) e das opções (OPCOES DE SOM,
+VOL. MUSICA, EFEITO, VIBRACAO, SALVAR, CARREGAR, AUTO SALVAR). Cada troca confere o texto
+original antes de escrever e é desfeita ao voltar para o inglês. O campo
+`room` diz quantos bytes o rótulo ocupa até o próximo; o runtime confere esse
+espaço inteiro (texto original + NULs) e só então usa a folga. Por isso, um
+overlay que reutiliza o mesmo endereço para outra string não é alterado. A
+fonte não tem acentos, então o texto fica sem acento. AGE ficou em inglês:
+não há tradução de três letras.
+
+**Português — imagens.** Os menus desenhados como imagens (TIM de 4 bits)
+são traduzidos por `python3 tools/translate_images.py`, que lê o disco local
+e gera `translations/bust2_ptbr_images.toml` (ignorado pelo git, pois deriva
+da arte do jogo). O runtime aplica cada imagem quando o jogo a envia à VRAM,
+depois de conferir que os pixels são os originais.
+
+- Menu principal e opções: as palavras em português são montadas com as
+  **letras grafite originais**, recortadas das próprias imagens ("1 jogador",
+  "treino", "ver danca", "som", "cartao", "ler dados", "salvar"). O "j" foi
+  composto do "i" com a cauda do "y". "auto save" virou "salvar", porque uma
+  expressão com "auto" não cabe na largura do item.
+- Demais telas (as fontes não têm as letras necessárias): o texto é gerado com
+  Liberation Sans Bold e pintado com os índices da paleta original, conforme a
+  distância até a borda da letra e a linha do preenchimento. Assim contorno,
+  degradê e fundo do painel vêm da arte do jogo: "Escolha a fase / o
+  personagem", COMANDO / FACIL / MISTO, TIPO DE COMANDO, Jogador 1/2 (o
+  vencedor no modo 2 jogadores: "Jogador 1 Venceu"), Fim de Jogo, Empate,
+  Venceu, Vai!, Prontos?, Voce Perdeu (e "Voce Venceu", que reaproveita o
+  mesmo "Voce"), Pontos,
+  CARTAO DE MEMORIA, CANCELAR, SAIR, LIG/DESL/ESTEREO/SIM/NAO.
+- Permanecem em inglês, de propósito: nomes de personagens e músicas, logotipos,
+  Cool/Chillin'/Freeze/Fever (níveis de dança) e "Fever Time", COMBO,
+  Ranking, OK, ON/MONO,
+  os nomes de efeitos sonoros (GREAT, SWISH, BLOCK),
+  textos de cenário e os textos japoneses que sobraram no disco.
+- Cada palavra fica sobre a palavra original (centralizada, ou à esquerda nos
+  títulos das opções), porque o jogo desenha o sprite com a largura dela; a
+  ferramenta recusa traduções mais largas. "You Lose" e "Win/Go!" são sprites
+  separados, por isso cada palavra traduzida fica na área da sua original.
+- `--preview DIR` grava PNGs ampliados (EN/PT) para revisão; `--inspect NOME`
+  mostra os segmentos de letra de uma imagem.
+
+Escolha o idioma no launcher ou force-o com `PSX_LANG=pt_br`.
+`tests/test_translation.py` confere a tabela de textos contra o executável.
+
+**Teclas do teclado nos ícones.** Quando o jogador 1 usa o teclado, os ícones
+✕ ○ □ △ viram teclas com a letra atribuída a cada botão em `keybinds.ini`
+(padrão: X, S, Z, A), na cor do botão original. Isso vale nos comandos da
+partida e nos avisos "✕ OK / △ SAIR" dos menus. As setas continuam iguais,
+porque no teclado também são as setas. A troca segue o **último dispositivo
+usado**: uma tecla mostra as teclas, um botão do controle traz de volta os
+símbolos do PlayStation. A mudança é imediata, inclusive na tela aberta, e
+independe do idioma. Para fixar um modo: `PSX_PROMPTS=keyboard` ou
+`PSX_PROMPTS=controller`. Só teclas de uma letra ou dígito cabem num ícone; um
+botão ligado a outra tecla (Return, Shift...) mantém o símbolo.
+
+As teclas são geradas por `python3 tools/keyboard_prompts.py` a partir do disco
+local, em `translations/keyboard_prompts.toml` (ignorado pelo git). São uma
+variante por letra e dígito, desenhada com os índices de paleta do próprio
+ícone; o runtime escolhe a variante da tecla atribuída no momento. Os pequenos
+símbolos ✕○△□ da fonte do sistema não foram trocados, porque nenhum texto
+visto no jogo os usa.
+
+## Medição dos comandos e da música
+
+O [relatório de temporização](TIMING_REPORT.md) registra uma varredura
+reproduzível na primeira fase. Um pulso de CIRCLE de apenas um quadro pontuou
+em todos os quadros 58 a 68 da mesma batida; 62 a 64 deram a maior pontuação
+(330, contra 300 nas bordas). O primeiro quadro visual modificado apareceu
+11 quadros depois do pulso central, por causa da animação de pontuação do jogo.
+Uma captura PCM de 20,017 s ficou a 3,3 ms da duração nominal dos 1.200
+quadros correspondentes, sem blocos de silêncio de 100 ms.
+
+O buffer padrão do framework era 180 ms. Com `[audio] buffer_ms = 60` em
+[game.toml](game.toml), a reprodução ao vivo ficou entre 38 e 69 ms em 4×,
+sem underruns ou descartes nos dez segundos medidos. O teste de áudio usou
+`--hidden-window`, portanto não exibiu imagem no monitor. Para jogar com a
+janela visível, use o comando acima sem essa opção. Se outra máquina tiver
+estalos de áudio, aumente `buffer_ms` em passos de 10–20 ms e repita a medição.
+
+O próximo marco é vencer uma música com controle real e comparar a
+sincronização acústica com a execução original. Só depois faz sentido elevar
+a taxa de apresentação sem acelerar a lógica musical.
+
+As imagens e recursos dos jogos são insumos locais do usuário e não devem ser
+incluídos em uma distribuição do port. O PSXRecomp usa licença
+[PolyForm Noncommercial](https://github.com/RetroPortingToolKit/psxrecomp/blob/master/LICENSE),
+o que deve ser considerado antes de qualquer publicação.

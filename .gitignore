@@ -1,0 +1,34 @@
+# Locally supplied game media and any extracted proprietary resources.
+Bust A Groove 2 (USA)/
+extracted/
+
+# Local Python and build outputs.
+__pycache__/
+*.pyc
+build/
+build-release/
+disc/
+generated/
+psxrecomp/
+saves/
+overlay_cache/
+analysis/*.log
+analysis/*.png
+analysis/*_capture/
+analysis/stage1_smoke/
+analysis/stage1_long/
+analysis/timing_probe/
+
+# Generated from the local disc by tools/translate_images.py (derived artwork).
+translations/bust2_ptbr_images.toml
+
+# Generated from the local disc by tools/keyboard_prompts.py (derived artwork).
+translations/keyboard_prompts.toml
+
+# External checkout (cloned by the setup steps in the README).
+recomp-ui/
+
+# Local run reports, probes with machine paths, and game screenshots.
+psx_last_run_report.json
+analysis/psxrecomp_disc_probe.json
+analysis/geometry_probe/

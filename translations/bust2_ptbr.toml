@@ -1,0 +1,390 @@
+# Verified NUL-terminated ASCII strings in the SLUS-01159 resident executable.
+# The game's font does not provide reliable accented Latin glyphs, so the
+# Portuguese replacements intentionally use unaccented uppercase text.
+schema = 1
+
+[[ascii_patch]]
+addr = 0x800103ac
+src = "PUSH x BUTTON"
+pt_br = "APERTE x"
+
+[[ascii_patch]]
+addr = 0x80010a34
+src = "NOW LOADING"
+pt_br = "CARREGANDO"
+
+[[ascii_patch]]
+addr = 0x80010a44
+src = "DEMONSTRATION"
+pt_br = "DEMONSTRACAO"
+
+[[ascii_patch]]
+addr = 0x80010a64
+src = "MISS"
+pt_br = "ERRO"
+
+[[ascii_patch]]
+addr = 0x80010a6c
+src = "MEMORY CARD"
+pt_br = "CARTAO"
+
+[[ascii_patch]]
+addr = 0x80010a78
+src = "MEMORY CARD HAS BEEN PLACED INTO"
+pt_br = "CARTAO DE MEMORIA FOI INSERIDO"
+
+[[ascii_patch]]
+addr = 0x80010abc
+src = "DO YOU WANT TO CONTINUE THE SAVE ?"
+pt_br = "DESEJA CONTINUAR SALVANDO?"
+
+[[ascii_patch]]
+addr = 0x80010ae0
+src = "NO BLOCKS ARE AVAILABLE"
+pt_br = "SEM BLOCOS DISPONIVEIS"
+
+[[ascii_patch]]
+addr = 0x80010af8
+src = "1 BLOCK IS REQUIRED TO SAVE THIS GAME"
+pt_br = "1 BLOCO E NECESSARIO PARA SALVAR"
+
+[[ascii_patch]]
+addr = 0x80010b20
+src = "SAVE OK !"
+pt_br = "SALVO!"
+
+[[ascii_patch]]
+addr = 0x80010b2c
+src = "SAVING DATA TO MEMORY CARD"
+pt_br = "SALVANDO DADOS NO CARTAO"
+
+[[ascii_patch]]
+addr = 0x80010b48
+src = "YOUR PREVIOUSLY SAVED GAME ?"
+pt_br = "O JOGO SALVO ANTERIORMENTE?"
+
+[[ascii_patch]]
+addr = 0x80010b68
+src = "DO YOU WANT TO OVERWRITE"
+pt_br = "DESEJA SOBRESCREVER"
+
+[[ascii_patch]]
+addr = 0x80010b84
+src = "SAVE DATA ?"
+pt_br = "O SAVE?"
+
+[[ascii_patch]]
+addr = 0x80010b90
+src = "FORMAT OK !"
+pt_br = "FORMATADO!"
+
+[[ascii_patch]]
+addr = 0x80010b9c
+src = "FAILED TO LOAD"
+pt_br = "ERRO AO LER"
+
+[[ascii_patch]]
+addr = 0x80010bac
+src = "DO YOU WANT TO CONTINUE THE LOAD ?"
+pt_br = "DESEJA CONTINUAR CARREGANDO?"
+
+[[ascii_patch]]
+addr = 0x80010bd0
+src = "MEMORY CARD HAS BEEN REMOVED"
+pt_br = "CARTAO DE MEMORIA REMOVIDO"
+
+[[ascii_patch]]
+addr = 0x80010bf0
+src = "LOADING DATA FROM MEMORY CARD"
+pt_br = "LENDO DADOS DO CARTAO"
+
+[[ascii_patch]]
+addr = 0x80010c10
+src = "LOAD DATA ?"
+pt_br = "CARREGAR?"
+
+[[ascii_patch]]
+addr = 0x80010c1c
+src = "FORMATTING MEMORY CARD"
+pt_br = "FORMATANDO CARTAO"
+
+[[ascii_patch]]
+addr = 0x80010c34
+src = "PUSH e BUTTON"
+pt_br = "APERTE e"
+
+[[ascii_patch]]
+addr = 0x80010c44
+src = "DO YOU WISH TO FORMAT ?"
+pt_br = "DESEJA FORMATAR?"
+
+[[ascii_patch]]
+addr = 0x80010c5c
+src = "MEMORY CARD IS UNFORMATTED"
+pt_br = "CARTAO SEM FORMATACAO"
+
+[[ascii_patch]]
+addr = 0x80010c78
+src = "FAILED TO SAVE"
+pt_br = "ERRO AO SALVAR"
+
+[[ascii_patch]]
+addr = 0x80010c88
+src = "NO BUST A GROOVE2 SAVES FOUND"
+pt_br = "NENHUM SAVE ENCONTRADO"
+
+[[ascii_patch]]
+addr = 0x80010ca8
+src = "LOAD OK !"
+pt_br = "CARREGADO"
+
+[[ascii_patch]]
+addr = 0x80010cb4
+src = "ACCESS ERROR"
+pt_br = "ERRO ACESSO"
+
+[[ascii_patch]]
+addr = 0x80010cc4
+src = "MEMORY CARD IS NOT INSERTED"
+pt_br = "CARTAO NAO INSERIDO"
+
+[[ascii_patch]]
+addr = 0x80010d94
+src = "STAGE"
+pt_br = "FASE"
+
+[[ascii_patch]]
+addr = 0x80010ddc
+src = "CANCEL"
+pt_br = "VOLTAR"
+
+[[ascii_patch]]
+addr = 0x80010dec
+src = "CONTROLLER"
+pt_br = "CONTROLE"
+
+[[ascii_patch]]
+addr = 0x80010df8
+src = "REMOVED"
+pt_br = "SOLTO"
+
+# `room` = bytes the label owns (text + NUL padding up to the next label).
+# The runtime checks the whole room before writing, so overlays that reuse
+# these addresses for other strings are left untouched.
+
+# ---- Executable
+
+[[ascii_patch]]
+addr = 0x80010de4
+src = "QUIT"
+pt_br = "SAIR"
+
+# ---- Character select overlay (loaded at 0x8008f6xx while choosing a dancer)
+
+[[ascii_patch]]
+addr = 0x8008f6d4
+src = "RANDOM"
+pt_br = "SORTEIO"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f744
+src = "MALE"
+pt_br = "HOMEM"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f74c
+src = "FEMALE"
+pt_br = "MULHER"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f758
+src = "HGT"
+pt_br = "ALT"
+room = 4
+
+[[ascii_patch]]
+addr = 0x8008f75c
+src = "WGT"
+pt_br = "PES"
+room = 4
+
+[[ascii_patch]]
+addr = 0x8008f764
+src = "W"
+pt_br = "C"
+room = 4
+
+[[ascii_patch]]
+addr = 0x8008f768
+src = "H"
+pt_br = "Q"
+room = 4
+
+# ---- Stage overlay (same addresses, loaded during a song and on the result screen)
+
+[[ascii_patch]]
+addr = 0x8008f75c
+src = "STAGE "
+pt_br = "FASE "
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f768
+src = "CONTINUE?"
+pt_br = "CONTINUAR?"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f774
+src = "RETRY"
+pt_br = "REPETIR"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f77c
+src = "QUIT"
+pt_br = "SAIR"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f784
+src = "CONTOROLLER"
+pt_br = "CONTROLE"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f790
+src = "CONTROLLER"
+pt_br = "CONTROLE"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f79c
+src = "REMOVED"
+pt_br = "DESLIG."
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f7fc
+src = "LEVEL"
+pt_br = "NIVEL"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f804
+src = "POINTS"
+pt_br = "PONTOS"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f80c
+src = "REST TIMES"
+pt_br = "RESTAM"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f818
+src = "RESULT"
+pt_br = "PLACAR"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f820
+src = "FINISH COMBO"
+pt_br = "COMBO FINAL"
+room = 16
+
+[[ascii_patch]]
+addr = 0x8008f830
+src = "DANCE RATE"
+pt_br = "TAXA DANCA"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f840
+src = "JUST COMMAND RATE"
+pt_br = "COMANDOS EXATOS"
+room = 20
+
+[[ascii_patch]]
+addr = 0x8008f854
+src = "RETRY"
+pt_br = "REPETIR"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f85c
+src = "QUIT"
+pt_br = "SAIR"
+
+# Options overlay (sound / memory card menus), same address range as the
+# char-select and stage overlays: each entry only applies to its own text.
+
+[[ascii_patch]]
+addr = 0x8008f76c
+src = "SOUND OPTION"
+pt_br = "OPCOES DE SOM"
+room = 16
+
+[[ascii_patch]]
+addr = 0x8008f77c
+src = "MEMORY CARD"
+pt_br = "CARTAO"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f788
+src = "VIBRATION"
+pt_br = "VIBRACAO"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f794
+src = "SOUND"
+pt_br = "SOM"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f79c
+src = "BGM VOLUME"
+pt_br = "VOL. MUSICA"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f7a8
+src = "BGM TEST"
+pt_br = "MUSICA"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f7b4
+src = "SE VOLUME"
+pt_br = "VOL. EFEITO"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f7c0
+src = "SE TEST"
+pt_br = "EFEITO"
+room = 8
+
+[[ascii_patch]]
+addr = 0x8008f7c8
+src = "SAVE DATA"
+pt_br = "SALVAR"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f7d4
+src = "LOAD DATA"
+pt_br = "CARREGAR"
+room = 12
+
+[[ascii_patch]]
+addr = 0x8008f7e0
+src = "AUTO SAVE"
+pt_br = "AUTO SALVAR"
+room = 12

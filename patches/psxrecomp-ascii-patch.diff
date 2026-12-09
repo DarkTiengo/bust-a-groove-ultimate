@@ -1,0 +1,442 @@
+diff --git a/runtime/include/text_xlate.h b/runtime/include/text_xlate.h
+index 7cc42900..0a50651f 100644
+--- a/runtime/include/text_xlate.h
++++ b/runtime/include/text_xlate.h
+@@ -76,6 +76,12 @@ void text_xlate_set_language(const char* language);
+  * no patches are loaded or the language is off. */
+ void text_xlate_vram_upload(int x, int y, int w, int h);
+ 
++/* Keyboard button prompts (translations/*.toml [[key_patch]]): the key letter
++ * bound to Cross, Circle, Square and Triangle, packed low byte first, while
++ * player 1 plays on the keyboard; 0 shows the controller icons. Cheap: the
++ * swap itself happens on the emulation thread at the next check. */
++void text_xlate_set_prompt_keys(uint32_t keys);
++
+ /* Debug-server surface (observability; no log files — Rule 3). subcmd:
+  *   "stats"   -> counters (calls, hits, distinct captured, table size, lang)
+  *   "dump"    -> JSON array of every captured record {hash, addr, pc, len,
+diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
+index 5360ac7c..153b1372 100644
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -1545,6 +1545,7 @@ static int           g_headless       = 0;   /* debug/CI frontend: no SDL window
+  * presentation features without putting a window on the desktop; drive it
+  * over TCP like --headless. */
+ static int           g_hidden_window  = 0;
++static int           g_cli_fullscreen = -1; /* --windowed/--fullscreen/--exclusive-fullscreen; -1 = not given */
+ static int           g_headless_opengl = 0;   /* explicit GL validation; fail instead of fallback */
+ static SDL_Window*   s_headless_gl_window = nullptr; /* separate from the host input/present window */
+ 
+@@ -7202,6 +7203,41 @@ static int capture_host_layer_pad(PsxNetPad* out, uint16_t word,
+     return 1;
+ }
+ 
++/* Button prompts follow the device player 1 used last: a keyboard press shows
++ * the bound keys on the game's button icons, a controller press brings the
++ * PlayStation symbols back. PSX_PROMPTS=keyboard|controller pins either one.
++ * Only single-letter/digit keys can be drawn on an icon; a button bound to
++ * any other key ('?') keeps its symbol. */
++static void note_prompt_device(const PlayerInput& p, uint16_t device_btn,
++                               uint16_t keyboard_btn) {
++    static int s_forced = -1;  /* -1 unread, 0 auto, 1 keyboard, 2 controller */
++    static int s_last = 0;
++    if (s_forced < 0) {
++        const char* env = std::getenv("PSX_PROMPTS");
++        s_forced = !env ? 0 : !std::strcmp(env, "keyboard") ? 1
++                 : !std::strcmp(env, "controller") ? 2 : 0;
++    }
++    const bool pad = p.kind == 2 && p.handle;
++    if (!s_last) s_last = pad ? 2 : 1;
++    if (keyboard_btn != 0xFFFFu) s_last = 1;
++    else if (pad && device_btn != 0xFFFFu) s_last = 2;
++    else if (!pad) s_last = 1;
++    const int use = s_forced ? s_forced : s_last;
++    uint32_t keys = 0;
++    if (use == 1) {
++        static const int kButtons[4] = { PSX_KB_CROSS, PSX_KB_CIRCLE,
++                                         PSX_KB_SQUARE, PSX_KB_TRIANGLE };
++        for (int i = 0; i < 4; ++i) {
++            const char* name = SDL_GetScancodeName(psx_keybinds_get_button(1, kButtons[i]));
++            char c = '?';
++            if (name && name[0] && !name[1] && std::isalnum((unsigned char)name[0]))
++                c = (char)std::toupper((unsigned char)name[0]);
++            keys |= (uint32_t)(uint8_t)c << (8 * i);
++        }
++    }
++    text_xlate_set_prompt_keys(keys);
++}
++
+ /* host_view: the port's host pad before presentation, for a title pad
+  * transform (PadExtHooks.host_pad): real sticks and buttons without the
+  * digital stick->D-pad fold, whatever the configured mode; type unchanged. */
+@@ -7280,10 +7316,16 @@ static int capture_pad_slot_view(int s, PsxNetPad* out, bool guarded,
+                               : (uint16_t)0xFFFF;
+     /* kind==1 already consumed the binds inside pad_buttons_for — ANDing the
+      * same word twice is idempotent, so this stays a plain source check. */
+-    if (src.keybinds)
+-        btn &= pad_from_keyboard(player);
++    const uint16_t device_btn = btn;
++    const uint16_t keyboard_btn = src.keybinds ? pad_from_keyboard(player)
++                                               : (uint16_t)0xFFFF;
++    btn &= keyboard_btn;
+     if (src.all_pads)
+         btn &= dev_all_controllers_buttons(suppress_stick);
++    if (s == 0 && !host_view)
++        note_prompt_device(p, p.kind == 1 ? (uint16_t)0xFFFF : device_btn,
++                           p.kind == 1 ? (uint16_t)(device_btn & keyboard_btn)
++                                       : keyboard_btn);
+ 
+     /* Analog axes. ANALOG and plugin-selected analog feed the raw stick only;
+      * the D-pad is never folded in, matching a real DualShock, which keeps
+@@ -19620,6 +19662,12 @@ int main(int argc, char** argv) {
+         } else if (std::strcmp(argv[i], "--hidden-window") == 0) {
+             g_hidden_window = 1;
+             force_no_launcher = true;
++        } else if (std::strcmp(argv[i], "--windowed") == 0) {
++            g_cli_fullscreen = 0;
++        } else if (std::strcmp(argv[i], "--fullscreen") == 0) {
++            g_cli_fullscreen = 1;   /* borderless desktop fullscreen */
++        } else if (std::strcmp(argv[i], "--exclusive-fullscreen") == 0) {
++            g_cli_fullscreen = 2;
+         } else if (psx_capture_parse_arg(argc, argv, &i)) {
+             /* --capture-out/-size/-from/-to/-every/-format/-wav,
+              * --input-script, --load-state, --exit-at-frame: unattended
+@@ -23119,6 +23167,9 @@ session_reboot:
+             win_flags |= PSX_SDL_WINDOW_HIGH_DENSITY;
+     }
+     if (g_video_renderer == 2) win_flags |= SDL_WINDOW_VULKAN;
++    /* --windowed/--fullscreen/--exclusive-fullscreen: the command line wins
++     * over game.toml, settings.toml and the launcher, for this run only. */
++    if (g_cli_fullscreen >= 0) g_fullscreen = g_cli_fullscreen;
+     if (g_hidden_window) {
+         win_flags &= ~(Uint32)SDL_WINDOW_SHOWN;
+         win_flags |= SDL_WINDOW_HIDDEN;
+diff --git a/runtime/src/text_xlate.cpp b/runtime/src/text_xlate.cpp
+index 4ad00428..c85c3a8a 100644
+--- a/runtime/src/text_xlate.cpp
++++ b/runtime/src/text_xlate.cpp
+@@ -11,6 +11,7 @@
+ #include <cstdlib>
+ #include <string>
+ #include <vector>
++#include <map>
+ #include <unordered_map>
+ #include <unordered_set>
+ #include <mutex>
+@@ -376,6 +377,19 @@ struct VramPatch {
+     uint64_t              applied = 0;   // times applied (per-upload re-apply)
+ };
+ 
++// Input-prompt patch: a button icon (Cross/Circle/Square/Triangle) with one
++// pre-rendered keyboard keycap per key letter. While player 1 is playing on the
++// keyboard, the keycap for the key currently bound to that button replaces the
++// icon; switching back to a controller restores the original pixels. Same
++// verify-before-write rule as VramPatch, independent of the text language.
++struct KeyPatch {
++    int                   x = 0, y = 0, w = 0, h = 0;
++    int                   button = 0;    // 0 cross, 1 circle, 2 square, 3 triangle
++    std::vector<uint16_t> src;           // original icon pixels, w*h
++    std::map<char, std::vector<uint16_t>> keys; // bound key letter -> keycap pixels
++    uint64_t              applied = 0;
++};
++
+ // Table-driven message record. Some UI text is addressed through a POINTER
+ // TABLE the renderer indexes internally — e.g. Tsumu's memory-card dialogs:
+ // show_card_dialog(id) loads table[id] and draws it, so the string pointer is
+@@ -396,6 +410,18 @@ struct MsgInplace {
+     bool                 patched = false;
+ };
+ 
++// Fixed NUL-terminated ASCII labels in a resident executable. Each patch is
++// address- and content-guarded, length-bounded, and reversible when the player
++// switches back to the original language. This covers Latin-font titles whose
++// strings do not qualify for the Shift-JIS draw-call hook.
++struct AsciiPatch {
++    uint32_t addr = 0;
++    std::string src;
++    std::string rep;
++    uint32_t room = 0;      // bytes owned by the label: src + NUL padding
++    uint64_t applied = 0;
++};
++
+ const EncodingProfile* g_prof = &kShiftJisProfile;
+ 
+ std::unordered_map<uint64_t, TableEntry> g_table;      // hash -> translation
+@@ -404,8 +430,17 @@ std::vector<GlyphLabel>                  g_glyph_labels;// per-glyph RAM patches
+ std::atomic<int>                         g_glyph_pending{0}; // unpatched count (0 => idle)
+ std::vector<VramPatch>                   g_vram_patches; // pre-rendered strip patches
+ std::atomic<int>                         g_vram_patch_n{0};  // count (0 => upload hook idle)
++std::vector<KeyPatch>                    g_key_patches;  // keyboard prompt icons
++std::atomic<int>                         g_key_patch_n{0};
++// Requested prompt keys: one letter per button (cross, circle, square,
++// triangle) packed low byte first; 0 = controller prompts. g_prompt_active is
++// what VRAM currently shows (guarded by g_mtx).
++std::atomic<uint32_t>                    g_prompt_keys{0};
++uint32_t                                 g_prompt_active = 0;
+ std::vector<MsgInplace>                  g_msg_inplace; // table-driven message RAM patches
+ std::atomic<int>                         g_msg_inplace_pending{0}; // unpatched count (0 => idle)
++std::vector<AsciiPatch>                  g_ascii_patches;
++std::atomic<bool>                        g_string_apply_armed{false};
+ // Card-manager messages are packed into NUL-terminated *chunks*; within a chunk,
+ // distinct messages (each with its own pointer-table entry) are separated ONLY by
+ // runs of the fullwidth space (0x8140), with no terminator between them. The
+@@ -477,14 +512,61 @@ std::vector<uint16_t> hex_to_halfwords(const std::string& hex) {
+     return hw;
+ }
+ 
++bool printable_ascii(const std::string& value) {
++    for (unsigned char c : value)
++        if (c < 0x20 || c > 0x7e) return false;
++    return true;
++}
++
++// A label owns `room` bytes: the text followed by NULs up to the next label.
++// Matching checks the whole room, so a translation may use the padding the
++// original left free without ever touching a neighbouring string.
++bool ascii_patch_matches(uint8_t* ram, const AsciiPatch& p, bool replacement) {
++    const std::string& want = replacement ? p.rep : p.src;
++    if (!va_in_ram(p.addr) || !va_in_ram(p.addr + p.room - 1)) return false;
++    for (uint32_t i = 0; i < p.room; ++i) {
++        const uint8_t expected = i < want.size() ? (uint8_t)want[i] : 0;
++        if (grb(ram, p.addr + i) != expected) return false;
++    }
++    return true;
++}
++
++void ascii_patch_write(uint8_t* ram, const AsciiPatch& p, const std::string& text) {
++    for (uint32_t i = 0; i < p.room; ++i)
++        gwb(ram, p.addr + i, i < text.size() ? (uint8_t)text[i] : 0);
++    bless_patch(ram, p.addr, p.room);
++}
++
++void ascii_patches_apply_locked(uint8_t* ram) {
++    for (auto& p : g_ascii_patches) {
++        if (!ascii_patch_matches(ram, p, false)) continue;
++        ascii_patch_write(ram, p, p.rep);
++        ++p.applied;
++    }
++}
++
++void ascii_patches_restore_locked(uint8_t* ram) {
++    if (!ram) return;
++    for (const auto& p : g_ascii_patches)
++        if (ascii_patch_matches(ram, p, true)) ascii_patch_write(ram, p, p.src);
++}
++
++void key_patches_switch_locked(uint32_t want);
++
+ void load_tables_locked() {
++    ascii_patches_restore_locked(memory_get_ram_ptr());
++    key_patches_switch_locked(0);
++    g_key_patches.clear();
++    g_key_patch_n.store(0, std::memory_order_relaxed);
+     g_table.clear();
++    g_string_apply_armed.store(false, std::memory_order_relaxed);
+     g_glyph_labels.clear();
+     g_glyph_pending.store(0, std::memory_order_relaxed);
+     g_vram_patches.clear();
+     g_vram_patch_n.store(0, std::memory_order_relaxed);
+     g_msg_inplace.clear();
+     g_msg_inplace_pending.store(0, std::memory_order_relaxed);
++    g_ascii_patches.clear();
+     g_msg_seps.clear();
+     g_msg_sep_pending.store(0, std::memory_order_relaxed);
+     for (auto& kv : g_inv) kv.second.translated = false;
+@@ -576,6 +658,56 @@ void load_tables_locked() {
+                 ++vpatches;
+             }
+         }
++        // Keyboard prompt icons: language-independent.
++        if (data.contains("key_patch")) {
++            const auto& karr = toml::find(data, "key_patch");
++            if (karr.is_array()) for (const auto& v : karr.as_array()) {
++                if (!v.contains("src_hex") || !v.contains("keys") || !v.contains("button")) continue;
++                static const char* kButtons[4] = { "cross", "circle", "square", "triangle" };
++                const std::string b = toml::find_or<std::string>(v, "button", "");
++                KeyPatch kp;
++                kp.button = -1;
++                for (int i = 0; i < 4; ++i) if (b == kButtons[i]) kp.button = i;
++                kp.x = (int)toml::find_or<int64_t>(v, "x", -1);
++                kp.y = (int)toml::find_or<int64_t>(v, "y", -1);
++                kp.w = (int)toml::find_or<int64_t>(v, "w", 0);
++                kp.h = (int)toml::find_or<int64_t>(v, "h", 0);
++                if (kp.button < 0 || kp.x < 0 || kp.y < 0 || kp.w <= 0 || kp.h <= 0 ||
++                    kp.x + kp.w > 1024 || kp.y + kp.h > 512) continue;
++                const size_t need = (size_t)kp.w * (size_t)kp.h;
++                kp.src = hex_to_halfwords(toml::find_or<std::string>(v, "src_hex", ""));
++                if (kp.src.size() != need) continue;
++                const auto& keys = toml::find(v, "keys");
++                if (!keys.is_table()) continue;
++                for (const auto& kv : keys.as_table()) {
++                    if (kv.first.size() != 1 || !kv.second.is_string()) continue;
++                    auto rep = hex_to_halfwords(kv.second.as_string());
++                    if (rep.size() == need) kp.keys[kv.first[0]] = std::move(rep);
++                }
++                if (!kp.keys.empty()) g_key_patches.push_back(std::move(kp));
++            }
++        }
++        if (!lang_off && data.contains("ascii_patch")) {
++            const auto& arr = toml::find(data, "ascii_patch");
++            if (arr.is_array()) for (const auto& value : arr.as_array()) {
++                if (!value.contains("addr") || !value.contains("src") ||
++                    !value.contains(g_lang)) continue;
++                AsciiPatch p;
++                p.addr = (uint32_t)toml::find_or<int64_t>(value, "addr", 0);
++                p.src = toml::find_or<std::string>(value, "src", "");
++                p.rep = toml::find_or<std::string>(value, g_lang, "");
++                p.room = (uint32_t)toml::find_or<int64_t>(value, "room",
++                                                          (int64_t)p.src.size() + 1);
++                // One-letter labels are allowed only with a padded room, so the
++                // content guard still spans several bytes.
++                if (p.src.empty() || p.src.size() > 256 || p.rep.empty() ||
++                    p.room < p.src.size() + 1 || p.room > 260 ||
++                    p.rep.size() + 1 > p.room || p.src.size() + p.room < 5 ||
++                    !printable_ascii(p.src) || !printable_ascii(p.rep) ||
++                    !va_in_ram(p.addr) || !va_in_ram(p.addr + p.room - 1)) continue;
++                g_ascii_patches.push_back(std::move(p));
++            }
++        }
+         // Inter-message NUL separators (structure fix for packed message chunks).
+         // Each entry names a VA that currently holds a fullwidth space at the start
+         // of an inter-message gap; a NUL is dropped there so the preceding message
+@@ -591,18 +723,21 @@ void load_tables_locked() {
+     }
+     g_glyph_pending.store((int)g_glyph_labels.size(), std::memory_order_relaxed);
+     g_vram_patch_n.store((int)g_vram_patches.size(), std::memory_order_relaxed);
++    g_key_patch_n.store((int)g_key_patches.size(), std::memory_order_relaxed);
+     g_msg_inplace_pending.store((int)g_msg_inplace.size(), std::memory_order_relaxed);
+     g_msg_sep_pending.store((int)g_msg_seps.size(), std::memory_order_relaxed);
+-    g_apply_armed.store(!lang_off && (!g_table.empty() || !g_glyph_labels.empty() ||
++    g_string_apply_armed.store(!g_table.empty(), std::memory_order_relaxed);
++    g_apply_armed.store(!lang_off && (!g_table.empty() || !g_ascii_patches.empty() || !g_glyph_labels.empty() ||
+                                       !g_vram_patches.empty() || !g_msg_inplace.empty() ||
+-                                      !g_msg_seps.empty()),
++                                      !g_msg_seps.empty()) ||
++                        !g_key_patches.empty(),
+                         std::memory_order_relaxed);
+     // Mark inventory records that now have a translation.
+     for (auto& kv : g_inv)
+         kv.second.translated = (g_table.find(kv.first) != g_table.end());
+     std::fprintf(stderr,
+-        "[xlate] loaded %zu entries + %zu glyph-labels + %zu vram-patches + %zu msg-inplace from %zu file(s) in %s (lang=%s apply=%s)\n",
+-        entries, glyphs, vpatches, g_msg_inplace.size(), files, g_dir.c_str(), g_lang.c_str(),
++        "[xlate] loaded %zu entries + %zu glyph-labels + %zu vram-patches + %zu key-prompts + %zu msg-inplace from %zu file(s) in %s (lang=%s apply=%s)\n",
++        entries, glyphs, vpatches, g_key_patches.size(), g_msg_inplace.size(), files, g_dir.c_str(), g_lang.c_str(),
+         g_apply_armed.load() ? "on" : "off");
+ }
+ 
+@@ -759,6 +894,51 @@ void msg_seps_patch_locked(uint8_t* ram) {
+ // `force` skips the upload-containment gate (debug "vpatch" re-apply). Runs
+ // under g_mtx. Returns patches applied this call.
+ // ---------------------------------------------------------------------------
++const std::vector<uint16_t>* key_patch_rep(const KeyPatch& kp, uint32_t keys) {
++    if (!keys) return nullptr;
++    const char c = (char)((keys >> (8 * kp.button)) & 0xFFu);
++    auto it = kp.keys.find(c);
++    return it == kp.keys.end() ? nullptr : &it->second;
++}
++
++bool vram_rect_equals(const KeyPatch& kp, const std::vector<uint16_t>& px) {
++    for (int r = 0; r < kp.h; ++r)
++        for (int c = 0; c < kp.w; ++c)
++            if (gr_vram_read(kp.x + c, kp.y + r) != px[(size_t)r * kp.w + c]) return false;
++    return true;
++}
++
++void vram_rect_write(const KeyPatch& kp, const std::vector<uint16_t>& px) {
++    for (int r = 0; r < kp.h; ++r)
++        for (int c = 0; c < kp.w; ++c)
++            gr_vram_write(kp.x + c, kp.y + r, px[(size_t)r * kp.w + c]);
++}
++
++// Upload hook: a freshly uploaded icon gets the active keycap.
++void key_patches_apply_locked(int ux, int uy, int uw, int uh) {
++    if (!g_prompt_active) return;
++    for (auto& kp : g_key_patches) {
++        if (kp.x < ux || kp.y < uy || kp.x + kp.w > ux + uw || kp.y + kp.h > uy + uh)
++            continue;
++        const auto* rep = key_patch_rep(kp, g_prompt_active);
++        if (rep && vram_rect_equals(kp, kp.src)) { vram_rect_write(kp, *rep); kp.applied++; }
++    }
++}
++
++// Device or binding changed: put back what the old state drew, then draw the
++// new one over icons that are resident right now.
++void key_patches_switch_locked(uint32_t want) {
++    if (want == g_prompt_active) return;
++    for (auto& kp : g_key_patches) {
++        const auto* old_rep = key_patch_rep(kp, g_prompt_active);
++        const auto* new_rep = key_patch_rep(kp, want);
++        if (old_rep == new_rep) continue;
++        if (old_rep && vram_rect_equals(kp, *old_rep)) vram_rect_write(kp, kp.src);
++        if (new_rep && vram_rect_equals(kp, kp.src)) { vram_rect_write(kp, *new_rep); kp.applied++; }
++    }
++    g_prompt_active = want;
++}
++
+ int vram_patches_apply_locked(int ux, int uy, int uw, int uh, bool force) {
+     int applied = 0;
+     for (auto& vp : g_vram_patches) {
+@@ -853,6 +1033,16 @@ extern "C" void text_xlate_on_dispatch(CPUState* cpu, uint32_t target) {
+         std::lock_guard<std::mutex> lk(g_mtx);
+         msg_seps_patch_locked(ram);
+     }
++    if (g_key_patch_n.load(std::memory_order_relaxed) > 0 && (call_n & 0xFFu) == 0) {
++        const uint32_t want = g_prompt_keys.load(std::memory_order_relaxed);
++        std::lock_guard<std::mutex> lk(g_mtx);
++        key_patches_switch_locked(want);
++    }
++    if (app && !g_ascii_patches.empty() && (call_n & 0x1FFu) == 0) {
++        std::lock_guard<std::mutex> lk(g_mtx);
++        ascii_patches_apply_locked(ram);
++    }
++    if (!cap && !g_string_apply_armed.load(std::memory_order_relaxed)) return;
+ 
+     const uint32_t sp = cpu->gpr[29];
+     // Scan the argument registers a0..a3 for source-text pointers. KV-gated
+@@ -910,10 +1100,17 @@ extern "C" void text_xlate_on_dispatch(CPUState* cpu, uint32_t target) {
+ 
+ extern "C" void text_xlate_vram_upload(int x, int y, int w, int h) {
+     // Hot path: one relaxed load when no patches are configured / lang off.
+-    if (g_vram_patch_n.load(std::memory_order_relaxed) <= 0) return;
++    const bool text = g_vram_patch_n.load(std::memory_order_relaxed) > 0;
++    const bool keys = g_key_patch_n.load(std::memory_order_relaxed) > 0;
++    if (!text && !keys) return;
+     if (!g_apply_armed.load(std::memory_order_relaxed)) return;
+     std::lock_guard<std::mutex> lk(g_mtx);
+-    vram_patches_apply_locked(x, y, w, h, false);
++    if (text) vram_patches_apply_locked(x, y, w, h, false);
++    if (keys) key_patches_apply_locked(x, y, w, h);
++}
++
++extern "C" void text_xlate_set_prompt_keys(uint32_t keys) {
++    g_prompt_keys.store(keys, std::memory_order_relaxed);
+ }
+ 
+ extern "C" void text_xlate_init(const char* project_root, const char* language) {
+@@ -957,14 +1154,23 @@ extern "C" int text_xlate_debug_json(const char* subcmd, char* out, int cap) {
+             "\"distinct_captured\":%zu,\"calls\":%llu,\"hits\":%llu,"
+             "\"glyph_labels\":%zu,\"glyph_patched\":%zu,\"glyph_pending\":%d,"
+             "\"vram_patches\":%zu,\"vram_applied\":%llu,"
+-            "\"msg_inplace\":%zu,\"msg_inplace_patched\":%zu,\"msg_inplace_pending\":%d}",
++            "\"msg_inplace\":%zu,\"msg_inplace_patched\":%zu,\"msg_inplace_pending\":%d,"
++            "\"ascii_patches\":%zu,\"ascii_applied\":%llu,"
++            "\"key_patches\":%zu,\"key_applied\":%llu,\"prompt_keys\":\"%.4s\"}",
+             g_lang.c_str(), g_apply_armed.load() ? "true" : "false",
+             g_capture_on.load() ? "true" : "false",
+             g_table.size(), g_inv.size(),
+             (unsigned long long)g_calls.load(), (unsigned long long)g_hits.load(),
+             g_glyph_labels.size(), gp, g_glyph_pending.load(),
+             g_vram_patches.size(), (unsigned long long)va,
+-            g_msg_inplace.size(), mp, g_msg_inplace_pending.load());
++            g_msg_inplace.size(), mp, g_msg_inplace_pending.load(),
++            g_ascii_patches.size(), (unsigned long long)[&] {
++                uint64_t n = 0; for (const auto& p : g_ascii_patches) n += p.applied;
++                return n;
++            }(), g_key_patches.size(), (unsigned long long)[&] {
++                uint64_t n = 0; for (const auto& k : g_key_patches) n += k.applied;
++                return n;
++            }(), (const char*)&g_prompt_active);
+     }
+ 
+     // vpatch: force-apply every VRAM-strip patch against current VRAM content

@@ -1,0 +1,71 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Bust A Groove 2"
+id = "SLUS-01159"
+players = 2
+exe = "disc/SLUS_011.59"
+disc = "Bust A Groove 2 (USA)/Bust A Groove 2 (USA).cue"
+load_address = "0x80010000"
+entry_pc = "0x80038270"
+text_size = "0x0004E800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Bust A Groove 2 (USA).bin"
+cue_name = "Bust A Groove 2 (USA).cue"
+boot_exe = "SLUS_011.59"
+known_sizes = [612411408]
+known_md5 = [
+  "a91343a99ddc96854a556df6461a1587",
+]
+known_sha1 = [
+  "451e6a20f719c0cb718c1eea3575f7959627a5bb",
+]
+known_crc32 = [
+  "c50191c0",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "Bust A Groove 2 Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+# PGXP: vértices 3D sem tremido. Validado na fase 1: >99% dos triângulos
+# corrigidos, sem fissuras visíveis. Pode ser desligado no menu (PGXP precision).
+geometry_correction = true
+perspective_texturing = true
+
+[audio]
+# Medido na fase 1 a 4x: 38-69 ms no bridge, sem underruns em 10 s.
+buffer_ms = 60
+
+[controller]
+multitap_analog = true
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "548327a223efe65591adf86826f90aba07465d74ba6754970e942e1fc2e2c3a5"
+
+[localization]
+# "pt_br" aplica translations/bust2_ptbr.toml; "en" mantém os textos originais.
+default = "en"
+languages = [
+  { code = "en", label = "English (original)" },
+  { code = "pt_br", label = "Português (Brasil)" },
+]
