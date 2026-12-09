@@ -34,6 +34,18 @@ seeds = "seeds/ghidra_funcs.txt"
 out_dir = "generated"
 strict = true
 
+# Pula os logotipos das empresas (ENIX, METRO, Frame Graphics, east west japan).
+# Ao fim do boot o jogo entra no estado de carga 0x21 com o overlay 4 e grava o
+# próximo estado em 0x80060CC0: 2 = logos (2/3), que depois passam a 4 = vídeo
+# de abertura (4/5), no mesmo overlay. Gravar $s3 (= 4) em vez de $s2 (= 2) vai
+# direto ao vídeo de abertura.
+[[recompiler.patch]]
+id = "skip-company-logos"
+address = "0x80024D8C"
+expected = "0xAC520CC0"     # sw $s2, 0x0CC0($v0)
+replacement = "0xAC530CC0"  # sw $s3, 0x0CC0($v0)
+note = "Boot goes straight to the opening movie instead of the company logos"
+
 [runtime]
 window_title = "Bust A Groove 2 Recompiled"
 memcard_dir = "saves"
@@ -42,10 +54,23 @@ overlay_cache = true
 [video]
 renderer = "opengl"
 aspect_ratio = "4:3"
+# Perfil inicial para quem escolher "Game default" no menu. O jogador pode
+# reduzir para 4x ou subir para 4K conforme a GPU; jogar.sh tem atalhos.
+internal_resolution = "1440p"
+# O xBR suaviza os contornos dos menus e da fonte pixelada em QHD/4K.
+# Pode ser trocado para Stable 3D no menu Display em GPUs mais lentas.
+texture_filtering = "xbr"
 # PGXP: vértices 3D sem tremido. Validado na fase 1: >99% dos triângulos
 # corrigidos, sem fissuras visíveis. Pode ser desligado no menu (PGXP precision).
 geometry_correction = true
 perspective_texturing = true
+
+# Widescreen nativo (mod "Widescreen 16:9", src/bag2_widescreen.c): só vale
+# quando o mod escolhe 16:9; em 4:3 é inerte. Quadros que projetam geometria
+# pela GTE (as fases) abrem a visão larga; menus, carregamento e vídeos ficam
+# em 4:3 com barras laterais.
+[widescreen]
+gte_game_mode = true
 
 [audio]
 # Medido na fase 1 a 4x: 38-69 ms no bridge, sem underruns em 10 s.

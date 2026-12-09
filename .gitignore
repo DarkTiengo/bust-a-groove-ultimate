@@ -1,5 +1,16 @@
 # Locally supplied game media and any extracted proprietary resources.
 Bust A Groove 2 (USA)/
+Bust A Groove (USA).bin
+bag1/disc/
+bag1/generated/
+bag1/build/
+bag1/build-release/
+bag1/saves/
+bag1/psxrecomp
+bag1/recomp-ui
+bag1/probe.json
+bag1/trial/
+bag1/analysis/
 extracted/
 
 # Local Python and build outputs.
@@ -30,5 +41,18 @@ recomp-ui/
 
 # Local run reports, probes with machine paths, and game screenshots.
 psx_last_run_report.json
+psx_cps_exit_trace.json
 analysis/psxrecomp_disc_probe.json
 analysis/geometry_probe/
+analysis/hd_qhd_boot/
+analysis/hd_qhd_state/
+analysis/hd_qhd_stage/
+analysis/hd_4k_state/
+analysis/menu_*/
+
+# Local crash/freeze diagnostics written by the runtime.
+psx_crash.txt
+psx_freeze_dump_*.json
+
+# Cue sheet of the locally supplied first-game disc (game media).
+Bust A Groove (USA).cue

@@ -3,8 +3,8 @@
 Este diretório contém a imagem norte-americana de **Bust A Groove 2** para
 PlayStation, não o código-fonte do jogo. O objetivo é criar um port Linux que
 preserve o ritmo e a precisão dos comandos. A primeira meta jogável é completar
-uma música; o primeiro jogo e a seleção conjunta de personagens e cenários
-dependem da imagem do primeiro jogo, que será fornecida mais tarde.
+uma música. A imagem do primeiro jogo também está disponível localmente; a
+recompilação isolada e o primeiro experimento com HAMM estão em [bag1/README.md](bag1/README.md).
 
 ## Estado verificado
 
@@ -66,11 +66,19 @@ efeito na sincronização antes de afirmar precisão musical.
 O roteiro [tests/stage1_smoke.input](tests/stage1_smoke.input) confirmou
 visualmente o caminho `1 Player Game → Heat → Normal → Stage 1`. Rode
 `tools/smoke_stage1.sh` em uma sessão gráfica para reproduzir a captura; a
-imagem `analysis/stage1_smoke/frame_007300.png` mostra a primeira fase com
-Heat e Hiro. O teste encerra no quadro 7.502; ele verifica navegação e carga
-da fase. `tools/smoke_stage1.sh --long` executa a música inteira: a captura
-do quadro 15.000 mostrou a tela “You Lose”, esperada sem comandos de dança,
-e o processo saiu sem travar.
+imagem `analysis/stage1_smoke/frame_006550.png` mostra a primeira fase com
+Heat e o adversário. O teste encerra no quadro 6.850; ele verifica navegação e
+carga da fase. `tools/smoke_stage1.sh --long` executa a música inteira: a
+captura do quadro 14.250 mostra a tela “You Lose”, esperada sem comandos de
+dança. (Os quadros eram 750 maiores antes do pulo dos logotipos; veja abaixo.)
+
+**Sem logotipos na abertura.** O jogo começa direto no vídeo de abertura: um
+`[[recompiler.patch]]` em [game.toml](game.toml) (`skip-company-logos`) troca
+o próximo estado que o boot grava em `0x80060CC0` de 2 (logotipos ENIX, METRO,
+Frame Graphics e east west japan) para 4 (vídeo de abertura), que ficam no
+mesmo overlay. Isso economiza cerca de 12,5 s (750 quadros). O vídeo de abertura
+e a tela título seguem intactos. Para restaurar os logotipos, remova o bloco e
+rode `generate` e `rebuild` novamente.
 
 Para reproduzir a preparação em outra máquina Linux com CMake, Ninja,
 compilador C/C++ e SDL3:
@@ -140,6 +148,67 @@ naquela execução e têm prioridade sobre `settings.toml` e o launcher. A escol
 permanente fica no launcher (Settings › Display › Fullscreen) ou no menu do
 jogo; Alt+Enter alterna durante a partida.
 
+**Widescreen 16:9 nativo.** O mod **Widescreen 16:9** (Mods › Visual, ligado
+por padrão) desenha as fases 3D numa tela 16:9 de verdade: a câmera mostra
+mais cenário dos lados, sem esticar nem cortar a imagem. Menus, seleção de
+personagem, carregamento e vídeos continuam em 4:3 com barras laterais,
+porque são imagens 2D feitas para 4:3; o runtime separa os dois casos pelas
+projeções da GTE (`[widescreen] gte_game_mode` em [game.toml](game.toml)).
+Requer o renderizador OpenGL. Para voltar ao 4:3 original, desligue o mod no
+launcher (abra o executável sem `--no-launcher`).
+
+O plugin ([src/bag2_widescreen.c](src/bag2_widescreen.c)) também corrige o
+piso: cada cenário desenha o chão como uma grade de ladrilhos e descarta os
+que ficam inteiros fora da tela 4:3 (X < 0 ou X ≥ 512), o que deixava faixas
+pretas nas bordas da visão larga. Os overlays dos cenários são relocáveis e
+carregados em endereços do heap, então o plugin reconhece a sequência exata
+de instruções desse teste na RAM (ela aparece uma vez em cada um dos dez
+overlays de cenário do `BUST2.BIN`, e em nenhum outro lugar do disco) e
+anula os dois desvios de descarte. A GPU recorta o que cai fora da área de
+desenho. Validado na fase 1 (1 jogador) e no treino (cenário de Heat). O
+placar e as linhas de comando ficam nas posições originais, na área central.
+
+**QHD/4K e texturas.** `./jogar.sh --qhd` renderiza internamente a 1440 linhas
+(6× no modo PS1 de 320×240); `./jogar.sh --4k` usa 2160 linhas (9×).
+O filtro padrão é xBR, que suaviza os contornos dos menus, fontes desenhadas
+como sprites e outras texturas. `--rapido` troca para Stable 3D em GPUs mais
+lentas; `--xbr` força o filtro suave por uma execução. O antialiasing FXAA
+sozinho quase não altera esses textos. Os perfis mantêm a proporção original
+4:3: numa tela 16:9 aparecem barras laterais. Com `--janela`, configure o
+tamanho físico da janela no launcher; a resolução interna pode ser maior que
+ela. A opção **Texture filtering** no menu Display alterna xBR e Stable 3D.
+Escolha uma resolução menor se a cadência da música cair.
+
+O runtime oferece **HD Texture Packs** em Mods. Para criar um pacote local a
+partir das texturas realmente utilizadas:
+
+1. Ative **HD Texture Packs**, deixe **Load replacements** desligado e **Dump
+   textures** ligado. Abra o jogo, visite as telas/fases desejadas e saia.
+2. Em **Texture pack folder › Open folder**, copie/calcule o caminho do pacote
+   (normalmente `build-release/mods/texture-packs/SLUS-01159`). Com ImageMagick:
+
+   ```bash
+   python3 tools/upscale_texture_pack.py \
+     build-release/mods/texture-packs/SLUS-01159/dumps \
+     build-release/mods/texture-packs/SLUS-01159/replacements --scale 4
+   ```
+
+3. Ligue **Load replacements**, desligue **Dump textures** e reinicie com OpenGL.
+   Os arquivos ficam no diretório local de build, ignorado pelo git. Para
+   refazer os mesmos arquivos após editar/capturar mais, acrescente `--force`.
+
+O script mantém o nome de cada textura e o tipo de transparência usado pelo
+PlayStation. O redimensionamento 4× reduz serrilhado e melhora a apresentação
+em QHD/4K, mas **não inventa detalhe**: para arte genuinamente nova, edite ou
+substitua cada PNG em `replacements`. Cenas ainda não visitadas, vídeos STR,
+fundos copiados diretamente à VRAM e qualquer textura sem substituição mantêm
+a arte original. É possível desligar o mod a qualquer momento.
+
+Validação local: foram geradas 246 substituições 4× a partir das texturas
+capturadas; o runtime carregou as 246 sem erro em OpenGL 4K. Em QHD, seu
+diagnóstico registrou 2.880 desenhos que aplicaram substituições durante a
+execução, e a captura da seleção de personagem foi concluída a 1920×1440.
+
 **Português — textos.** [translations/bust2_ptbr.toml](translations/bust2_ptbr.toml)
 traduz 68 textos desenhados com a fonte do jogo: 34 no executável
 (carregamento, fase, cartão de memória, controle) e 34 nos overlays da seleção
@@ -168,7 +237,8 @@ depois de conferir que os pixels são os originais.
   Liberation Sans Bold e pintado com os índices da paleta original, conforme a
   distância até a borda da letra e a linha do preenchimento. Assim contorno,
   degradê e fundo do painel vêm da arte do jogo: "Escolha a fase / o
-  personagem", COMANDO / FACIL / MISTO, TIPO DE COMANDO, Jogador 1/2 (o
+  personagem" (segunda linha ampliada de 11 para 13 pixels de altura),
+  COMANDO / FACIL / MISTO, TIPO DE COMANDO, Jogador 1/2 (o
   vencedor no modo 2 jogadores: "Jogador 1 Venceu"), Fim de Jogo, Empate,
   Venceu, Vai!, Prontos?, Voce Perdeu (e "Voce Venceu", que reaproveita o
   mesmo "Voce"), Pontos,

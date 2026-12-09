@@ -1,10 +1,10 @@
 # PSXRecomp capture input format: frame BUTTON; NONE releases the pad.
 # Starts the default one-player mode, confirms Heat, then normal command mode.
-5450 CROSS
-5458 NONE
-5750 CROSS
-5758 NONE
-6050 CROSS
-6058 NONE
-6350 CROSS
-6358 NONE
+4700 CROSS
+4708 NONE
+5000 CROSS
+5008 NONE
+5300 CROSS
+5308 NONE
+5600 CROSS
+5608 NONE

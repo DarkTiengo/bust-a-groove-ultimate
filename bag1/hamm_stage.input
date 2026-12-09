@@ -1,0 +1,16 @@
+# Trial: enter one-player mode, move from Heat to Bi-O's selection slot,
+# confirm Normal commands, and advance to the first battle.
+5450 CROSS
+5458 NONE
+5720 DOWN
+5728 NONE
+5740 DOWN
+5748 NONE
+5760 LEFT
+5768 NONE
+5850 CROSS
+5858 NONE
+6150 CROSS
+6158 NONE
+6450 CROSS
+6458 NONE

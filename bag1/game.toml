@@ -1,0 +1,54 @@
+# Autofilled by tools/new_project_layout/probe_disc.py from your legal dump.
+# Review before shipping. Runtime quirks / overlay seeds still need hand work.
+
+[game]
+name = "Bust A Groove"
+id = "SCUS-94263"
+players = 2
+exe = "disc/SCUS_942.63"
+disc = "../Bust A Groove (USA).cue"
+load_address = "0x80010000"
+entry_pc = "0x8003CC10"
+text_size = "0x00051800"
+stack_base = "0x801FFFF0"
+
+# Digests are for data Track 01 (first BINARY FILE / TRACK 01).
+[prepare_disc]
+out_dir = "disc"
+bin_name = "Bust A Groove (USA).bin"
+cue_name = "Bust A Groove (USA).cue"
+boot_exe = "SCUS_942.63"
+known_sizes = [520076592]
+known_md5 = [
+  "c4e32fa992711972f82299a3f4483a79",
+]
+known_sha1 = [
+  "4b206a8263a3f08965885f662c03cee76e745ec1",
+]
+known_crc32 = [
+  "0f316474",
+]
+
+[recompiler]
+seeds = "seeds/ghidra_funcs.txt"
+out_dir = "generated"
+strict = true
+
+[runtime]
+window_title = "Bust A Groove Recompiled"
+memcard_dir = "saves"
+overlay_cache = true
+
+[video]
+renderer = "opengl"
+aspect_ratio = "4:3"
+
+[controller]
+default_mode = "digital"
+
+# Online mount gate: digests + track count + optional TOC fingerprint
+# (see docs/NETPLAY.md).
+[netplay]
+require_cue = true
+required_tracks = 1
+required_disc_fp = "78ff15e2582ff9cff08864bc0cfcd909e0f7c0662656b08161b21bd8b5af8c74"

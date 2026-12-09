@@ -88,15 +88,15 @@ def main():
                 time.sleep(args_cli.settle_seconds)
             else:
                 cmd("turbo", enabled=1)
-                for target in (5450, 5750, 6050, 6350):
+                for target in (4700, 5000, 5300, 5600):
                     down = wait_for_frame(target, process)
                     cmd("set_input", buttons="0xBFFF")  # CROSS, active-low
                     up = wait_for_frame(down + 8, process)
                     cmd("clear_input")
                     menu_events.append({"target": target, "down": down, "up": up})
-                wait_for_frame(7700, process)
+                wait_for_frame(6950, process)
                 cmd("turbo", enabled=0)
-                wait_for_frame(7900, process)
+                wait_for_frame(7150, process)
             readings = []
             for _ in range(21):
                 frame = cmd("frame")["frame"]

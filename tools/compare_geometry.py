@@ -63,13 +63,13 @@ def main():
             status = cmd("savestate_status")
             if not status["last_ok"]:
                 cmd("turbo", enabled=1)
-                for target in (5450, 5750, 6050, 6350):
+                for target in (4700, 5000, 5300, 5600):
                     wait_until(lambda: cmd("frame")["frame"] >= target, process, timeout=120)
                     frame = cmd("frame")["frame"]
                     cmd("set_input", buttons="0xBFFF")
                     wait_until(lambda: cmd("frame")["frame"] >= frame + 8, process)
                     cmd("clear_input")
-                wait_until(lambda: cmd("frame")["frame"] >= 7900, process, timeout=120)
+                wait_until(lambda: cmd("frame")["frame"] >= 7150, process, timeout=120)
                 cmd("turbo", enabled=0)
                 cmd("savestate", op="save", slot=args.slot)
                 wait_until(lambda: (s := cmd("savestate_status"))["last_op"] == "save"

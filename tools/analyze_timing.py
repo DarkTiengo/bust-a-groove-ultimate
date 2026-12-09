@@ -65,8 +65,8 @@ def main():
     args = parser.parse_args()
     base = args.capture_dir
     result = {
-        "menu": menu_response(base / "menu_latency", 5450),
-        "stage_audio": wav_metrics(base / "music.wav", 7400, 8600),
+        "menu": menu_response(base / "menu_latency", 4700),
+        "stage_audio": wav_metrics(base / "music.wav", 6650, 7850),
     }
     out = base / "timing_metrics.json"
     out.write_text(json.dumps(result, indent=2) + "\n")

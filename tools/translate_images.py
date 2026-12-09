@@ -218,6 +218,7 @@ class Font:
         return rows, width
 
 
+
 def ink_extent(tim, band):
     y0, y1 = band
     xs = [x for x in range(tim.w) if any(tim.px[y][x] for y in range(y0, y1))]
@@ -261,7 +262,9 @@ IMAGES = {
     "select_titles": dict(
         source=("bpe", 13, 4), is_fill=threshold(0xA),
         items=[dict(rect=(0, 0, 207, 19), text="Escolha a fase"),
-               dict(rect=(0, 20, 207, 39), text="Escolha o personagem")]),
+               # The original second line uses only 11 of its 20 rows. Two
+               # extra rows make the longer Portuguese label legible at 1x.
+               dict(rect=(0, 20, 207, 39), text="Escolha o personagem", cap=13)]),
     "command_panel": dict(   # drawn whole, so words may use the panel width
         source=("bpe", 13, 10), is_fill=threshold(0xF),
         items=[dict(rect=(4, 1, 105, 10), text="COMANDO", pad=20, bold=1),

@@ -16,7 +16,8 @@ include("${PSXRECOMP_ROOT}/runtime/runtime.cmake")
 
 psxrecomp_add_game_runtime(psx-runtime
     PGXP
-    PRELOADED_MODS_DIR "NONE"
+    PRELOADED_MODS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded"
+    EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/bag2_widescreen.c"
     WINDOW_TITLE "Bust A Groove 2 Recompiled"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
     MAX_PLAYERS 2
