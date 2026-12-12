@@ -5,12 +5,13 @@
 #   ./jogar.sh --4k              renderização interna 4K (2160p)
 #   ./jogar.sh --qhd --janela    QHD interno em janela (tamanho na opção Display)
 #   ./jogar.sh --exclusivo       tela cheia exclusiva
-#   ./jogar.sh --xbr             força a suavização dos menus e fontes
-#   ./jogar.sh --rapido          filtro Stable 3D (menos trabalho para a GPU)
+#   ./jogar.sh --classico        sem a iluminação moderna (mais leve)
+#   ./jogar.sh --moderno         com a iluminação moderna (já é o padrão)
 # Idioma: o escolhido no launcher; force com PSX_LANG=pt_br ./jogar.sh
 set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODE=--fullscreen
+MODERNO=1
 QUALITY=""
 for ARG in "$@"; do
     case "$ARG" in
@@ -18,16 +19,38 @@ for ARG in "$@"; do
         --exclusivo) MODE=--exclusive-fullscreen ;;
         --qhd) QUALITY=1440p ;;
         --4k) QUALITY=4k ;;
-        --xbr) export PSX_TEXTURE_FILTER=3 ;;
-        --rapido) export PSX_TEXTURE_FILTER=2 ;;
-        *) echo "uso: $0 [--janela|--exclusivo] [--qhd|--4k] [--xbr|--rapido]" >&2; exit 2 ;;
+        --classico) MODERNO=0 ;;
+        --moderno) MODERNO=1 ;;
+        *) echo "uso: $0 [--janela|--exclusivo] [--qhd|--4k] [--moderno|--classico]" >&2; exit 2 ;;
     esac
 done
 # O executável usa uma cópia empacotada do game.toml no build. A variável
-# garante o filtro atual mesmo antes de recompilar essa cópia.
-export PSX_TEXTURE_FILTER="${PSX_TEXTURE_FILTER:-3}"
+# mantém as texturas sem filtro também antes de atualizar essa cópia.
+export PSX_TEXTURE_FILTER="${PSX_TEXTURE_FILTER:-0}"
+# A GPU processa os comandos em paralelo com a emulação. Uma única imagem
+# pendente limita a latência adicional de um jogo de ritmo.
+export PSX_RENDER_THREAD="${PSX_RENDER_THREAD:-1}"
+export PSX_RENDER_THREAD_FRAMES="${PSX_RENDER_THREAD_FRAMES:-1}"
+export PSX_PRESENT_THREAD="${PSX_PRESENT_THREAD:-0}"
+# Recorte de faces com a geometria precisa do PGXP. Sem ele o jogo decide
+# frente/verso pelo triângulo arredondado para pixels inteiros e, nos
+# triângulos quase de perfil (rosto, boca, cabelo), desenha faces viradas do
+# avesso que piscam a cada quadro, como uma tremulação dos vértices.
+# Vale também no --classico, porque corrige a geometria e não a iluminação.
+export PSX_PGXP_CULLING="${PSX_PGXP_CULLING:-1}"
+# Iluminação moderna ligada por padrão. As quedas de FPS que a tinham
+# desligado vinham do cache de texturas HD, já corrigido
+# (patches/psxrecomp-hd-composition-cache.diff). --classico desliga.
+if [[ "$MODERNO" == 1 ]]; then
+    export PSX_POST_SHADER="${PSX_POST_SHADER-$ROOT/postfx/modern/bag2_modern.pfx}"
+    export PSX_PGXP_DEPTH="${PSX_PGXP_DEPTH:-1}"
+else
+    export PSX_POST_SHADER="" PSX_PGXP_DEPTH=0
+fi
 if [[ -n "$QUALITY" ]]; then
     export PSX_INTERNAL_RESOLUTION="$QUALITY"
+else
+    export PSX_INTERNAL_RESOLUTION="${PSX_INTERNAL_RESOLUTION:-4x}"
 fi
 exec "$ROOT/build-release/Bust_A_Groove_2_Recompiled" --no-launcher "$MODE" \
     --game "$ROOT/game.toml" \

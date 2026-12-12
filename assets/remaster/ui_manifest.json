@@ -1,0 +1,245 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 6,
+  "assets": [
+    {
+      "name": "select_title",
+      "asset": "ui/select_title.png",
+      "source_dimensions": [
+        208,
+        20
+      ],
+      "texture": "texupload-STP4-8DF7706D4D24834C-F5E85066B4093F3B-52x40-0-20-208x20-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "options_title",
+      "asset": "ui/options_title.png",
+      "source_dimensions": [
+        220,
+        25
+      ],
+      "texture": "texupload-P4-4AA9E389CB5BB4F1-4AC428910AE47917-60x120-0-0-220x25-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "main_menu_selected",
+      "asset": "ui/main_menu_selected.png",
+      "source_dimensions": [
+        188,
+        24
+      ],
+      "texture": "texupload-P4-864A015C1DC36296-FB65B34C7CE811F3-48x120-0-0-188x24-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "main_menu_other",
+      "asset": "ui/main_menu_other.png",
+      "source_dimensions": [
+        188,
+        96
+      ],
+      "texture": "texupload-P4-864A015C1DC36296-A8C5D7D627730B15-48x120-0-24-188x96-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "main_menu_full_muted",
+      "asset": "ui/main_menu_full_muted.png",
+      "source_dimensions": [
+        188,
+        120
+      ],
+      "texture": "texupload-P4-864A015C1DC36296-A8C5D7D627730B15-48x120-0-0-188x120-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "main_menu_full_bright",
+      "asset": "ui/main_menu_full_bright.png",
+      "source_dimensions": [
+        188,
+        120
+      ],
+      "texture": "texupload-P4-864A015C1DC36296-FB65B34C7CE811F3-48x120-0-0-188x120-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "slot_white",
+      "asset": "ui/slot_white.png",
+      "source_dimensions": [
+        128,
+        32
+      ],
+      "texture": "texupload-P4-08B755C2D054D2BD-3C616A91A610C53D-64x256-96-129-128x32-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "slot_white",
+      "asset": "ui/slot_white.png",
+      "source_dimensions": [
+        128,
+        32
+      ],
+      "texture": "texupload-P4-08B755C2D054D2BD-70136A2CAA9A3E1C-64x256-96-129-128x32-P0-15.png"
+    },
+    {
+      "name": "slot_gray",
+      "asset": "ui/slot_gray.png",
+      "source_dimensions": [
+        128,
+        32
+      ],
+      "texture": "texupload-P4-08B755C2D054D2BD-75B2BC010CA8B254-64x256-96-129-128x32-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "command_panel",
+      "asset": "ui/command_panel.png",
+      "source_dimensions": [
+        112,
+        56
+      ],
+      "texture": "texupload-STP4-903BC5ED856788FB-B0B6372565B88038-28x56-0-0-112x56-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "icon_drum",
+      "asset": "ui/icon_drum.png",
+      "source_dimensions": [
+        36,
+        21
+      ],
+      "texture": "texupload-STP4-AB15C789F80C6813-AEE98D71862F2DD5-64x56-0-0-36x21-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "icon_money",
+      "asset": "ui/icon_money.png",
+      "source_dimensions": [
+        36,
+        21
+      ],
+      "texture": "texupload-STP4-AB15C789F80C6813-AEE98D71862F2DD5-64x56-0-21-36x21-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "selection_badges",
+      "asset": "ui/selection_badges.png",
+      "source_dimensions": [
+        88,
+        196
+      ],
+      "texture": "texupload-P4-33B39B30DD1B38D2-5F4DFE54A611B38A-22x224-0-0-88x196-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "selection_pointer",
+      "asset": "ui/selection_pointer.png",
+      "source_dimensions": [
+        96,
+        28
+      ],
+      "texture": "texupload-STP4-76170F4C6DDB543F-D7351F5136ED6B4F-24x56-0-0-96x28-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "selection_marker",
+      "asset": "ui/selection_marker.png",
+      "source_dimensions": [
+        60,
+        24
+      ],
+      "texture": "texupload-P4-442B1E5F6A0CBE65-3CE286D46163F4BD-15x24-0-0-60x24-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-2B51FFB36F8D9ECE-83E0BA737D7195C9-47x40-0-0-188x40-P0-15.png",
+      "source_dimensions": [
+        188,
+        40
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-2B51FFB36F8D9ECE-83E0BA737D7195C9-47x40-0-0-188x40-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-91DC480A30EFAFB4-83E0BA737D7195C9-35x34-0-0-140x34-P0-15.png",
+      "source_dimensions": [
+        140,
+        34
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-91DC480A30EFAFB4-83E0BA737D7195C9-35x34-0-0-140x34-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-A1651BA2CAC07523-83E0BA737D7195C9-42x25-0-0-168x25-P0-15.png",
+      "source_dimensions": [
+        168,
+        25
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-A1651BA2CAC07523-83E0BA737D7195C9-42x25-0-0-168x25-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-ADC3173726689D75-83E0BA737D7195C9-48x256-0-81-140x29-P0-15.png",
+      "source_dimensions": [
+        140,
+        29
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-ADC3173726689D75-83E0BA737D7195C9-48x256-0-81-140x29-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-AE5A1B7DEC8F78B7-83E0BA737D7195C9-43x28-0-0-172x28-P0-15.png",
+      "source_dimensions": [
+        172,
+        28
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-AE5A1B7DEC8F78B7-83E0BA737D7195C9-43x28-0-0-172x28-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-DBCA9EE779E3F84D-83E0BA737D7195C9-33x32-0-0-132x32-P0-15.png",
+      "source_dimensions": [
+        132,
+        32
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-DBCA9EE779E3F84D-83E0BA737D7195C9-33x32-0-0-132x32-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-E9CAC911C0E09009-83E0BA737D7195C9-48x28-0-0-192x28-P0-15.png",
+      "source_dimensions": [
+        192,
+        28
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-E9CAC911C0E09009-83E0BA737D7195C9-48x28-0-0-192x28-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-F4D5DE4B5AD58195-83E0BA737D7195C9-35x29-0-0-140x29-P0-15.png",
+      "source_dimensions": [
+        140,
+        29
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-F4D5DE4B5AD58195-83E0BA737D7195C9-35x29-0-0-140x29-P0-15.png"
+    },
+    {
+      "name": "character_name_art",
+      "asset": "ui/names/texupload-P4-FE4FFE11A2F6B4E5-83E0BA737D7195C9-43x28-0-0-172x28-P0-15.png",
+      "source_dimensions": [
+        172,
+        28
+      ],
+      "scale": 6,
+      "texture": "texupload-P4-FE4FFE11A2F6B4E5-83E0BA737D7195C9-43x28-0-0-172x28-P0-15.png"
+    }
+  ]
+}

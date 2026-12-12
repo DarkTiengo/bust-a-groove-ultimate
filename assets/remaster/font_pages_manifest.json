@@ -1,0 +1,25 @@
+{
+  "game_serial": "SLUS-01159",
+  "assets": [
+    {
+      "name": "loading screen blue font",
+      "texture": "texpage-P4-93FB1686600E56AF-EABAC186F3D790DF-64x256-0-176-240x34-P0-15.png",
+      "asset": "fonts/texpage-P4-93FB1686600E56AF-EABAC186F3D790DF-64x256-0-176-240x34-P0-15.png",
+      "source_dimensions": [
+        240,
+        34
+      ],
+      "scale": 6
+    },
+    {
+      "name": "orange UI font",
+      "texture": "texpage-P4-5440FA8A72EAFE26-9E53A5C19399C626-64x256-0-176-208x34-P0-15.png",
+      "asset": "fonts/texpage-P4-5440FA8A72EAFE26-9E53A5C19399C626-64x256-0-176-208x34-P0-15.png",
+      "source_dimensions": [
+        208,
+        34
+      ],
+      "scale": 6
+    }
+  ]
+}

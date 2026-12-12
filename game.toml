@@ -53,17 +53,37 @@ overlay_cache = true
 
 [video]
 renderer = "opengl"
+# Separa a emulação dos comandos OpenGL; a fila de um quadro no jogar.sh
+# preserva a resposta dos controles enquanto reduz o custo de cada cena.
+render_thread = true
+present_thread = false
 aspect_ratio = "4:3"
 # Perfil inicial para quem escolher "Game default" no menu. O jogador pode
-# reduzir para 4x ou subir para 4K conforme a GPU; jogar.sh tem atalhos.
-internal_resolution = "1440p"
-# O xBR suaviza os contornos dos menus e da fonte pixelada em QHD/4K.
-# Pode ser trocado para Stable 3D no menu Display em GPUs mais lentas.
-texture_filtering = "xbr"
-# PGXP: vértices 3D sem tremido. Validado na fase 1: >99% dos triângulos
-# corrigidos, sem fissuras visíveis. Pode ser desligado no menu (PGXP precision).
+# reduzir para 2x ou subir para QHD/4K conforme a GPU; jogar.sh tem atalhos.
+internal_resolution = "4x"
+# Artes HD e resolução interna alta; sem suavização da textura original.
+texture_filtering = "nearest"
+antialiasing = false
+antialiasing_mode = "off"
+texture_lod = "off"
+anisotropic_filtering = 1
+dithering = "off"
+fmv_chroma_smoothing = false
+# PGXP reduz o tremido subpixel; não refaz a malha nem as animações PS1.
+# A comparação Capoeira × Hiro em 4:3/16:9 e com PGXP ligado/desligado
+# está em analysis/geometry_consistency_audit.md. Pode ser desligado no menu.
 geometry_correction = true
 perspective_texturing = true
+# Iluminação moderna (postfx/modern, só OpenGL): bloom HDR, brilho próprio
+# para fogo/faíscas/explosões (primitivas aditivas), luz dos efeitos no
+# cenário, sombra de contato (AO) e gradação de cor no 3D. HUD, menus e
+# vídeos ficam idênticos ao original. O settings.toml do launcher vence este
+# valor: o launcher a liga e desliga na tela de controle; o jogar.sh, com --classico.
+post_shader = "postfx/modern/bag2_modern.pfx"
+# Profundidade PGXP: a oclusão de ambiente usa. Só polígonos 3D opacos
+# passam a ter teste de profundidade (sombras e efeitos seguem a ordem do
+# jogo). Liga e desliga junto com a iluminação.
+pgxp_depth_buffer = true
 
 # Widescreen nativo (mod "Widescreen 16:9", src/bag2_widescreen.c): só vale
 # quando o mod escolhe 16:9; em 4:3 é inerte. Quadros que projetam geometria

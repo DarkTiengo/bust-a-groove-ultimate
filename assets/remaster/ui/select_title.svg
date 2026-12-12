@@ -1,0 +1,3 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="208" height="20" viewBox="0 0 208 20"><defs><linearGradient id="gold" x2="0" y2="1">
+      <stop stop-color="#fff782"/><stop offset="0.52" stop-color="#ffe02a"/>
+      <stop offset="1" stop-color="#ffad12"/></linearGradient></defs><rect x="0.5" y="0.5" width="207" height="19" rx="1.6" fill="#a86b78" stroke="#d99495" stroke-width="0.7"/><text x="16" y="15" textLength="174" lengthAdjust="spacingAndGlyphs" font-family="DejaVu Sans" font-weight="900" font-size="14" paint-order="stroke fill" stroke="#a62420" stroke-width="1.9" fill="url(#gold)">Escolha o personagem</text></svg>

@@ -16,6 +16,7 @@ from the user's disc and is ignored by version control.
 """
 
 import argparse
+import shutil
 import struct
 import sys
 from pathlib import Path
@@ -387,15 +388,22 @@ def build(reader, name, recipe, log=print):
 # vertical gradients survive). Outline thickness, shading and the panel
 # background therefore come from the game's artwork.
 
-SYNTH_FONT = "/usr/share/fonts/liberation/LiberationSans-Bold.ttf"
+SYNTH_FONT = next((path for path in (
+    "/usr/share/fonts/liberation/LiberationSans-Bold.ttf",           # Arch
+    "/usr/share/fonts/liberation-sans/LiberationSans-Bold.ttf",      # Fedora
+    "/usr/share/fonts/liberation-sans-fonts/LiberationSans-Bold.ttf",
+    "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",  # Debian, Ubuntu
+    "/usr/share/fonts/truetype/LiberationSans-Bold.ttf",             # openSUSE
+) if Path(path).is_file()), "Liberation-Sans-Bold")
 SYNTH_RADIUS = 6
+MAGICK = "magick" if shutil.which("magick") else "convert"   # ImageMagick 7 or 6
 
 
 def render_mask(text, height, width=None, font=SYNTH_FONT, kerning=10, bold=0):
     import subprocess
     geometry = f"{width}x{height}!" if width else f"x{height}"
     data = subprocess.run(
-        ["magick", "-background", "black", "-fill", "white", "-font", font,
+        [MAGICK, "-background", "black", "-fill", "white", "-font", font,
          "-pointsize", "120", "-kerning", str(kerning), f"label:{text}",
          "-trim", "+repage", "-resize", geometry, "-threshold", "45%",
          "-depth", "8", "gray:-"], capture_output=True, check=True).stdout

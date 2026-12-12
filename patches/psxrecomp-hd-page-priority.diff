@@ -1,0 +1,18 @@
+diff --git a/runtime/src/gpu_hd_textures.cpp b/runtime/src/gpu_hd_textures.cpp
+index ef07f40..abf4652 100644
+--- a/runtime/src/gpu_hd_textures.cpp
++++ b/runtime/src/gpu_hd_textures.cpp
+@@ -259,8 +259,12 @@ std::shared_ptr<Composition> compose(const HdTextureDrawQuery& query,
+         native_pixel(query, palette, query.u_first + (static_cast<uint64_t>(x) * 2 + 1) * native_width / (width * 2u),
+             query.v_first + (static_cast<uint64_t>(y) * 2 + 1) * native_height / (height * 2u),
+             result->rgba.data() + (static_cast<size_t>(y) * width + x) * 4);
+-    for (size_t i = 0; i < count; ++i) {
++    /* A texpage replacement is a complete authored atlas. Apply upload
++     * fragments first so an overlapping page can supply the final pixels;
++     * otherwise an older upload replacement paints over the remastered page. */
++    for (int page_pass = 0; page_pass < 2; ++page_pass) for (size_t i = 0; i < count; ++i) {
+         const auto& image = decoded.pixels[i]; const auto& match = matches[i];
++        if ((match.key.kind == DUCK_TEXTURE_PAGE) != (page_pass != 0)) continue;
+         if (!image.rgba) continue;
+         const int x0 = std::clamp(static_cast<int>(std::floor((match.clip_u - query.u_first) * static_cast<double>(width) / native_width)), 0, static_cast<int>(width));
+         const int y0 = std::clamp(static_cast<int>(std::floor((match.clip_v - query.v_first) * static_cast<double>(height) / native_height)), 0, static_cast<int>(height));

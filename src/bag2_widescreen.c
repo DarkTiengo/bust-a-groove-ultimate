@@ -3,8 +3,9 @@
  *
  * Activation selects a fixed 16:9 view. The runtime's native-wide renderer then
  * draws the dance stages with a genuinely wider field of view (nothing is
- * stretched or cropped); 2D screens and FMV keep their 4:3 pillarbox through
- * [widescreen] gte_game_mode in game.toml.
+ * stretched or cropped). The runtime recognizes 2D screens and FMV through
+ * [widescreen] gte_game_mode in game.toml; 2D menus fill the wide display,
+ * while movies keep their original aspect ratio.
  *
  * Each stage overlay draws its floor as a grid of POLY_FT4 tiles and drops a
  * tile when all four projected X coordinates are left of 0 (a bgez/bgez/bgez/
@@ -19,6 +20,7 @@
 #include "mod_plugins.h"
 
 #include <stdint.h>
+#include <stdlib.h>
 
 #define SLTI_V0_V0_512 0x28420200u  /* slti $v0, $v0, 0x200 */
 #define MIPS_NOP       0x00000000u
@@ -82,6 +84,20 @@ static void bag2_widescreen_vblank(void) {
 
 static void bag2_widescreen_activate(void) {
     s_frames = 0;
+    /* Stretch 2D menus by default. Generated side art is available as an
+     * opt-in experiment for the main menu and Heat selection. */
+#ifdef _WIN32
+    if (!getenv("PSX_2D_MENU_OUTPAINT"))
+        (void)_putenv_s("PSX_2D_MENU_OUTPAINT", "0");
+    if (!getenv("PSX_2D_MENU_STRETCH"))
+        (void)_putenv_s("PSX_2D_MENU_STRETCH", "1");
+#else
+    (void)setenv("PSX_2D_MENU_OUTPAINT", "0", 0);
+    (void)setenv("PSX_2D_MENU_STRETCH", "1", 0);
+#endif
+    if (getenv("PSX_2D_MENU_OUTPAINT") &&
+        getenv("PSX_2D_MENU_OUTPAINT")[0] == '1')
+        (void)psx_mod_set_bezel_artwork("assets/widescreen/scene_outpaint_atlas.png");
     (void)psx_mod_set_fixed_display_aspect(16, 9);
 }
 

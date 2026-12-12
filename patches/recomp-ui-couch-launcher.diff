@@ -1,0 +1,841 @@
+diff --git a/src/common/backends/imgui/launcher_couch.inc b/src/common/backends/imgui/launcher_couch.inc
+new file mode 100644
+index 0000000..037eb3b
+--- /dev/null
++++ b/src/common/backends/imgui/launcher_couch.inc
+@@ -0,0 +1,589 @@
++// Controller-first home screen ("couch mode").
++//
++// One column of large rows, driven entirely by a pad: up/down moves,
++// left/right changes a value, A/Cross confirms, B/Circle goes back, Start
++// plays. Meant for Steam's Game Mode and televisions, where the dashboard's
++// mouse-sized cards are hard to read and easy to get lost in. The dashboard is
++// still one row away ("More options"), and B there comes back here.
++//
++// It owns no setting of its own: every row reads and writes the same model and
++// provider values as the normal pages.
++
++static bool g_couch = false;        // couch mode is on (B returns here)
++static int  g_couch_sel = 0;
++static char g_couch_note[320] = {};
++static bool g_couch_p1_checked = false;
++static int  g_couch_stale = 0;      // a list, dialog or page just closed: its press is not ours
++static RecompLauncherCCouch g_couch_host{};
++
++static bool couch_pt(const LauncherModel* m) {
++    const char* l = launcher_model_language_label(m);
++    if (l && l[0]) return !strncmp(l, "Port", 4);
++    return false;
++}
++static const char* couch_tr(const LauncherModel* m, const char* pt, const char* en) {
++    return couch_pt(m) ? pt : en;
++}
++
++static void couch_enter(LauncherModel* m, LauncherPlatform* p, bool fullscreen) {
++    g_couch = true;
++    g_couch_sel = 0;
++    g_couch_note[0] = '\0';
++    g_couch_stale = 2;
++    launcher_model_set_view(m, LNG_VIEW_COUCH);
++    if (p) {
++        launcher_platform_set_couch(p, true);
++        if (fullscreen && !p->borrowed_window) SDL_SetWindowFullscreen(p->window, true);
++    }
++}
++
++// ---- Values behind the rows ------------------------------------------------
++static bool couch_get(LauncherModel* m, const char* id, std::string& value) {
++    RecompLauncherCModFeature f{}; RecompLauncherCModOption o{};
++    if (!psx_find_option(m, kPsxSettingsPackage, nullptr, id, f, o)) return false;
++    value = o.value;
++    return true;
++}
++static bool couch_set(LauncherModel* m, const char* id, const char* value) {
++    RecompLauncherCModFeature f{}; RecompLauncherCModOption o{};
++    if (!psx_find_option(m, kPsxSettingsPackage, nullptr, id, f, o)) return false;
++    if (m->mods->feature_set_option(m->mods->ctx, f.package_id, f.id, id, value)) return true;
++    const char* e = m->mods->last_error ? m->mods->last_error(m->mods->ctx) : "";
++    std::snprintf(g_couch_note, sizeof g_couch_note, "%s", e ? e : "");
++    return false;
++}
++static bool couch_widescreen(LauncherModel* m, RecompLauncherCModFeature& f) {
++    const auto* p = m->mods;
++    if (!p || !p->feature_count || !p->feature_get || !p->feature_enable) return false;
++    for (int i = 0, n = p->feature_count(p->ctx); i < n; ++i)
++        if (p->feature_get(p->ctx, i, &f) && !strcmp(f.id, "widescreen")) return true;
++    return false;
++}
++
++struct CouchRes { const char *id, *label; };
++static const CouchRes kCouchRes[] = {
++    {"1x", "PS1 (1x)"}, {"720p", "720p"}, {"4x", "4x (960p)"},
++    {"1080p", "1080p"}, {"1440p", "QHD (1440p)"}, {"4k", "4K (2160p)"},
++};
++static int couch_res_index(const std::string& v) {
++    for (int i = 0; i < (int)IM_ARRAYSIZE(kCouchRes); ++i)
++        if (v == kCouchRes[i].id) return i;
++    return -1;
++}
++
++// A player's source: -1 nobody, -2 keyboard, 0.. a connected pad.
++static int couch_source(const LauncherModel* m, int player) {
++    if (m->s.player_src[player] == 1) return -2;
++    if (m->s.player_src[player] != 2) return -1;
++    for (int i = 0; i < g_pad_count; ++i)
++        if (m->s.player_gamepad_instance[player] == g_pads[i].id + 1 ||
++            m->player_pad_id[player] == g_pads[i].id) return i;
++    for (int i = 0; i < g_pad_count; ++i)
++        if (m->s.player_gamepad_guid[player][0] &&
++            !strcmp(m->s.player_gamepad_guid[player], g_pads[i].guid)) return i;
++    return 0;   // "first controller", whichever it turns out to be
++}
++static void couch_assign(LauncherModel* m, int player, int src) {
++    if (src >= 0 && src < g_pad_count)
++        launcher_model_set_source(m, player, 2, g_pads[src].id, g_pads[src].name, g_pads[src].guid);
++    else
++        launcher_model_set_source(m, player, src == -2 ? 1 : 0, 0, nullptr, nullptr);
++}
++static void couch_cycle_source(LauncherModel* m, int player, int dir) {
++    // pads, keyboard and, for player 2, nobody
++    std::vector<int> order;
++    for (int i = 0; i < g_pad_count; ++i) order.push_back(i);
++    order.push_back(-2);
++    if (player > 0) order.push_back(-1);
++    int at = 0;
++    const int now = couch_source(m, player);
++    for (int i = 0; i < (int)order.size(); ++i) if (order[i] == now) at = i;
++    const int n = (int)order.size();
++    const int other = 1 - player, next = order[(at + dir + n) % n];
++    // One pad, one player: the other seat takes what this one had.
++    if (next >= 0 && m->s.player_src[other] == 2 && couch_source(m, other) == next)
++        couch_assign(m, other, now);
++    couch_assign(m, player, next);
++}
++static std::string couch_source_label(LauncherModel* m, int player) {
++    const int s = couch_source(m, player);
++    if (s == -2) return couch_tr(m, "Teclado", "Keyboard");
++    if (s == -1) return couch_tr(m, "Ninguém", "Nobody");
++    if (s < g_pad_count) {
++        // Two pads of one model (Steam Input shows every pad alike): number them.
++        int same = 0, nth = 0;
++        for (int i = 0; i < g_pad_count; ++i)
++            if (!strcmp(g_pads[i].name, g_pads[s].name)) { ++same; if (i <= s) ++nth; }
++        return same > 1 ? std::string(g_pads[s].name) + " (" + std::to_string(nth) + ")"
++                        : std::string(g_pads[s].name);
++    }
++    return couch_tr(m, "Controle (desligado)", "Controller (not connected)");
++}
++
++// ---- Finding the disc without a file dialog --------------------------------
++static std::string couch_squash(const std::string& s) {
++    std::string out;
++    for (unsigned char c : s) if (std::isalnum(c)) out += (char)std::tolower(c);
++    return out;
++}
++static std::string couch_find_disc(LauncherModel* m) {
++    namespace fs = std::filesystem;
++    std::vector<fs::path> roots;
++    const char* home = std::getenv("HOME");
++    if (!home || !home[0]) home = std::getenv("USERPROFILE");
++    if (home && home[0]) {
++        const fs::path h = fs::path(home);
++        for (const char* d : {"Games", "ROMs", "roms", "Emulation", "Downloads", "Documents",
++                              "Transferências", "Documentos", "Jogos", "Desktop"})
++            roots.push_back(h / fs::path(d));
++    }
++    for (const char* d : {"/run/media", "/media", "/mnt"}) roots.emplace_back(d);
++    const std::string want = couch_squash(m->game_name ? m->game_name : "");
++    const auto deadline = std::chrono::steady_clock::now() + std::chrono::milliseconds(2500);
++    std::string best; int best_rank = 0;
++    for (const auto& root : roots) {
++        std::error_code ec;
++        fs::recursive_directory_iterator it(root, fs::directory_options::skip_permission_denied, ec), end;
++        while (!ec && it != end) {
++            if (std::chrono::steady_clock::now() > deadline) return best;
++            std::error_code tec;
++            if (it.depth() >= 6) it.disable_recursion_pending();
++            if (it->is_regular_file(tec) && !want.empty()) {
++                const std::string ext = lower_ascii(it->path().extension().string());
++                const int rank = ext == ".cue" ? 3 : ext == ".chd" ? 2 : ext == ".bin" ? 1 : 0;
++                if (rank > best_rank &&
++                    couch_squash(it->path().stem().string()).rfind(want, 0) == 0) {
++                    best = it->path().string(); best_rank = rank;
++                    if (rank == 3) return best;
++                }
++            }
++            it.increment(ec);
++        }
++    }
++    return best;
++}
++
++// A full-screen file list in the same style as the rows.
++struct CouchEntry { std::filesystem::path path; std::string label; bool dir; };
++struct CouchList {
++    bool open = false;
++    std::filesystem::path dir;
++    std::vector<CouchEntry> entries;
++    int sel = 0;
++};
++static CouchList g_couch_list;
++
++static void couch_list_open(const std::filesystem::path& dir, const std::filesystem::path& from = {}) {
++    namespace fs = std::filesystem;
++    g_couch_list.open = true;
++    g_couch_list.dir = dir;
++    g_couch_list.entries.clear();
++    g_couch_list.sel = 0;
++    std::error_code ec;
++    fs::directory_iterator it(dir, fs::directory_options::skip_permission_denied, ec), end;
++    std::vector<CouchEntry> files, dirs;
++    for (; !ec && it != end; it.increment(ec)) {
++        std::error_code tec;
++        const std::string name = it->path().filename().string();
++        if (name.empty() || name[0] == '.') continue;
++        if (it->is_directory(tec)) { dirs.push_back({it->path(), name + "/", true}); continue; }
++        const std::string ext = lower_ascii(it->path().extension().string());
++        fs::path cue = it->path(); cue.replace_extension(".cue");
++        // The .cue names its .bin: show one line for the pair.
++        if (ext == ".cue" || ext == ".chd" || (ext == ".bin" && !fs::exists(cue, tec)))
++            files.push_back({it->path(), name, false});
++    }
++    auto by_name = [](const CouchEntry& a, const CouchEntry& b) { return lower_ascii(a.label) < lower_ascii(b.label); };
++    std::sort(files.begin(), files.end(), by_name);
++    std::sort(dirs.begin(), dirs.end(), by_name);
++    auto& out = g_couch_list.entries;
++    out = std::move(files);
++    out.insert(out.end(), dirs.begin(), dirs.end());
++    for (int i = 0; i < (int)out.size(); ++i) if (out[i].path == from) g_couch_list.sel = i;
++}
++/* Removable drives: /run/media/<user>/<card> (Bazzite, SteamOS), /media, and
++ * drive letters on Windows. Y/Triangle walks through them. */
++static std::vector<std::filesystem::path> couch_drives() {
++    namespace fs = std::filesystem;
++    std::vector<fs::path> out;
++#if defined(_WIN32)
++    for (char c = 'C'; c <= 'Z'; ++c) {
++        std::error_code ec;
++        const fs::path drive(std::string(1, c) + ":/");
++        if (fs::is_directory(drive, ec)) out.push_back(drive);
++    }
++#else
++    if (const char* home = std::getenv("HOME")) out.emplace_back(home);
++    for (const char* base : {"/run/media", "/media"}) {
++        std::error_code ec;
++        for (fs::directory_iterator it(base, fs::directory_options::skip_permission_denied, ec), end;
++             !ec && it != end; it.increment(ec)) {
++            std::error_code sec;
++            bool nested = false;
++            for (fs::directory_iterator sub(it->path(), fs::directory_options::skip_permission_denied, sec), send;
++                 !sec && sub != send; sub.increment(sec)) {
++                std::error_code tec;
++                // /run/media/<user>/<card>; a card mounted directly has files too
++                if (sub->is_directory(tec) && it->path().filename() == fs::path(std::getenv("USER") ? std::getenv("USER") : "")) {
++                    out.push_back(sub->path()); nested = true;
++                }
++            }
++            if (!nested) out.push_back(it->path());
++        }
++    }
++#endif
++    return out;
++}
++static bool couch_disc_ok(LauncherModel* m) { return launcher_model_can_launch(m); }
++static void couch_pick_disc(LauncherModel* m, bool search) {
++    g_couch_note[0] = '\0';
++    if (search) {
++        const std::string found = couch_find_disc(m);
++        if (!found.empty()) {
++            launcher_model_set_rom(m, found.c_str());
++            if (couch_disc_ok(m)) {
++                std::snprintf(g_couch_note, sizeof g_couch_note, "%s %s",
++                              couch_tr(m, "Disco encontrado:", "Disc found:"), found.c_str());
++                return;
++            }
++        }
++    }
++    // Desktop file dialogs do not answer to a controller; this list does.
++    const char* home = std::getenv("HOME");
++    if (!home || !home[0]) home = std::getenv("USERPROFILE");
++    std::error_code ec;
++    std::filesystem::path start = m->rom_full[0] ? std::filesystem::path(m->rom_full).parent_path()
++                                                 : std::filesystem::path(home && home[0] ? home : "/");
++    if (!std::filesystem::is_directory(start, ec)) start = std::filesystem::current_path(ec);
++    couch_list_open(start);
++}
++
++// ---- Drawing ---------------------------------------------------------------
++enum CouchRow { CR_PLAY, CR_DISC, CR_LIGHT, CR_RES, CR_WIDE, CR_LANG, CR_P1, CR_P2, CR_VOL, CR_MORE, CR_QUIT };
++
++static void couch_badge(ImDrawList* dl, ImVec2& at, float h, const char* glyph, const char* label,
++                        const LauncherTheme& th) {
++    ImFont* font = ImGui::GetFont();
++    const float fs = h * 0.62f;
++    const ImVec2 g = font->CalcTextSizeA(fs, FLT_MAX, 0, glyph);
++    const float w = std::max(h, g.x + h * 0.6f);
++    dl->AddRectFilled(at, ImVec2(at.x + w, at.y + h), imcol(th.panel_hovered), h * 0.5f);
++    dl->AddRect(at, ImVec2(at.x + w, at.y + h), imcol(th.accent2, 0.8f), h * 0.5f, 0, px(1.5f));
++    dl->AddText(font, fs, ImVec2(at.x + (w - g.x) * 0.5f, at.y + (h - g.y) * 0.5f), imcol(th.text), glyph);
++    const float ls = h * 0.66f;
++    const ImVec2 l = font->CalcTextSizeA(ls, FLT_MAX, 0, label);
++    dl->AddText(font, ls, ImVec2(at.x + w + h * 0.3f, at.y + (h - l.y) * 0.5f), imcol(th.text_muted), label);
++    at.x += w + h * 0.3f + l.x + h * 0.9f;
++}
++
++static bool couch_key(std::initializer_list<ImGuiKey> keys, bool repeat) {
++    for (ImGuiKey k : keys) if (ImGui::IsKeyPressed(k, repeat)) return true;
++    return false;
++}
++static const char* couch_pad_glyph(const char* xbox, const char* ps, const char* key) {
++    if (g_pad_count <= 0) return key;
++    const char* n = g_pads[0].name;
++    return strstr(n, "PS") || strstr(n, "Dual") || strstr(n, "Sony") ? ps : xbox;
++}
++
++static void draw_couch_list(LauncherModel* m, const LauncherTheme& th) {
++    CouchList& list = g_couch_list;
++    const int n = (int)list.entries.size();
++    if (couch_key({ImGuiKey_GamepadDpadDown, ImGuiKey_GamepadLStickDown, ImGuiKey_DownArrow}, true)) ++list.sel;
++    if (couch_key({ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadLStickUp, ImGuiKey_UpArrow}, true)) --list.sel;
++    if (couch_key({ImGuiKey_GamepadR1, ImGuiKey_PageDown}, true)) list.sel = std::min(list.sel + 10, n - 1);
++    if (couch_key({ImGuiKey_GamepadL1, ImGuiKey_PageUp}, true)) list.sel = std::max(list.sel - 10, 0);
++    list.sel = n ? (list.sel + n) % n : 0;
++
++    ImGuiViewport* vp = ImGui::GetMainViewport();
++    ImDrawList* dl = ImGui::GetWindowDrawList();
++    ImFont* font = ImGui::GetFont();
++    const float W = vp->Size.x, H = vp->Size.y, X = vp->Pos.x, Y = vp->Pos.y;
++    const float colw = std::min(W * 0.86f, H * 1.25f), left = X + (W - colw) * 0.5f;
++    dl->AddText(font, H * 0.050f, ImVec2(left, Y + H * 0.045f), imcol(th.text),
++                couch_tr(m, "Escolha o disco do jogo", "Choose the game disc"));
++    const std::string where = list.dir.string();
++    dl->AddText(font, H * 0.026f, ImVec2(left, Y + H * 0.112f), imcol(th.text_muted), where.c_str());
++
++    const float top = Y + H * 0.165f, row = H * 0.070f;
++    const int shown = 10;
++    const int first = std::clamp(list.sel - shown / 2, 0, std::max(0, n - shown));
++    int chosen = -1;
++    for (int i = first; i < std::min(n, first + shown); ++i) {
++        const CouchEntry& e = list.entries[i];
++        const ImVec2 a(left, top + row * (i - first)), b(left + colw, a.y + row * 0.88f);
++        ImGui::SetCursorScreenPos(a);
++        ImGui::PushID(i);
++        if (ImGui::InvisibleButton("##couch_file", ImVec2(colw, row * 0.88f))) { list.sel = i; chosen = i; }
++        ImGui::PopID();
++        const bool sel = i == list.sel;
++        const float r = row * 0.18f, fs = row * 0.46f;
++        dl->AddRectFilled(a, b, sel ? imcol(th.panel_hovered) : imcol(th.panel, 0.75f), r);
++        if (sel) dl->AddRect(a, b, imcol(th.focus_ring), r, 0, std::max(px(3.0f), H * 0.005f));
++        dl->PushClipRect(a, ImVec2(b.x - r, b.y), true);
++        dl->AddText(font, fs, ImVec2(a.x + row * 0.4f, (a.y + b.y - fs) * 0.5f),
++                    imcol(e.dir ? th.text_muted : th.text), e.label.c_str());
++        dl->PopClipRect();
++    }
++    if (!n) dl->AddText(font, H * 0.032f, ImVec2(left, top), imcol(th.text_muted),
++        couch_tr(m, "Nada aqui. Volte uma pasta ou troque de unidade.", "Nothing here. Go up or switch drive."));
++
++    ImVec2 at(left, Y + H * 0.932f);
++    const float bh = H * 0.040f;
++    couch_badge(dl, at, bh, couch_pad_glyph("A", "X", "Enter"), couch_tr(m, "Abrir", "Open"), th);
++    couch_badge(dl, at, bh, couch_pad_glyph("B", "O", "Esc"), couch_tr(m, "Pasta acima", "Folder up"), th);
++    couch_badge(dl, at, bh, couch_pad_glyph("Y", "/\\", "Tab"), couch_tr(m, "Cartão SD", "SD card"), th);
++    couch_badge(dl, at, bh, g_pad_count ? "Start" : "F1", couch_tr(m, "Cancelar", "Cancel"), th);
++
++    if (n && couch_key({ImGuiKey_GamepadFaceDown, ImGuiKey_Enter, ImGuiKey_KeypadEnter}, false)) chosen = list.sel;
++    if (chosen >= 0) {
++        const CouchEntry e = list.entries[chosen];
++        if (e.dir) { couch_list_open(e.path); return; }
++        list.open = false;
++        launcher_model_set_rom(m, e.path.string().c_str());
++    } else if (couch_key({ImGuiKey_GamepadFaceRight, ImGuiKey_Escape, ImGuiKey_Backspace}, false)) {
++        const std::filesystem::path here = list.dir, up = here.parent_path();
++        if (up.empty() || up == here) list.open = false; else couch_list_open(up, here);
++    } else if (couch_key({ImGuiKey_GamepadFaceUp, ImGuiKey_Tab}, false)) {
++        const auto drives = couch_drives();
++        if (!drives.empty()) {
++            size_t next = 0;
++            for (size_t i = 0; i < drives.size(); ++i) if (drives[i] == list.dir) next = (i + 1) % drives.size();
++            if (list.dir != drives[next] || drives.size() > 1) couch_list_open(drives[next]);
++        }
++    } else if (couch_key({ImGuiKey_GamepadStart, ImGuiKey_F1}, false)) {
++        list.open = false;
++    }
++}
++
++static void draw_couch(LauncherModel* m, const LauncherTheme& th) {
++    if (g_couch_list.open) { draw_couch_list(m, th); g_couch_stale = 2; return; }
++    // In Game Mode nobody sits at the keyboard: give player 1 the first pad.
++    if (g_couch_host.enabled && !g_couch_p1_checked && g_pad_count > 0) {
++        g_couch_p1_checked = true;
++        if (m->s.player_src[0] != 2) couch_assign(m, 0, 0);
++        // Identical pads were saved under one identity: give each seat its own.
++        if (m->s.player_src[1] == 2 && couch_source(m, 0) == couch_source(m, 1))
++            couch_assign(m, 1, g_pad_count > 1 ? (couch_source(m, 0) == 0 ? 1 : 0) : -1);
++    }
++
++    const bool ready = couch_disc_ok(m);
++    const bool busy = launcher_model_launch_announced(m);
++    std::string light, depth, res;
++    const bool has_light = g_couch_host.lighting_shader && g_couch_host.lighting_shader[0] &&
++                           couch_get(m, "video.post_shader", light);
++    const bool has_res = couch_get(m, "video.internal_resolution", res);
++    RecompLauncherCModFeature wide{};
++    const bool has_wide = couch_widescreen(m, wide);
++
++    std::vector<int> rows;
++    rows.push_back(CR_PLAY);
++    if (!ready) rows.push_back(CR_DISC);
++    if (has_light) rows.push_back(CR_LIGHT);
++    if (has_res)   rows.push_back(CR_RES);
++    if (has_wide)  rows.push_back(CR_WIDE);
++    if (m->num_languages > 1) rows.push_back(CR_LANG);
++    rows.push_back(CR_P1); rows.push_back(CR_P2); rows.push_back(CR_VOL);
++    rows.push_back(CR_MORE); rows.push_back(CR_QUIT);
++    const int n = (int)rows.size();
++
++    const bool input = !busy && !g_picker.active &&
++        !ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel);
++    auto hit = [&](std::initializer_list<ImGuiKey> keys, bool repeat) {
++        if (!input) return false;
++        for (ImGuiKey k : keys) if (ImGui::IsKeyPressed(k, repeat)) return true;
++        return false;
++    };
++    if (!input) g_couch_stale = 2; else if (g_couch_stale > 0) --g_couch_stale;
++    const bool live = input && g_couch_stale == 0;
++
++    if (hit({ImGuiKey_GamepadDpadDown, ImGuiKey_GamepadLStickDown, ImGuiKey_DownArrow}, true))
++        g_couch_sel = (g_couch_sel + 1) % n;
++    if (hit({ImGuiKey_GamepadDpadUp, ImGuiKey_GamepadLStickUp, ImGuiKey_UpArrow}, true))
++        g_couch_sel = (g_couch_sel + n - 1) % n;
++    g_couch_sel = std::clamp(g_couch_sel, 0, n - 1);
++    int dir = 0;
++    if (hit({ImGuiKey_GamepadDpadRight, ImGuiKey_GamepadLStickRight, ImGuiKey_RightArrow}, true)) dir = 1;
++    if (hit({ImGuiKey_GamepadDpadLeft, ImGuiKey_GamepadLStickLeft, ImGuiKey_LeftArrow}, true)) dir = -1;
++    bool act = live && hit({ImGuiKey_GamepadFaceDown, ImGuiKey_Enter, ImGuiKey_KeypadEnter, ImGuiKey_Space}, false);
++    const bool start = live && hit({ImGuiKey_GamepadStart}, false);
++    if (live && hit({ImGuiKey_GamepadFaceRight, ImGuiKey_Escape}, false))
++        g_couch_sel = g_couch_sel == n - 1 ? 0 : n - 1;   // B: to Quit, and back
++
++    ImGuiViewport* vp = ImGui::GetMainViewport();
++    ImDrawList* dl = ImGui::GetWindowDrawList();
++    ImFont* font = ImGui::GetFont();
++    const float W = vp->Size.x, H = vp->Size.y, X = vp->Pos.x, Y = vp->Pos.y;
++    const float colw = std::min(W * 0.86f, H * 1.25f);
++    const float left = X + (W - colw) * 0.5f;
++
++    // Title
++    const float title = H * 0.066f;
++    const char* name = m->game_name ? m->game_name : "";
++    const ImVec2 ts = font->CalcTextSizeA(title, FLT_MAX, 0, name);
++    dl->AddText(font, title, ImVec2(left, Y + H * 0.045f), imcol(th.text), name);
++    dl->AddRectFilledMultiColor(ImVec2(left, Y + H * 0.045f + ts.y + H * 0.010f),
++        ImVec2(left + colw, Y + H * 0.045f + ts.y + H * 0.014f),
++        imcol(th.accent), imcol(th.accent2, 0.2f), imcol(th.accent2, 0.2f), imcol(th.accent));
++
++    const float top = Y + H * 0.155f, bottom = Y + H * 0.865f;
++    const float gap = H * 0.010f;
++    const float play_h = H * 0.105f;
++    const float row_h = std::min(H * 0.072f, (bottom - top - play_h - gap * n) / (float)(n - 1));
++    const float fs = row_h * 0.50f;
++    float y = top;
++    const ImVec2 mouse_delta = ImGui::GetIO().MouseDelta;
++    const bool mouse_moved = mouse_delta.x != 0 || mouse_delta.y != 0;
++
++    for (int i = 0; i < n; ++i) {
++        const int row = rows[i];
++        const bool play = row == CR_PLAY;
++        const float h = play ? play_h : row_h;
++        const ImVec2 a(left, y), b(left + colw, y + h);
++        y += h + gap;
++        ImGui::SetCursorScreenPos(a);
++        ImGui::PushID(row);
++        const bool click = ImGui::InvisibleButton("##couch_row", ImVec2(colw, h));   // NoNav: ours
++        if (input && mouse_moved && ImGui::IsItemHovered()) g_couch_sel = i;
++        ImGui::PopID();
++        const bool sel = i == g_couch_sel;
++
++        std::string label, value;
++        bool adjustable = false;
++        switch (row) {
++        case CR_PLAY: label = busy ? couch_tr(m, "ABRINDO...", "STARTING...") : couch_tr(m, "JOGAR", "PLAY"); break;
++        case CR_DISC: label = couch_tr(m, "Escolher o disco do jogo", "Choose the game disc");
++                      value = couch_tr(m, "necessário", "required"); break;
++        case CR_LIGHT: label = couch_tr(m, "Iluminação moderna", "Modern lighting"); adjustable = true;
++                      value = light.empty() ? couch_tr(m, "Desligada", "Off") : couch_tr(m, "Ligada", "On"); break;
++        case CR_RES: {
++            label = couch_tr(m, "Resolução 3D", "3D resolution"); adjustable = true;
++            const int at = couch_res_index(res);
++            value = at >= 0 ? kCouchRes[at].label : res; break; }
++        case CR_WIDE: label = couch_tr(m, "Formato da tela", "Screen shape"); adjustable = true;
++                      value = wide.enabled ? "16:9" : "4:3"; break;
++        case CR_LANG: label = couch_tr(m, "Idioma", "Language"); adjustable = true;
++                      value = launcher_model_language_label(m); break;
++        case CR_P1: label = couch_tr(m, "Jogador 1", "Player 1"); adjustable = true; value = couch_source_label(m, 0); break;
++        case CR_P2: label = couch_tr(m, "Jogador 2", "Player 2"); adjustable = true; value = couch_source_label(m, 1); break;
++        case CR_VOL: label = "Volume"; adjustable = true; value = std::to_string(m->s.volume) + "%"; break;
++        case CR_MORE: label = couch_tr(m, "Mais opções", "More options"); break;
++        case CR_QUIT: label = couch_tr(m, "Sair", "Quit"); break;
++        }
++
++        const float r = h * 0.20f;
++        if (play) {
++            const LngColor t = ready ? th.accent : th.panel_hovered, d = ready ? th.accent_dim : th.panel;
++            if (ready) glow_rect(dl, a, b, r, th.accent, sel ? 1.6f : 0.6f, 6);
++            grad_rect(dl, a, b, r, t, d);
++        } else {
++            dl->AddRectFilled(a, b, sel ? imcol(th.panel_hovered) : imcol(th.panel, 0.75f), r);
++        }
++        if (sel) dl->AddRect(a, b, imcol(th.focus_ring), r, 0, std::max(px(3.0f), H * 0.005f));
++
++        const float s = play ? h * 0.46f : fs;
++        const ImVec2 ls = font->CalcTextSizeA(s, FLT_MAX, 0, label.c_str());
++        const ImU32 ink = play ? imcol(ready ? th.accent_text : th.text_muted) : imcol(th.text);
++        dl->AddText(font, s, ImVec2(play ? a.x + (colw - ls.x) * 0.5f : a.x + h * 0.45f,
++                                    a.y + (h - ls.y) * 0.5f), ink, label.c_str());
++        if (!value.empty()) {
++            const float arrow = adjustable ? h * 0.20f : 0.0f;
++            const float maxw = colw * 0.48f;
++            ImVec2 vs = font->CalcTextSizeA(s, FLT_MAX, 0, value.c_str());
++            const float vfs = vs.x > maxw ? s * maxw / vs.x : s;
++            vs = font->CalcTextSizeA(vfs, FLT_MAX, 0, value.c_str());
++            const float right = b.x - h * 0.45f;
++            const float tx = right - arrow * 2.2f - vs.x, cy = a.y + h * 0.5f;
++            dl->AddText(font, vfs, ImVec2(tx, a.y + (h - vs.y) * 0.5f),
++                        sel ? imcol(th.accent2) : imcol(th.text_muted), value.c_str());
++            if (adjustable && sel) {
++                dl->AddTriangleFilled(ImVec2(right - arrow, cy - arrow), ImVec2(right - arrow, cy + arrow),
++                                      ImVec2(right, cy), imcol(th.accent2));
++                const float lx = tx - arrow * 2.2f;
++                dl->AddTriangleFilled(ImVec2(lx + arrow, cy - arrow), ImVec2(lx + arrow, cy + arrow),
++                                      ImVec2(lx, cy), imcol(th.accent2));
++            }
++        }
++
++        int step = 0;
++        bool go = false;
++        if (sel && act) { go = true; step = 1; }
++        if (sel && dir) step = dir;
++        if (click && input) {
++            g_couch_sel = i; go = true;
++            step = adjustable && ImGui::GetIO().MousePos.x < left + colw * 0.5f ? -1 : 1;
++        }
++        if (play && start) go = true;
++        if (!go && !(step && adjustable)) continue;
++        if (row != CR_PLAY) g_couch_note[0] = '\0';
++        switch (row) {
++        case CR_PLAY:
++            if (!ready) couch_pick_disc(m, true); else press_play(m);
++            break;
++        case CR_DISC: couch_pick_disc(m, true); break;
++        case CR_LIGHT: {
++            const bool on = light.empty();
++            // The contact shadows need PGXP depth, so the two travel together.
++            if (couch_set(m, "video.post_shader", on ? g_couch_host.lighting_shader : ""))
++                couch_set(m, "video.pgxp_depth_buffer", on ? "true" : "false");
++            break; }
++        case CR_RES: {
++            const int count = (int)IM_ARRAYSIZE(kCouchRes);
++            int at = couch_res_index(res);
++            at = at < 0 ? 2 : (at + step + count) % count;
++            couch_set(m, "video.internal_resolution", kCouchRes[at].id);
++            break; }
++        case CR_WIDE:
++            change_mod_feature(m, wide, !wide.enabled);
++            break;
++        case CR_LANG:
++            m->s.language_index = (m->s.language_index + step + m->num_languages) % m->num_languages;
++            break;
++        case CR_P1: couch_cycle_source(m, 0, step); break;
++        case CR_P2: couch_cycle_source(m, 1, step); break;
++        case CR_VOL: launcher_model_volume_delta(m, step * 5); break;
++        case CR_MORE: launcher_model_set_view(m, LNG_VIEW_DASHBOARD); break;
++        case CR_QUIT: m->action = LNG_ACTION_QUIT; break;
++        }
++    }
++
++    // One line of help or status, then the button legend.
++    char status[400] = {};
++    if (g_couch_note[0]) std::snprintf(status, sizeof status, "%s", g_couch_note);
++    else if (!ready && m->rom_present)
++        std::snprintf(status, sizeof status, "%s", couch_tr(m,
++            "Este disco não serve: é preciso a versão americana (SLUS-01159).",
++            "This disc will not do: the US release (SLUS-01159) is needed."));
++    else if (!ready)
++        std::snprintf(status, sizeof status, "%s", couch_tr(m,
++            "Falta o disco do jogo. Vou procurar nas suas pastas e no cartão SD.",
++            "The game disc is missing. I will look in your folders and SD card."));
++    else if (rows[g_couch_sel] == CR_RES)
++        std::snprintf(status, sizeof status, "%s", couch_tr(m,
++            "Mais alta = mais nítida e mais pesada. No portátil, 720p ou 4x bastam.",
++            "Higher is sharper and heavier. On a handheld, 720p or 4x is enough."));
++    else if (rows[g_couch_sel] == CR_LIGHT)
++        std::snprintf(status, sizeof status, "%s", couch_tr(m,
++            "Brilho no fogo e nas explosões, sombras de contato e cores. Desligue para poupar bateria.",
++            "Glow on fire and explosions, contact shadows and color. Turn off to save battery."));
++    const float st = H * 0.026f;
++    dl->AddText(font, st, ImVec2(left, Y + H * 0.880f), imcol(!ready ? th.warn : th.text_muted),
++                status, nullptr, colw);
++
++    ImVec2 at(left, Y + H * 0.932f);
++    const float bh = H * 0.040f;
++    couch_badge(dl, at, bh, "< >", couch_tr(m, "Mudar", "Change"), th);
++    couch_badge(dl, at, bh, couch_pad_glyph("A", "X", "Enter"), couch_tr(m, "Confirmar", "Select"), th);
++    couch_badge(dl, at, bh, couch_pad_glyph("B", "O", "Esc"), couch_tr(m, "Sair", "Quit"), th);
++    if (g_pad_count) couch_badge(dl, at, bh, "Start", couch_tr(m, "Jogar", "Play"), th);
++}
++
++/* B/Circle on the ordinary pages walks back towards the couch screen. */
++static void couch_back_if_pressed(LauncherModel* m) {
++    if (!g_couch || m->view == LNG_VIEW_COUCH || m->in_session || m->capturing || m->hk_capturing ||
++        m->camera_capturing || ImGui::GetIO().WantTextInput || ImGui::IsAnyItemActive() || g_picker.active ||
++        ImGui::IsPopupOpen(nullptr, ImGuiPopupFlags_AnyPopupId | ImGuiPopupFlags_AnyPopupLevel)) return;
++    if (!ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) return;
++    g_couch_stale = 2;
++    launcher_model_set_view(m, m->view == LNG_VIEW_DASHBOARD ? LNG_VIEW_COUCH : LNG_VIEW_DASHBOARD);
++}
+diff --git a/src/common/backends/imgui/launcher_imgui.cpp b/src/common/backends/imgui/launcher_imgui.cpp
+index 45f8a49..d0c2f5b 100644
+--- a/src/common/backends/imgui/launcher_imgui.cpp
++++ b/src/common/backends/imgui/launcher_imgui.cpp
+@@ -72,6 +72,7 @@ static const RecompLauncherCHostControls* s_host_controls=nullptr;
+ extern "C" void recomp_launcher_set_host_controls(const RecompLauncherCHostControls* controls) {
+     s_host_controls=controls;
+ }
++extern "C" void recomp_launcher_set_couch(const RecompLauncherCCouch* couch);
+ static RecompLauncherCHostFrame s_host_frame=nullptr;
+ static void* s_host_frame_context=nullptr;
+ extern "C" void recomp_launcher_set_host_frame_hook(RecompLauncherCHostFrame hook,void* context) {
+@@ -14801,6 +14802,7 @@ static void draw_mod_feature_option(LauncherModel* m,
+ }
+ 
+ #include "launcher_psx_settings.inc"
++#include "launcher_couch.inc"
+ 
+ 
+ static void draw_audio_buffer_setting(LauncherModel* m, const LauncherTheme& th) {
+@@ -16209,7 +16211,7 @@ void draw_footer(LauncherModel* m, const LauncherTheme& th, float footer_h) {
+     // submitted item — PLAY's button.
+     // Not while the player is typing, and not over an open modal --
+     // rui_nav_rehome_to_play() carries the why.
+-    if (rui_nav_rehome_to_play())
++    if (!(g_couch && ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight, false)) && rui_nav_rehome_to_play())
+         ImGui::SetKeyboardFocusHere();
+     float play_x = origin.x + fullw - play_w;
+     if (m->in_session) {
+@@ -17649,6 +17651,17 @@ void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logic
+         }
+     }
+ 
++    couch_back_if_pressed(m);
++    if (m->view == LNG_VIEW_COUCH) {
++        draw_couch(m, th);
++        if (launch_commit_pending()) { ImGui::End(); return; }
++        draw_bios_confirm_modal(m, th);
++        draw_bios_play_modal(m, th);
++        draw_standalone_builtin_rom_picker(m, th);
++        ImGui::End();
++        return;
++    }
++
+     // ---- Marquee header: brand · GAME TITLE · subtitle .......... [nav] ----
+     ImVec2 hp = ImGui::GetCursorScreenPos();
+     // Vertically center the brand mark against the two-line title block (game
+@@ -17732,7 +17745,10 @@ void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logic
+         const float right = ImGui::GetWindowContentRegionMax().x;
+         const float y = hdr_top + px(6.0f);
+         if (m->view == LNG_VIEW_DASHBOARD) {
+-            const int count = 1 + (m->mods ? 1 : 0) +
++            const bool couch_entry = m->mods && !m->in_session && m->profile &&
++                ((const SystemProfile*)m->profile)->id &&
++                !strcmp(((const SystemProfile*)m->profile)->id, "psx");
++            const int count = 1 + (couch_entry ? 1 : 0) + (m->mods ? 1 : 0) +
+                               (launcher_model_custom_content_available(m) ? 1 : 0) +
+                               (m->has_assist_tools ? 1 : 0) +
+                               ((m->credits_text && m->credits_text[0]) ? 1 : 0);
+@@ -17741,6 +17757,14 @@ void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logic
+             const float total = w * count + gap * (count - 1) +
+                 (launcher_model_custom_content_available(m) ? content_w - w : 0);
+             ImGui::SetCursorPos(ImVec2(right - total, y));
++            if (couch_entry) {
++                if (ImGui::Button(couch_tr(m, "Controle", "Controller"), ImVec2(w, px(34))))
++                    couch_enter(m, nullptr, false);
++                if (ImGui::IsItemHovered())
++                    ImGui::SetTooltip("%s", couch_tr(m, "Tela simples para usar com o controle",
++                                                     "Simple screen for use with a controller"));
++                ImGui::SameLine(0, gap);
++            }
+             if (ImGui::Button(ui_text("Settings"), ImVec2(w, px(34))))
+                 launcher_model_set_view(m, LNG_VIEW_SETTINGS);
+             if (m->mods) {
+@@ -17842,6 +17866,7 @@ void draw_ui(LauncherModel* m, const LauncherTheme& th, int logical_w, int logic
+         case LNG_VIEW_ASSIST_TOOLS: draw_assist_tools(m, th);        break;
+         case LNG_VIEW_CREDITS:      draw_credits(m, th);             break;
+         case LNG_VIEW_LOBBY:        draw_lobby(m, th);               break;
++        default: break;
+     }
+     reveal_disc_note_in_body();
+     end_container();
+@@ -18266,6 +18291,12 @@ std::string asset(const char* rel) {
+ 
+ } // namespace
+ 
++extern "C" void recomp_launcher_set_couch(const RecompLauncherCCouch* couch) {
++    g_couch_host = couch ? *couch : RecompLauncherCCouch{};
++    g_couch_p1_checked = false;
++}
++
++
+ // ---- launcher_panels.h contract implementation -------------------------------
+ // The panel registry is defined above (kPanelRegistry, anonymous namespace) —
+ // only this backend's draw functions can populate it (they call ImGui::*), so
+@@ -18552,6 +18583,14 @@ extern "C" LngAction launcher_backend_run(LauncherPlatform* p,
+      * load would show a line the player has already asked never to see. */
+     recomp_moderation_load(asset("").c_str());
+ 
++    if (g_couch_host.enabled && !m->in_session) {
++        couch_enter(m, p, true);
++#if defined(LNG_SDL3)
++        // A handheld has its own pad and often a second one: listen to all.
++        ImGui_ImplSDL3_SetGamepadMode(ImGui_ImplSDL3_GamepadMode_AutoAll);
++#endif
++    }
++
+     long smoke_frames = 0, frame = 0;
+     if (const char* sf = SDL_getenv("LNG_SMOKE_FRAMES")) smoke_frames = SDL_atoi(sf);
+ 
+diff --git a/src/common/launcher_debug.c b/src/common/launcher_debug.c
+index b2333b4..f0146f2 100644
+--- a/src/common/launcher_debug.c
++++ b/src/common/launcher_debug.c
+@@ -271,6 +271,7 @@ static bool launcher_debug_step_impl(LauncherPlatform* p, LauncherModel* m) {
+     } else if (strncmp(c, "view:", 5) == 0) {
+         const char* v = c + 5;
+         if      (strcmp(v, "dashboard")  == 0) launcher_model_set_view(m, LNG_VIEW_DASHBOARD);
++        else if (strcmp(v, "couch")      == 0) launcher_model_set_view(m, LNG_VIEW_COUCH);
+         else if (strcmp(v, "settings")   == 0) launcher_model_set_view(m, LNG_VIEW_SETTINGS);
+         else if (strcmp(v, "mods")       == 0) launcher_model_set_view(m, LNG_VIEW_MODS);
+         else if (strcmp(v, "custom_content") == 0)
+diff --git a/src/common/launcher_model.c b/src/common/launcher_model.c
+index 37ed3bc..8f3e45b 100644
+--- a/src/common/launcher_model.c
++++ b/src/common/launcher_model.c
+@@ -83,7 +83,7 @@ typedef char kHotkeyNames_covers_every_hotkey[
+ static const char* kViewNames[LNG_VIEW__COUNT] = {
+     "Dashboard", "Settings", "Controller", "Netplay", "Mods",
+     "Assist Tools", "Credits", "Lobby", "Netplay mode", "Sign in",
+-    "Custom Content"
++    "Custom Content", "Controller home"
+ };
+ /* Index 3 (RECOMP_LAUNCHER_SRC_MOUSE) and 4 (RECOMP_LAUNCHER_SRC_GUNCON) exist
+  * only where launcher_model_mouse/guncon_source_available() say so. */
+diff --git a/src/common/launcher_model.h b/src/common/launcher_model.h
+index 5ddfa9e..b091afe 100644
+--- a/src/common/launcher_model.h
++++ b/src/common/launcher_model.h
+@@ -61,6 +61,8 @@ typedef enum {
+     LNG_VIEW_NETPLAY_SIGNIN,
+     /* Only offered when this game supplies its custom-content provider. */
+     LNG_VIEW_CUSTOM_CONTENT,
++    /* Controller-first home screen (launcher_couch.inc). */
++    LNG_VIEW_COUCH,
+     /* Keep last. launcher_model_set_view validates against this rather than
+      * against the last real view, which is what silently swallowed the two
+      * views above when they were first added. */
+diff --git a/src/common/launcher_platform.h b/src/common/launcher_platform.h
+index ade7f65..63c5026 100644
+--- a/src/common/launcher_platform.h
++++ b/src/common/launcher_platform.h
+@@ -82,6 +82,8 @@ void launcher_platform_set_icon(LauncherPlatform* p, const char* image_path);
+ // Refresh logical/pixel sizes and display scale from the live window. Called
+ // once per frame (and after resize / scale-change events).
+ void launcher_platform_refresh_metrics(LauncherPlatform* p);
++/* Scale the layout for viewing at a distance (see launcher_couch.inc). */
++void launcher_platform_set_couch(LauncherPlatform* p, bool on);
+ 
+ // Present the current GL framebuffer.
+ void launcher_platform_present(LauncherPlatform* p);
+diff --git a/src/common/launcher_platform_sdl2.c b/src/common/launcher_platform_sdl2.c
+index b6a1e54..f557acc 100644
+--- a/src/common/launcher_platform_sdl2.c
++++ b/src/common/launcher_platform_sdl2.c
+@@ -428,6 +428,14 @@ static float x11_desktop_scale(void) {
+ }
+ #endif
+ 
++/* Couch mode: size the layout for ~760 lines whatever the panel, so a 4K
++ * television reads the same as a handheld. */
++static bool s_couch = false;
++void launcher_platform_set_couch(LauncherPlatform* p, bool on) {
++    s_couch = on;
++    launcher_platform_refresh_metrics(p);
++}
++
+ void launcher_platform_refresh_metrics(LauncherPlatform* p) {
+     int win_w = 0, win_h = 0;
+     float s = 1.0f, forced;
+@@ -474,6 +482,11 @@ void launcher_platform_refresh_metrics(LauncherPlatform* p) {
+ #endif
+     forced = forced_display_scale();
+     if (forced > 0.0f) s = forced;
++    else if (s_couch && p->pixel_w == win_w && p->pixel_h > 0) {
++        s = (float)p->pixel_h / 760.0f;
++        if (s < 1.0f) s = 1.0f;
++        if (s > 4.0f) s = 4.0f;
++    }
+ 
+     p->logical_w = win_w;
+     p->logical_h = win_h;
+diff --git a/src/common/launcher_platform_sdl3.c b/src/common/launcher_platform_sdl3.c
+index 0136e8c..0b4e361 100644
+--- a/src/common/launcher_platform_sdl3.c
++++ b/src/common/launcher_platform_sdl3.c
+@@ -288,6 +288,14 @@ static float forced_display_scale(void) {
+     return (v > 1.0f && v <= 4.0f) ? v : 0.0f;
+ }
+ 
++/* Couch mode: size the layout for ~760 lines whatever the panel, so a 4K
++ * television reads the same as a handheld. */
++static bool s_couch = false;
++void launcher_platform_set_couch(LauncherPlatform* p, bool on) {
++    s_couch = on;
++    launcher_platform_refresh_metrics(p);
++}
++
+ void launcher_platform_refresh_metrics(LauncherPlatform* p) {
+     int win_w = 0, win_h = 0;
+     float s, forced;
+@@ -300,6 +308,11 @@ void launcher_platform_refresh_metrics(LauncherPlatform* p) {
+     if (s <= 0.0f) s = 1.0f;
+     forced = forced_display_scale();
+     if (forced > 0.0f) s = forced;
++    else if (s_couch && p->pixel_w == win_w && p->pixel_h > 0) {
++        s = (float)p->pixel_h / 760.0f;
++        if (s < 1.0f) s = 1.0f;
++        if (s > 4.0f) s = 4.0f;
++    }
+ 
+     p->logical_w = win_w;
+     p->logical_h = win_h;
+diff --git a/src/recomp_launcher.h b/src/recomp_launcher.h
+index 2b026ec..2c58617 100644
+--- a/src/recomp_launcher.h
++++ b/src/recomp_launcher.h
+@@ -3352,6 +3352,18 @@ typedef struct RecompLauncherCHostControls {
+ #define RECOMP_LAUNCHER_HAS_HOST_CONTROLS 1
+ void recomp_launcher_set_host_controls(const RecompLauncherCHostControls *controls);
+ 
++/* Controller-first home screen. With `enabled`, the next pre-boot launcher
++ * opens on it, fullscreen and scaled for a distance (Steam Game Mode, TV).
++ * `lighting_shader` is the value video.post_shader takes when the player
++ * switches the title's lighting on; NULL/empty hides that row. Strings are
++ * borrowed and must outlive the launcher. */
++typedef struct RecompLauncherCCouch {
++    int enabled;
++    const char *lighting_shader;
++} RecompLauncherCCouch;
++#define RECOMP_LAUNCHER_HAS_COUCH 1
++void recomp_launcher_set_couch(const RecompLauncherCCouch *couch);
++
+ typedef void (*RecompLauncherCHostFrame)(void*,void*,void*,unsigned);
+ void recomp_launcher_set_host_frame_hook(RecompLauncherCHostFrame hook,void* context);
+ void recomp_launcher_set_window_hidden(int hidden);

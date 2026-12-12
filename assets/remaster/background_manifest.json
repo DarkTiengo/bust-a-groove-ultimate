@@ -1,0 +1,24 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 6,
+  "assets": [
+    {
+      "name": "fire_background",
+      "asset": "backgrounds/fire.png",
+      "source_dimensions": [256, 240],
+      "texture": "texupload-P8-3B0D73DBEF5C3E2C-C22EBF86161B3D00-128x240-0-0-256x240-P1-255.png"
+    },
+    {
+      "name": "blue_fire_background",
+      "asset": "backgrounds/blue_fire.png",
+      "source_dimensions": [256, 240],
+      "texture": "texupload-P8-D6E0705BED43A7E6-969C63F485B857E5-128x240-0-0-256x240-P1-255.png"
+    },
+    {
+      "name": "storm_sky_background",
+      "asset": "backgrounds/storm_sky.png",
+      "source_dimensions": [256, 127],
+      "texture": "texupload-P4-CE1F51F3CC20ED78-2E71F7EDA33ECA94-64x256-0-0-256x127-P1-15.png"
+    }
+  ]
+}

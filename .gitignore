@@ -56,3 +56,34 @@ psx_freeze_dump_*.json
 
 # Cue sheet of the locally supplied first-game disc (game media).
 Bust A Groove (USA).cue
+
+# Instaladores e builds de distribuição (packaging/).
+dist/
+
+# Capturas do jogo e cópias de execução usadas nas análises.
+analysis/*
+!analysis/disc_manifest.json
+analysis/*/
+
+# Arte original do disco e suas ampliações: cada um gera a sua com
+# tools/build_remaster_*.py e tools/build_stage_disco_textures.py.
+# No repositório ficam só os desenhos refeitos para este projeto.
+assets/remaster/source/battle_prompts/
+assets/remaster/source/hud_pages/
+assets/remaster/source/name_pages/
+assets/remaster/source/loading_font_page.png
+assets/remaster/source/selection_font_page.png
+assets/remaster/source/title_logo_original_joined.png
+assets/remaster/battle_prompts/
+assets/remaster/fonts/
+assets/remaster/ui/name_pages/
+assets/remaster/ui/names/*.png
+assets/remaster/ui/main_menu_*.png
+assets/remaster/hud/texpage-P4-6EDFF2*.png
+assets/remaster/hud/texpage-P4-C5E417*.png
+assets/remaster/stage_disco/*.png
+!assets/remaster/stage_disco/*-2100A694536AA57B-*-92x16-*.png
+!assets/remaster/stage_disco/*-351F3DE07F679C0D-*-92x16-*.png
+!assets/remaster/stage_disco/texupload-P4-D39CD17542B969E8-*-64x256-0-128-56x56-*.png
+assets/widescreen/*
+!assets/widescreen/scene_outpaint_atlas.png

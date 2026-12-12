@@ -1,0 +1,186 @@
+diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
+index 153b137..eafd793 100644
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -1474,6 +1474,32 @@ static int           g_rewind_interval = 15; /* frames between snaps (1/4/8/12/1
+ static PsxHostLook   g_title_look = {0, 0, 50, 1, 0, 0, 0, 1};
+ static std::string g_title_post_shader;
+ static PsxHostPostLook g_title_post_look = {0, 0.0f, nullptr};
++/* Where a relative [video] post_shader in settings.toml is looked up: the
++ * game.toml folder, then the executable's. game.toml's own value is already
++ * absolute. A relative saved value survives the install folder moving. */
++static std::filesystem::path g_post_shader_roots[2];
++static std::string post_shader_locate(const std::string& value) {
++    if (value.empty()) return value;
++    const auto path = std::filesystem::u8path(value);
++    if (path.is_absolute()) return value;
++    for (const auto& root : g_post_shader_roots) {
++        std::error_code ec;
++        if (!root.empty() && std::filesystem::is_regular_file(root / path, ec))
++            return psx_path::utf8(root / path);
++    }
++    return value;
++}
++/* The inverse, for the launcher's lighting switch: the title's own preset as a
++ * value that can be saved. */
++static std::string post_shader_portable(const std::string& value) {
++    const auto path = std::filesystem::u8path(value);
++    for (const auto& root : g_post_shader_roots) {
++        if (root.empty() || value.empty()) continue;
++        const auto rel = path.lexically_relative(root);
++        if (!rel.empty() && *rel.begin() != "..") return psx_path::utf8(rel);
++    }
++    return value;
++}
+ static int           g_hotkey_pad_rewind = 1272;       /* select + r3 */
+ static int           g_hotkey_pad_save_state_menu = 2040;/* select + r1 */
+ static int           g_hotkey_pad_fast_forward = 1528;   /* select + l1 (hold) */
+@@ -1585,7 +1611,10 @@ static int           g_render_thread = 0;
+ static bool          g_launcher_vulkan_available = false;
+ static bool          g_offer_render_pipeline = true;
+ static bool          g_launcher_quick_controls = false;  /* game.toml [launcher] quick_controls */
+-static int           g_render_thread_frames = 2;
++#ifndef PSX_RENDER_THREAD_FRAMES_DEFAULT
++#define PSX_RENDER_THREAD_FRAMES_DEFAULT 2   /* a title may choose 1 for latency */
++#endif
++static int           g_render_thread_frames = PSX_RENDER_THREAD_FRAMES_DEFAULT;
+ /* [video] frame_generation (docs/FRAME_GENERATION.md), with the render thread. */
+ static int           g_frame_generation = 0; /* retired legacy presentation */
+ static int           g_frame_generation_method = 0;   /* [video] frame_generation_method: 0 redraw, 1 reprojection */
+@@ -11817,7 +11846,7 @@ static void session_host_look(void) {
+     const PsxHostPostLook post = psx_host_enh_resolve_post(&g_title_post_look, &req);
+     g_video_post_aa = g_video_post_aa_env >= 0 ? g_video_post_aa_env : post.antialiasing;
+     g_video_bloom = post.bloom;
+-    g_video_post_shader = post.shader ? post.shader : "";
++    g_video_post_shader = post_shader_locate(post.shader ? post.shader : "");
+     g_rewind_enabled = req.rewind ? 1 : 0;
+     g_rewind_depth = req.rewind ? req.rewind_depth : PSX_HOST_ENH_REWIND_DEPTH_DEFAULT;
+     g_rewind_interval = req.rewind ? req.rewind_interval
+@@ -19539,6 +19568,7 @@ int main(int argc, char** argv) {
+     bool        force_no_launcher = false;
+     /* --game-mode / --no-game-mode (game_mode.h): -1 = detect. */
+     int         cli_game_mode     = -1;
++    bool        cli_couch         = false;   /* --couch */
+     bool        cli_launcher_disc_check = false;
+     /* CLI overrides for running several instances side by side (soak fleet).
+      * These win over any game-config value and, crucially, work for the BIOS
+@@ -19662,6 +19692,9 @@ int main(int argc, char** argv) {
+         } else if (std::strcmp(argv[i], "--hidden-window") == 0) {
+             g_hidden_window = 1;
+             force_no_launcher = true;
++        } else if (std::strcmp(argv[i], "--couch") == 0) {
++            cli_couch = true;         /* controller-first launcher, anywhere */
++            force_launcher = true;
+         } else if (std::strcmp(argv[i], "--windowed") == 0) {
+             g_cli_fullscreen = 0;
+         } else if (std::strcmp(argv[i], "--fullscreen") == 0) {
+@@ -19953,6 +19986,8 @@ int main(int argc, char** argv) {
+              * text_xlate.cpp): load translations/ *.toml under the project root
+              * and select the language. Capture inventory is always-on; APPLY is
+              * gated by language + table presence. See docs/STRING_TRANSLATION.md. */
++            g_post_shader_roots[0] = gc.project_root;
++            g_post_shader_roots[1] = exe_dir_from_argv(argv[0]);
+             text_xlate_init(gc.project_root.string().c_str(),
+                             gc.runtime.language.c_str());
+             resolved_language = gc.runtime.language;   /* launcher/settings may override */
+@@ -20592,6 +20627,30 @@ int main(int argc, char** argv) {
+     {
+         std::filesystem::path settings_path =
+             exe_dir_from_argv(argv[0]) / "settings.toml";
++        /* First run of a packaged game: start from its settings.default.toml,
++         * with the system's language when the title offers it. */
++        {
++            const auto defaults = exe_dir_from_argv(argv[0]) / "settings.default.toml";
++            std::error_code ec;
++            if (!std::filesystem::exists(settings_path, ec) && std::filesystem::exists(defaults, ec)) {
++                std::ifstream in(defaults, std::ios::binary);
++                std::string text((std::istreambuf_iterator<char>(in)), {});
++                int locale_count = 0;
++                if (SDL_Locale** locales = SDL_GetPreferredLocales(&locale_count)) {
++                    const std::string want = locale_count > 0 && locales[0]->language ? locales[0]->language : "";
++                    for (const auto& option : lang_menu_options) {
++                        const std::string key = "language = \"";
++                        const size_t at = text.find(key);
++                        if (want.empty() || at == std::string::npos || option.code.rfind(want, 0) != 0) continue;
++                        const size_t from = at + key.size(), to = text.find('"', from);
++                        if (to != std::string::npos) text.replace(from, to - from, option.code);
++                        break;
++                    }
++                    SDL_free(locales);
++                }
++                std::ofstream(settings_path, std::ios::binary) << text;
++            }
++        }
+ #if defined(RECOMP_LAUNCHER)
+ #if defined(PSX_HAS_GAME_THEME)
+         /* Loaded here, not only in the launcher, so --no-launcher keeps the
+@@ -21110,6 +21169,8 @@ int main(int argc, char** argv) {
+     /* Game Mode (Steam Deck / gamescope, game_mode.h): straight into the
+      * game, fullscreen, once a disc is set up; the first run keeps the
+      * launcher so the player can pick their disc. --launcher still wins. */
++    bool couch_mode = cli_couch;
++    const int saved_fullscreen = g_fullscreen;
+     {
+         PsxGameModeEnv gm_env{};
+         gm_env.psx_game_mode = std::getenv("PSX_GAME_MODE");
+@@ -21122,14 +21183,22 @@ int main(int argc, char** argv) {
+             std::error_code gm_ec;
+             const bool disc_ready = disc_override_path ||
+                 (!resolved_disc.empty() && std::filesystem::exists(resolved_disc, gm_ec));
++            /* The launcher has a controller screen (recomp_launcher_set_couch),
++             * so Game Mode opens on it: PLAY is focused and one press starts
++             * the game. "Skip launcher on boot" still goes straight in. */
++#if defined(RECOMP_LAUNCHER_HAS_COUCH)
++            couch_mode = true;
++            if (disc_ready && !force_launcher && skip_launcher_setting) force_no_launcher = true;
++            g_fullscreen = 1;   /* this run only, see below */
++#else
+             if (disc_ready && !force_launcher) force_no_launcher = true;
++#endif
+             /* Borderless (gamescope owns the display mode), this run only:
+              * set after the launcher would have seeded it, so a desktop
+              * session's saved Fullscreen choice is never rewritten. */
+             if (force_no_launcher) g_fullscreen = 1;
+             std::fprintf(stdout, "psxrecomp: game mode (%s): fullscreen, %s\n", gm_why,
+-                         force_no_launcher ? "no launcher"
+-                                           : "launcher first (no disc set up yet)");
++                         force_no_launcher ? "no launcher" : "launcher first");
+         }
+     }
+     player_settings_configure(exe_dir_from_argv(argv[0])/"settings.toml",
+@@ -21190,7 +21259,7 @@ int main(int argc, char** argv) {
+              * turbo_loads, MegaManX6Recomp#14). */
+             seed.fast_boot = fast_boot;  seed.has_fast_boot = settings_chose_fast_boot;
+             seed.bios_hle  = bios_hle;   seed.has_bios_hle  = settings_chose_bios_hle;
+-            seed.fullscreen = g_fullscreen;                seed.has_fullscreen = true;
++            seed.fullscreen = couch_mode ? saved_fullscreen : g_fullscreen; seed.has_fullscreen = true;
+             seed.frame_interpolation = (g_frame_interpolation != 0);
+             seed.has_frame_interpolation = true;
+             seed.frame_interpolation_fps = g_frame_interpolation_fps;
+@@ -21604,9 +21673,17 @@ int main(int argc, char** argv) {
+ #endif
+             char rui_out_disc[1024] = {0};
+             launcher_boot_timing_mark("host:before_run_window");
++#if defined(RECOMP_LAUNCHER_HAS_COUCH)
++            const std::string couch_lighting = post_shader_portable(g_title_post_shader);
++            const RecompLauncherCCouch couch{couch_mode ? 1 : 0, couch_lighting.c_str()};
++            recomp_launcher_set_couch(&couch);
++#endif
+             int rui_rc = recomp_launcher_run_window(
+                 rui_title.c_str(), &ls, &gi, assets_dir_str.c_str(),
+                 rui_initial_disc.c_str(), rui_out_disc, sizeof(rui_out_disc));
++#if defined(RECOMP_LAUNCHER_HAS_COUCH)
++            recomp_launcher_set_couch(nullptr);
++#endif
+             launcher_boot_timing_mark("host:after_run_window");
+ 
+             lr = rui_rc;
+@@ -21996,7 +22073,7 @@ int main(int argc, char** argv) {
+                     turbo_loads_offered && seed.turbo_loads ? 1 : 0;
+                 fast_boot = seed.fast_boot;
+                 bios_hle  = seed.bios_hle;
+-                g_fullscreen      = seed.fullscreen;
++                g_fullscreen      = couch_mode ? 1 : seed.fullscreen;
+                 g_frame_interpolation = 0; /* retired legacy presentation */
+                 g_frame_interpolation_fps = seed.frame_interpolation_fps;
+                 g_video_aspect_num = seed.aspect_num;

@@ -1,0 +1,75 @@
+{
+  "game_serial": "SLUS-01159",
+  "assets": [
+    {
+      "name": "original character name page",
+      "texture": "texpage-P4-F4D5DE4B5AD58195-83E0BA737D7195C9-64x256-0-81-140x29-P0-15.png",
+      "asset": "ui/name_pages/texpage-P4-F4D5DE4B5AD58195-83E0BA737D7195C9-64x256-0-81-140x29-P0-15.png",
+      "source_dimensions": [
+        140,
+        29
+      ],
+      "scale": 6
+    },
+    {
+      "name": "original character name page",
+      "texture": "texpage-STP4-2153AB888FEC0B5C-83E0BA737D7195C9-64x256-0-0-188x238-P0-15.png",
+      "asset": "ui/name_pages/texpage-STP4-2153AB888FEC0B5C-83E0BA737D7195C9-64x256-0-0-188x238-P0-15.png",
+      "source_dimensions": [
+        188,
+        238
+      ],
+      "scale": 6
+    },
+    {
+      "name": "original character name page",
+      "texture": "texpage-STP4-40A6B39CF589ABE4-83E0BA737D7195C9-64x256-0-0-188x150-P0-15.png",
+      "asset": "ui/name_pages/texpage-STP4-40A6B39CF589ABE4-83E0BA737D7195C9-64x256-0-0-188x150-P0-15.png",
+      "source_dimensions": [
+        188,
+        150
+      ],
+      "scale": 6
+    },
+    {
+      "name": "original character name page",
+      "texture": "texpage-STP4-5E44511B71C52D1A-83E0BA737D7195C9-64x256-0-81-140x101-P0-15.png",
+      "asset": "ui/name_pages/texpage-STP4-5E44511B71C52D1A-83E0BA737D7195C9-64x256-0-81-140x101-P0-15.png",
+      "source_dimensions": [
+        140,
+        101
+      ],
+      "scale": 6
+    },
+    {
+      "name": "original character name page",
+      "texture": "texpage-STP4-5FEAE246C85F7463-83E0BA737D7195C9-64x256-0-0-188x62-P0-15.png",
+      "asset": "ui/name_pages/texpage-STP4-5FEAE246C85F7463-83E0BA737D7195C9-64x256-0-0-188x62-P0-15.png",
+      "source_dimensions": [
+        188,
+        62
+      ],
+      "scale": 6
+    },
+    {
+      "name": "original character name page",
+      "texture": "texpage-STP4-9B04FCA72F6F8A77-83E0BA737D7195C9-64x256-0-0-192x208-P0-15.png",
+      "asset": "ui/name_pages/texpage-STP4-9B04FCA72F6F8A77-83E0BA737D7195C9-64x256-0-0-192x208-P0-15.png",
+      "source_dimensions": [
+        192,
+        208
+      ],
+      "scale": 6
+    },
+    {
+      "name": "original character name page",
+      "texture": "texpage-STP4-A1651BA2CAC07523-83E0BA737D7195C9-64x256-0-37-168x25-P0-15.png",
+      "asset": "ui/name_pages/texpage-STP4-A1651BA2CAC07523-83E0BA737D7195C9-64x256-0-37-168x25-P0-15.png",
+      "source_dimensions": [
+        168,
+        25
+      ],
+      "scale": 6
+    }
+  ]
+}

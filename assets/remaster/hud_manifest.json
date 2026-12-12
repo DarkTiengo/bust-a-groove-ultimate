@@ -1,0 +1,175 @@
+{
+  "game_serial": "SLUS-01159",
+  "assets": [
+    {
+      "name": "Kitty-N fight label",
+      "texture": "texpage-P4-15197CC201519A4B-823C6FAB2A87873F-64x256-72-0-92x7-P0-15.png",
+      "asset": "hud/texpage-P4-15197CC201519A4B-823C6FAB2A87873F-64x256-72-0-92x7-P0-15.png",
+      "source_dimensions": [
+        92,
+        7
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar blue gems",
+      "texture": "texpage-P4-26D4EC6636902849-70A17B38CA78ED7C-64x256-0-172-28x14-P0-15.png",
+      "asset": "hud/texpage-P4-26D4EC6636902849-70A17B38CA78ED7C-64x256-0-172-28x14-P0-15.png",
+      "source_dimensions": [
+        28,
+        14
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar blue gems",
+      "texture": "texpage-P4-26D4EC6636902849-86CB4986AD975400-64x256-0-172-28x14-P0-15.png",
+      "asset": "hud/texpage-P4-26D4EC6636902849-86CB4986AD975400-64x256-0-172-28x14-P0-15.png",
+      "source_dimensions": [
+        28,
+        14
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar blue gems",
+      "texture": "texpage-P4-26D4EC6636902849-C8AF30DEA629D55F-64x256-0-172-28x14-P0-15.png",
+      "asset": "hud/texpage-P4-26D4EC6636902849-C8AF30DEA629D55F-64x256-0-172-28x14-P0-15.png",
+      "source_dimensions": [
+        28,
+        14
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar blue gems",
+      "texture": "texpage-P4-26D4EC6636902849-DFAF3B13CF74C267-64x256-0-172-28x14-P0-15.png",
+      "asset": "hud/texpage-P4-26D4EC6636902849-DFAF3B13CF74C267-64x256-0-172-28x14-P0-15.png",
+      "source_dimensions": [
+        28,
+        14
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar outline",
+      "texture": "texpage-P4-665C97F9717F2601-EDC1C3C40F6FAC39-64x256-0-152-200x20-P0-15.png",
+      "asset": "hud/texpage-P4-665C97F9717F2601-EDC1C3C40F6FAC39-64x256-0-152-200x20-P0-15.png",
+      "source_dimensions": [
+        200,
+        20
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score and phase glyphs",
+      "texture": "texpage-P4-6EDFF2A29B632000-A954A50FBF606F40-64x256-0-176-96x34-P0-15.png",
+      "asset": "hud/texpage-P4-6EDFF2A29B632000-A954A50FBF606F40-64x256-0-176-96x34-P0-15.png",
+      "source_dimensions": [
+        96,
+        34
+      ],
+      "scale": 6
+    },
+    {
+      "name": "Strike fight label",
+      "texture": "texpage-P4-7070D3BE3080001F-823C6FAB2A87873F-64x256-56-80-80x7-P0-15.png",
+      "asset": "hud/texpage-P4-7070D3BE3080001F-823C6FAB2A87873F-64x256-56-80-80x7-P0-15.png",
+      "source_dimensions": [
+        80,
+        7
+      ],
+      "scale": 6
+    },
+    {
+      "name": "Capoeira fight label",
+      "texture": "texpage-P4-831B95594DC0F5D9-823C6FAB2A87873F-64x256-128-64-116x7-P0-15.png",
+      "asset": "hud/texpage-P4-831B95594DC0F5D9-823C6FAB2A87873F-64x256-128-64-116x7-P0-15.png",
+      "source_dimensions": [
+        116,
+        7
+      ],
+      "scale": 6
+    },
+    {
+      "name": "Hiro fight label",
+      "texture": "texpage-P4-C35D414A96A35971-823C6FAB2A87873F-64x256-72-0-56x7-P0-15.png",
+      "asset": "hud/texpage-P4-C35D414A96A35971-823C6FAB2A87873F-64x256-72-0-56x7-P0-15.png",
+      "source_dimensions": [
+        56,
+        7
+      ],
+      "scale": 6
+    },
+    {
+      "name": "Heat fight label",
+      "texture": "texpage-P4-C46AA49028A04388-823C6FAB2A87873F-64x256-56-168-64x7-P0-15.png",
+      "asset": "hud/texpage-P4-C46AA49028A04388-823C6FAB2A87873F-64x256-56-168-64x7-P0-15.png",
+      "source_dimensions": [
+        64,
+        7
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar colour strips",
+      "texture": "texpage-P4-C5E4171213FE943D-B10DAA0C85041771-64x256-240-248-16x6-P0-8.png",
+      "asset": "hud/texpage-P4-C5E4171213FE943D-B10DAA0C85041771-64x256-240-248-16x6-P0-8.png",
+      "source_dimensions": [
+        16,
+        6
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar colour strips",
+      "texture": "texpage-P4-C5E4171213FE943D-DD62DC5C32ECF175-64x256-240-248-16x6-P0-8.png",
+      "asset": "hud/texpage-P4-C5E4171213FE943D-DD62DC5C32ECF175-64x256-240-248-16x6-P0-8.png",
+      "source_dimensions": [
+        16,
+        6
+      ],
+      "scale": 6
+    },
+    {
+      "name": "score bar colour strips",
+      "texture": "texpage-P4-C5E4171213FE943D-F30BB62B753A6CF2-64x256-240-248-16x6-P0-8.png",
+      "asset": "hud/texpage-P4-C5E4171213FE943D-F30BB62B753A6CF2-64x256-240-248-16x6-P0-8.png",
+      "source_dimensions": [
+        16,
+        6
+      ],
+      "scale": 6
+    },
+    {
+      "name": "loading route dot",
+      "texture": "texpage-STP4-9D62AFD8B20CD75C-C5604DE59C329373-64x256-0-242-20x12-P0-8.png",
+      "asset": "hud/texpage-STP4-9D62AFD8B20CD75C-C5604DE59C329373-64x256-0-242-20x12-P0-8.png",
+      "source_dimensions": [
+        20,
+        12
+      ],
+      "scale": 6
+    },
+    {
+      "name": "loading I love me badge",
+      "texture": "texpage-STP4-D180183562832F00-AEE98D71862F2DD5-64x256-36-221-36x21-P0-15.png",
+      "asset": "hud/texpage-STP4-D180183562832F00-AEE98D71862F2DD5-64x256-36-221-36x21-P0-15.png",
+      "source_dimensions": [
+        36,
+        21
+      ],
+      "scale": 6
+    },
+    {
+      "name": "loading drum badge",
+      "texture": "texpage-STP4-EE2A919D6B298677-AEE98D71862F2DD5-64x256-0-200-36x21-P0-15.png",
+      "asset": "hud/texpage-STP4-EE2A919D6B298677-AEE98D71862F2DD5-64x256-0-200-36x21-P0-15.png",
+      "source_dimensions": [
+        36,
+        21
+      ],
+      "scale": 6
+    }
+  ]
+}

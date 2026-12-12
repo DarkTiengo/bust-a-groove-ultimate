@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="240"
+      viewBox="0 0 140 40">
+      <g font-family="URW Gothic" font-style="italic" font-weight="900"
+         font-size="28" text-anchor="middle" stroke-linejoin="round"
+         paint-order="stroke fill">
+        <text x="70.8" y="31.8" fill="#7f1d19" stroke="#7f1d19"
+              stroke-width="6.5">Comet</text>
+        <text x="70" y="31" fill="#fff018" stroke="#c63c24"
+              stroke-width="3.7">Comet</text>
+      </g>
+    </svg>

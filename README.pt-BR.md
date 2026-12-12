@@ -1,0 +1,112 @@
+# Bust A Groove 2 Recompiled
+
+[English](README.md) · **Português**
+
+Versão nativa não oficial de *Bust A Groove 2* (PlayStation, 2000) para PC, feita
+com o [PSXRecomp](https://github.com/RetroPortingToolKit/psxrecomp). **Nenhum
+dado do jogo vem junto**: o instalador traduz o código a partir do **seu próprio
+disco**, no seu computador.
+
+- Fases em 16:9 de verdade, até 4K, com geometria 3D estável
+- Iluminação moderna: brilho no fogo e nas explosões, sombras de contato e cor
+- Arte HD refeita nos retratos, título, fundos e partes da interface
+- Launcher feito para controle, que abre sozinho no modo jogo da Steam
+- Português do Brasil e inglês
+- Ícones dos botões que acompanham o que você usa, teclado ou controle
+
+## Do que você precisa
+
+- PC Linux de 64 bits (x86-64) com placa de vídeo OpenGL
+- O seu disco americano, **SLUS-01159**, em `.cue` + `.bin` com uma única trilha
+  (`.chd` também serve, se o `chdman` estiver instalado).
+  SHA-1 do `.bin`: `451e6a20f719c0cb718c1eea3575f7959627a5bb`
+- Internet, cerca de 5 GB livres e 8 GB de memória para compilar
+
+Não é preciso BIOS do PlayStation; o jogo usa o OpenBIOS, que é livre.
+
+## Instalar no Linux
+
+```bash
+git clone https://github.com/DarkTiengo/bust-a-groove-ultimate.git
+cd bust-a-groove-ultimate
+./install.sh --disc "/caminho/do/seu/disco.cue"
+```
+
+O script instala as ferramentas (pode pedir a sua senha), confere o disco, compila
+e instala em `~/.local/share/BustAGroove2`. Depois o jogo aparece no menu de
+aplicativos. A primeira compilação demora.
+
+| Opção | O que faz |
+| --- | --- |
+| `--steam` | cria também o atalho na Steam |
+| `--yes` | não faz perguntas |
+| `--no-deps` | não instala pacotes do sistema |
+| `--dir PASTA` | instala em outro lugar |
+| `--jobs N` | compilações em paralelo; diminua se faltar memória |
+
+Os pacotes são resolvidos no Arch, Fedora, Debian/Ubuntu e derivados.
+
+### Bazzite e SteamOS (modo jogo)
+
+1. Vá para o **modo desktop** e abra um terminal.
+2. Rode os comandos acima com `--steam`. Como o sistema é somente leitura, o
+   script compila dentro de um contêiner [Distrobox](https://distrobox.it).
+3. Volte ao **modo jogo**: o jogo está em Biblioteca › Não Steam.
+
+Se o atalho não aparecer, use *Adicionar um jogo não Steam* na Steam e escolha
+**Bust A Groove 2**.
+
+## Como jogar
+
+Na tela para controle, o direcional move e muda os valores, **A** confirma, **B**
+volta e **Start** joga. No desktop, use o botão **Controle** do launcher ou abra o
+jogo com `--couch`.
+
+| PlayStation | Teclado (padrão) |
+| --- | --- |
+| Direcional | Setas |
+| ✕ ○ □ △ | X S Z A |
+
+Alt+Enter alterna a tela cheia. Se o jogo não mantiver 60 fps, desligue a
+**Iluminação moderna** ou diminua a **Resolução 3D**.
+
+## Atualizar e desinstalar
+
+```bash
+git pull && ./install.sh                                # atualizar
+~/.local/share/BustAGroove2/desinstalar.sh              # desinstalar
+```
+
+Os dois mantêm seus saves e ajustes.
+
+## Windows
+
+Não há download pronto, porque o programa contém código traduzido do jogo. Num
+Linux com Docker, depois que o `install.sh` terminar, você pode gerar um
+instalador para uso próprio:
+
+```bash
+packaging/empacotar.sh windows      # cria dist/BustAGroove2-windows.exe
+```
+
+Ele só foi testado no Wine. O Windows pode avisar que não tem assinatura.
+
+## Problemas comuns
+
+- **"Este não é o disco suportado"**: só funciona a versão americana com o SHA-1 acima.
+- **O compilador é encerrado**: falta memória; tente `--jobs 1`.
+- **"tem mudanças locais"**: tire a pasta `psxrecomp` ou `recomp-ui` do lugar e rode de novo.
+
+## O que há neste repositório
+
+Ferramentas, configuração, patches e a arte refeita para este projeto. Imagens do
+disco, texturas originais e suas ampliações, código gerado e instaladores prontos
+ficam de fora de propósito. **Não publique os pacotes que você gerar.**
+
+Notas técnicas: [docs/DESENVOLVIMENTO.md](docs/DESENVOLVIMENTO.md).
+
+## Aviso legal
+
+Projeto de fã, sem fins comerciais e sem ligação com os donos de *Bust A Groove*,
+a quem pertencem os nomes, personagens e o jogo. O PSXRecomp usa a licença
+PolyForm Noncommercial; veja os termos no repositório dele.

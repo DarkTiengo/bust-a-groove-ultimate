@@ -1,0 +1,16 @@
+# Ajustes da primeira abertura. O jogo copia este arquivo para settings.toml
+# quando ele ainda não existe; depois disso, só o settings.toml vale.
+settings_format = 2
+
+[video]
+renderer = "opengl"
+window_width = 1600
+fullscreen = 1
+# Sem isto os rostos tremem (recorte das faces com a geometria precisa).
+pgxp_culling = true
+
+[controller]
+p1_device = "auto"
+
+[localization]
+language = "en"

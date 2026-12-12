@@ -1,0 +1,105 @@
+{
+  "game_serial": "SLUS-01159",
+  "assets": [
+    {
+      "name": "battle up arrow",
+      "texture": "texpage-P4-4D0AD11238F536AA-3EF56A60E92C275D-64x256-172-64-24x13-P0-15.png",
+      "asset": "battle_prompts/texpage-P4-4D0AD11238F536AA-3EF56A60E92C275D-64x256-172-64-24x13-P0-15.png",
+      "source_dimensions": [
+        24,
+        13
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle circle bright",
+      "texture": "texpage-P4-6F895DC96DFB6552-ECCE1A701E445CA8-64x256-216-64-24x13-P0-15.png",
+      "asset": "battle_prompts/texpage-P4-6F895DC96DFB6552-ECCE1A701E445CA8-64x256-216-64-24x13-P0-15.png",
+      "source_dimensions": [
+        24,
+        13
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle left arrow",
+      "texture": "texpage-P4-ADB4FC6F0608CEDD-84331780F7DC0617-64x256-148-64-24x13-P0-15.png",
+      "asset": "battle_prompts/texpage-P4-ADB4FC6F0608CEDD-84331780F7DC0617-64x256-148-64-24x13-P0-15.png",
+      "source_dimensions": [
+        24,
+        13
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle right arrow",
+      "texture": "texpage-P4-AF211C52DA2D503E-A85EAF5558729095-64x256-128-64-24x13-P0-15.png",
+      "asset": "battle_prompts/texpage-P4-AF211C52DA2D503E-A85EAF5558729095-64x256-128-64-24x13-P0-15.png",
+      "source_dimensions": [
+        24,
+        13
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle down arrow",
+      "texture": "texpage-P4-B55A5006127D41CB-A11AC84BD3A476B2-64x256-192-64-24x13-P0-15.png",
+      "asset": "battle_prompts/texpage-P4-B55A5006127D41CB-A11AC84BD3A476B2-64x256-192-64-24x13-P0-15.png",
+      "source_dimensions": [
+        24,
+        13
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle circle shaded",
+      "texture": "texpage-P4-C8C83CE51882F91D-ECCE1A701E445CA8-64x256-216-64-24x13-P0-15.png",
+      "asset": "battle_prompts/texpage-P4-C8C83CE51882F91D-ECCE1A701E445CA8-64x256-216-64-24x13-P0-15.png",
+      "source_dimensions": [
+        24,
+        13
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle button atlas",
+      "texture": "texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-128-64-112x26-P0-15.png",
+      "asset": "battle_prompts/texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-128-64-112x26-P0-15.png",
+      "source_dimensions": [
+        112,
+        26
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle button atlas",
+      "texture": "texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-128-64-112x56-P0-15.png",
+      "asset": "battle_prompts/texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-128-64-112x56-P0-15.png",
+      "source_dimensions": [
+        112,
+        56
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle button atlas",
+      "texture": "texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-128-64-112x80-P0-15.png",
+      "asset": "battle_prompts/texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-128-64-112x80-P0-15.png",
+      "source_dimensions": [
+        112,
+        80
+      ],
+      "scale": 6
+    },
+    {
+      "name": "battle button atlas",
+      "texture": "texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-200-64-40x56-P0-15.png",
+      "asset": "battle_prompts/texupload-P4-B3442AE874D776C5-ECCE1A701E445CA8-64x256-200-64-40x56-P0-15.png",
+      "source_dimensions": [
+        40,
+        56
+      ],
+      "scale": 6
+    }
+  ]
+}

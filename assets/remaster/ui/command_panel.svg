@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="112" height="56" viewBox="0 0 112 56"><defs><linearGradient id="panel" x2="0" y2="1"><stop stop-color="#466982"/>
+      <stop offset="1" stop-color="#243b58"/></linearGradient>
+      <linearGradient id="active" x2="0" y2="1"><stop stop-color="#fff773"/>
+      <stop offset="1" stop-color="#f5a21c"/></linearGradient></defs><rect x="2" y="2" width="108" height="52" rx="6" fill="#14283b"/>
+      <rect x="1" y="1" width="108" height="52" rx="6" fill="url(#panel)"
+        stroke="#48d8e8" stroke-width="1.2"/>
+      <path d="M7 12H103" stroke="#85e4ec" stroke-width="0.6" opacity="0.8"/>
+      <text x="56" y="9.5" text-anchor="middle" font-family="DejaVu Sans"
+        font-weight="900" font-size="6.8" fill="#efffff">COMANDO</text>
+      <text x="56" y="22" text-anchor="middle" font-family="DejaVu Sans"
+        font-weight="900" font-size="10.5" fill="#dee6ed">FÁCIL</text>
+      <rect x="7" y="25" width="98" height="15" rx="3" fill="#183149"
+        stroke="#e5a13a" stroke-width="0.7"/>
+      <text x="56" y="36.7" text-anchor="middle" font-family="DejaVu Sans"
+        font-weight="900" font-size="12.2" paint-order="stroke fill"
+        stroke="#ad3b1c" stroke-width="0.8" fill="url(#active)">NORMAL</text>
+      <text x="56" y="49.5" text-anchor="middle" font-family="DejaVu Sans"
+        font-weight="900" font-size="9.5" fill="#d2dbe6">MISTO</text></svg>

@@ -1,0 +1,24 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 6,
+  "assets": [
+    {
+      "name": "title_logo_left",
+      "asset": "title/logo_left.png",
+      "source_dimensions": [176, 50],
+      "texture": "texupload-P4-97C8D997A9C60D62-55B4EACE2DB4503A-44x50-0-0-176x50-P0-15.png"
+    },
+    {
+      "name": "title_logo_right",
+      "asset": "title/logo_right.png",
+      "source_dimensions": [136, 50],
+      "texture": "texupload-P4-D4861E6F4932527B-55B4EACE2DB4503A-34x50-0-0-136x50-P0-15.png"
+    },
+    {
+      "name": "title_side_art",
+      "asset": "title/side_art.png",
+      "source_dimensions": [108, 240],
+      "texture": "texupload-P4-17E56D1EA48A66DE-41933687AF7524D1-28x240-0-0-108x240-P0-15.png"
+    }
+  ]
+}

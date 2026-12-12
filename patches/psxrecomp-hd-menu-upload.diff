@@ -1,0 +1,36 @@
+--- a/runtime/src/text_xlate.cpp
++++ b/runtime/src/text_xlate.cpp
+@@ -26,7 +26,7 @@
+  * upload uses, so vram-strip patches stay coherent across software/GL backends
+  * and the supersampling mirror. */
+ extern "C" uint16_t gr_vram_read(int x, int y);
+-extern "C" void     gr_vram_write(int x, int y, uint16_t pixel);
++extern "C" void     gr_vram_transfer_in(int x, int y, int w, int h, const uint16_t* pixels);
+ // Bless an in-place RAM patch into the text-image guard so it isn't mistaken for
+ // self-modifying code (memory.c). Our patches (string/glyph tables) share pages
+ // with real compiled functions; without this the guard blocks their native
+@@ -909,9 +909,7 @@
+ }
+ 
+ void vram_rect_write(const KeyPatch& kp, const std::vector<uint16_t>& px) {
+-    for (int r = 0; r < kp.h; ++r)
+-        for (int c = 0; c < kp.w; ++c)
+-            gr_vram_write(kp.x + c, kp.y + r, px[(size_t)r * kp.w + c]);
++    gr_vram_transfer_in(kp.x, kp.y, kp.w, kp.h, px.data());
+ }
+ 
+ // Upload hook: a freshly uploaded icon gets the active keycap.
+@@ -954,9 +952,10 @@
+                 if (gr_vram_read(vp.x + c, vp.y + r) != vp.src[(size_t)r * vp.w + c])
+                     match = false;
+         if (!match) continue;
+-        for (int r = 0; r < vp.h; ++r)
+-            for (int c = 0; c < vp.w; ++c)
+-                gr_vram_write(vp.x + c, vp.y + r, vp.rep[(size_t)r * vp.w + c]);
++        // One coherent upload keeps the replacement's texture provenance.
++        // Point pokes invalidated every word, preventing HD menu replacements
++        // from being dumped or matched after the translation was applied.
++        gr_vram_transfer_in(vp.x, vp.y, vp.w, vp.h, vp.rep.data());
+         vp.applied++;
+         ++applied;
+     }

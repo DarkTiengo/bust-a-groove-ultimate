@@ -1,0 +1,208 @@
+diff --git a/runtime/src/gpu_gl_renderer.c b/runtime/src/gpu_gl_renderer.c
+index 2efe2f61..b98e071f 100644
+--- a/runtime/src/gpu_gl_renderer.c
++++ b/runtime/src/gpu_gl_renderer.c
+@@ -1889,12 +1891,15 @@ static const char *GEO_FS =
+     "#version 330\n"
+     "noperspective in vec4 v_col; smooth in vec3 v_col_p; flat in int v_cp; out vec4 frag;\n"
+     "noperspective in float v_b3d;\n"
+-    "uniform int u_bcls;   /* bloom source pass (gl_postfx.inc): 0 off, 2 clear, 1 mark */\n"
++    "uniform int u_bcls;   /* bloom source pass (gl_postfx.inc): 0 off, 2 clear, 1 mark, 3 additive */\n"
+     "uniform int u_badd;   /* this batch blends additively */\n"
+     "noperspective in vec2 v_npos; flat in int v_dith;\n"
+     PSX_DITHER_GLSL
+     "void main(){\n"
+-    "  if (u_bcls != 0) { if (u_bcls == 1 && !(v_b3d > 0.999 || u_badd != 0)) discard; frag = vec4(0.0); return; }\n"
++    "  if (u_bcls != 0) {\n"
++    "    if (u_bcls == 1 && !(v_b3d > 0.999 || u_badd != 0)) discard;\n"
++    "    if (u_bcls == 3 && u_badd == 0) discard;\n"
++    "    frag = vec4(0.0); return; }\n"
+     "  frag = v_cp != 0 ? vec4(v_col_p, v_col.a) : v_col;\n"
+     "  frag.rgb = psx_dither(frag.rgb, v_npos, v_dith); }\n";
+ 
+@@ -1988,7 +1993,7 @@ static const char *TEX_FS =
+     PSX_DITHER_GLSL
+     "out vec4 frag; out vec4 blend_factor;\n"
+     "noperspective in float v_b3d;\n"
+-    "uniform int u_bcls;      /* bloom source pass (gl_postfx.inc): 0 off, 2 clear, 1 mark */\n"
++    "uniform int u_bcls;      /* bloom source pass (gl_postfx.inc): 0 off, 2 clear, 1 mark, 3 additive */\n"
+     "flat in ivec2 v_tpage;   /* texture page base, VRAM px */\n"
+     "flat in ivec2 v_clut;    /* CLUT base, VRAM px */\n"
+     "flat in int v_depth;     /* 0=4bit 1=8bit 2=15bit */\n"
+@@ -2268,6 +2273,7 @@ static const char *TEX_FS =
+     "  if (u_bcls != 0) {   /* 3D, or additive (modes 1 and 3) semi texels */\n"
+     "    if (u_bcls == 1 && !(v_b3d > 0.999 || ((v_semi == 2 || v_semi == 4) && stp == 1))) discard;\n"
+     "    if (u_bcls == 2 && v_semi != 0 && stp == 1) discard;   /* see-through: keeps what is under */\n"
++    "    if (u_bcls == 3 && !((v_semi == 2 || v_semi == 4) && stp == 1)) discard;   /* additive only */\n"
+     "    frag = vec4(0.0); blend_factor = vec4(0.0); return;\n"
+     "  }\n"
+     "  if (u_semipass == 1 && stp == 1) discard;\n"
+@@ -3820,7 +3826,13 @@ void gl_renderer_batch_diag(uint64_t out[9]) {
+  * needs PGXP geometry) and of additive semi-transparent primitives set it.
+  * Opaque 2D, sprites and the HUD therefore clear it wherever they draw,
+  * painter ordered like the colour; semi-transparent texels and primitives
+- * leave it as it was. Bloom off: none of this runs and no state changes. */
++ * leave it as it was. Bloom off: none of this runs and no state changes.
++ *
++ * Stencil bit 2 separates additive effects (fire, sparks, explosions, light
++ * shafts) from lit 3D surfaces: clear and set passes write bits 1 and 2 (an
++ * opaque or 3D draw clears bit 2 under it), then a third pass of a batch that
++ * may blend additively sets bit 2 on its additive fragments only. The mask
++ * input carries it as its green channel (gl_postfx.inc). */
+ static GLint s_tex_uBcls = -1, s_geo_uBcls = -1, s_geo_uBadd = -1;
+ /* No glGet here: on a threaded driver every query is a round trip, and these
+  * run per batch. The passes set what they need; the caller's draw state is
+@@ -3831,13 +3843,14 @@ static void bcls_begin(int tex, int additive) {
+     glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_FALSE);
+     glDisable(GL_BLEND);
+     glEnable(GL_STENCIL_TEST);
+-    glStencilMask(0x02);
+     glStencilOp(GL_KEEP, GL_KEEP, GL_REPLACE);
+     if (!tex) p_glUniform1i(s_geo_uBadd, additive);
+ }
+-/* pass 2: clear bit 1 under every covered pixel; pass 1: set it on sources. */
++/* pass 2: clear bits 1-2 under every covered pixel; pass 1: set bit 1 (and
++ * clear bit 2) on sources; pass 3: set bit 2 on additive fragments. */
+ static void bcls_pass(int tex, int pass) {
+-    glStencilFunc(GL_ALWAYS, pass == 1 ? 0x02 : 0x00, 0xFF);
++    glStencilMask(pass == 3 ? 0x04 : 0x06);
++    glStencilFunc(GL_ALWAYS, pass == 1 ? 0x02 : pass == 3 ? 0x04 : 0x00, 0xFF);
+     p_glUniform1i(tex ? s_tex_uBcls : s_geo_uBcls, pass);
+ }
+ /* Back to an untextured draw's state: its blend and mask-bit stencil. */
+@@ -3856,6 +3869,12 @@ static void bcls_end_geo(int semi, int mask, int check) {
+  * both, clear then set. Each pass is a full draw of the batch. */
+ enum { BCLS_CLEAR = 1, BCLS_SET = 2 };
+ static int bcls_passes(int semi, int b3d) {
++    /* Textured semi 4 is a mixed batch: each primitive's own mode rides in
++     * a_semi, so its opaque (often 2D) primitives must still clear. The
++     * clear pass keeps see-through texels (v_semi != 0, STP 1) as they are.
++     * Treating it as see-through left every HUD sprite of such a batch
++     * showing the marks of the 3D drawn under it. */
++    if (semi == 4) return b3d == 1 ? BCLS_SET : BCLS_CLEAR | BCLS_SET;
+     if (semi >= 0) return BCLS_SET;
+     if (b3d == 1) return BCLS_SET;
+     if (b3d == 0) return BCLS_CLEAR;
+@@ -3881,6 +3900,7 @@ static int bcls_passes(int semi, int b3d) {
+             bcls_begin(0, (semi) == 1 || (semi) == 3);                        \
+             if (bcls_p_ & BCLS_CLEAR) { bcls_pass(0, 2); DRAW; }              \
+             if (bcls_p_ & BCLS_SET)   { bcls_pass(0, 1); DRAW; }              \
++            if ((semi) == 1 || (semi) == 3) { bcls_pass(0, 3); DRAW; }        \
+             bcls_end_geo((semi), (mask), (check));                            \
+         }                                                                     \
+     } while (0)
+@@ -3936,6 +3956,7 @@ static void tex_draw_passes_ex(int nverts, int semi, int tb_mask, int check,
+         bcls_begin(1, 0);
+         if (bp & BCLS_CLEAR) { bcls_pass(1, 2); glDrawArrays(GL_TRIANGLES, 0, nverts); }
+         if (bp & BCLS_SET)   { bcls_pass(1, 1); glDrawArrays(GL_TRIANGLES, 0, nverts); }
++        if (semi >= 0)       { bcls_pass(1, 3); glDrawArrays(GL_TRIANGLES, 0, nverts); }
+         /* Back to the state the branch above ended in. */
+         p_glUniform1i(s_tex_uBcls, 0);
+         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+@@ -5190,7 +5211,13 @@ static void wide_flat_rect_direct(int wx, int y, int ww, int h, uint16_t c, int
+     p_glBindFramebuffer(PSXGL_FRAMEBUFFER, s_hr_fbo);
+ }
+ 
++/* GP0 rectangles are never GTE-projected: drop PGXP state a culled or
++ * skipped polygon left pending, or the rect's two triangles inherit it and
++ * count as 3D (the bloom/post-effect mask, PGXP depth). Bust A Groove 2's
++ * full-screen subtractive overlay lit the whole mask, HUD included. */
++static void rect_drop_pgxp(void) { s_pc_valid = 0; s_pq_valid = 0; s_projected_uv_valid = 0; s_pz_valid = 0; }
+ static void gpu_flat_rect(int x,int y,int w,int h,uint16_t c,int semi) {
++    rect_drop_pgxp();
+     if (w <= 0 || h <= 0) return;
+     /* Full-screen 2D overlay (pause gray-filter / load fade): a flat rect
+      * spanning the whole 4:3 framebuffer must cover the whole wide surface too,
+@@ -5241,6 +5268,7 @@ static void gpu_flat_rect(int x,int y,int w,int h,uint16_t c,int semi) {
+ static void gpu_textured_rect(int x,int y,int w,int h,
+                               int u0,int v0,int u1,int v1,
+                               uint16_t clut_x,uint16_t clut_y,uint16_t tp,int semi) {
++    rect_drop_pgxp();
+     if (w <= 0 || h <= 0) return;
+     float mr=s_mod_r/255.0f, mg=s_mod_g/255.0f, mb=s_mod_b/255.0f;
+     float col[9]={mr,mg,mb, mr,mg,mb, mr,mg,mb};
+diff --git a/runtime/src/gl_postfx.inc b/runtime/src/gl_postfx.inc
+index 1e652462..20a7f7cc 100644
+--- a/runtime/src/gl_postfx.inc
++++ b/runtime/src/gl_postfx.inc
+@@ -27,7 +27,8 @@
+  * (sprites, fills, the HUD). The marks travel with the picture (native-wide
+  * centre copies, Smooth motion surfaces). At the present they are blitted
+  * from the presented surface into a window-sized stencil and turned into an
+- * R8 texture (1 = lit). A temporal-blending in-between present reuses the last
++ * RG8 texture: red 1 = lit; green 1 = an additive semi-transparent primitive
++ * drew there last (stencil bit 2: fire, sparks, explosions). A temporal-blending in-between present reuses the last
+  * mask. A chain that does not read `mask` costs none of this. */
+ /* The GL-free preset parser is compiled into this translation unit (every
+  * build and GL fixture that compiles the renderer gets it with no extra
+@@ -293,6 +294,7 @@ static void pfx_tex_alloc(GLuint *t, int w, int h, int fmt, int nearest) {
+     if (fmt == PFX_FMT_RGBA16F) glTexImage2D(GL_TEXTURE_2D, 0, 0x881A /*RGBA16F*/, w, h, 0, GL_RGBA, GL_FLOAT, NULL);
+     else if (fmt == -1)         glTexImage2D(GL_TEXTURE_2D, 0, 0x8229 /*R8*/, w, h, 0, 0x1903 /*RED*/, GL_UNSIGNED_BYTE, NULL);
+     else if (fmt == -2)         glTexImage2D(GL_TEXTURE_2D, 0, 0x822E /*R32F*/, w, h, 0, 0x1903 /*RED*/, GL_FLOAT, NULL);
++    else if (fmt == -3)         glTexImage2D(GL_TEXTURE_2D, 0, 0x822B /*RG8*/, w, h, 0, 0x8227 /*RG*/, GL_UNSIGNED_BYTE, NULL);
+     else                        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+@@ -307,11 +309,12 @@ static void pfx_fbo_attach(GLuint *f, GLuint tex) {
+ 
+ /* Window-sized mask from the presented surface's marks (fresh) or the last. */
+ /* The marks of rect r (surface px) of surface rb (tw x th px) into slot k's
+- * R8 texture: 0 over the rect, then 1 where stencil bit 1 is set. */
++ * RG8 texture: 0 over the rect, then red 1 where stencil bit 1 is set (lit)
++ * and green 1 where bit 2 is set (an additive effect drew last). */
+ static int pfx_surf_mask(int k, GLuint rb, int tw, int th, const int r[4]) {
+     PfxSurfMask *m = &s_smask[k];
+     if (m->rb != rb || m->w != tw || m->h != th) {
+-        pfx_tex_alloc(&m->tex, tw, th, -1, 1);
++        pfx_tex_alloc(&m->tex, tw, th, -3, 1);
+         pfx_fbo_attach(&m->fbo, m->tex);
+         p_glFramebufferRenderbuffer(PSXGL_FRAMEBUFFER, PSXGL_DEPTH_STENCIL_ATTACHMENT,
+                                     PSXGL_RENDERBUFFER, rb);
+@@ -326,7 +329,12 @@ static int pfx_surf_mask(int k, GLuint rb, int tw, int th, const int r[4]) {
+     glStencilFunc(GL_EQUAL, 0x02, 0x02);
+     glStencilOp(GL_KEEP, GL_KEEP, GL_KEEP);
+     p_glUniform1f(s_mask_uV, 1.0f);
++    glColorMask(GL_TRUE, GL_FALSE, GL_FALSE, GL_FALSE);
+     post_fullscreen(s_mask_prog, s_mask_uUv);
++    glStencilFunc(GL_EQUAL, 0x04, 0x04);
++    glColorMask(GL_FALSE, GL_TRUE, GL_FALSE, GL_FALSE);
++    post_fullscreen(s_mask_prog, s_mask_uUv);
++    glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+     glDisable(GL_STENCIL_TEST);
+     return 1;
+ }
+@@ -356,7 +364,7 @@ static int pfx_mask_build(int fresh, int lw, int lh) {
+             "  vec2 f = gl_FragCoord.xy;\n"
+             "  int sx = u_src.x + int(floor((f.x - u_dst.x) * float(u_src.z - u_src.x) / u_dst.y));\n"
+             "  int sy = u_src.y + int(floor((u_dst.z - f.y) * float(u_src.w - u_src.y) / u_dst.z));\n"
+-            "  o = vec4(texelFetch(u_s, ivec2(sx, sy), 0).r);\n"
++            "  o = vec4(texelFetch(u_s, ivec2(sx, sy), 0).rg, 0.0, 0.0);\n"
+             "}\n");
+         if (!s_mask_prog || !s_mask_map_prog) { s_mask_prog = 0; return 0; }
+         s_mask_uUv = p_glGetUniformLocation(s_mask_prog, "u_uv_rect");
+@@ -367,7 +375,7 @@ static int pfx_mask_build(int fresh, int lw, int lh) {
+         s_mmap_uDst = p_glGetUniformLocation(s_mask_map_prog, "u_dst");
+     }
+     if (s_mask_w != lw || s_mask_h != lh) {
+-        pfx_tex_alloc(&s_mask_tex, lw, lh, -1, 1);
++        pfx_tex_alloc(&s_mask_tex, lw, lh, -3, 1);
+         pfx_fbo_attach(&s_mask_fbo, s_mask_tex);
+         s_mask_w = lw; s_mask_h = lh; s_mask_ok = 0;
+     }
+diff --git a/docs/POST_EFFECTS.md b/docs/POST_EFFECTS.md
+index 7cc42d94..2d2117a0 100644
+--- a/docs/POST_EFFECTS.md
++++ b/docs/POST_EFFECTS.md
+@@ -88,6 +88,12 @@ to a window-sized R8 texture. Native-wide takes the centre's marks from the
+ hr surface directly. Generated frames reuse the newer real frame's mask. A chain that
+ does not read `mask` costs none of this.
+ 
++The mask texture is RG8. Red is the mark above. Green is 1 where an additive
++semi-transparent primitive (blend modes 1 and 3) drew last, which is how PS1
++games usually draw fire, sparks, explosions and light shafts. An opaque or 3D
++draw over it clears it. A chain can make those effects glow on their own,
++without also brightening bright 3D surfaces. Built-in chains read only red.
++
+ Bloom uses the mask at both ends: only lit pixels feed its bright pass, and
+ only lit pixels take the glow back. HUD pixels are therefore never changed,
+ even next to a lamp.

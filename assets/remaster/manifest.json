@@ -1,0 +1,52 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 6,
+  "source_dimensions": [152, 240],
+  "portraits": [
+    {
+      "name": "Bio",
+      "asset": "portraits/bio_selection.png",
+      "texture": "texupload-P8-D1F36DAEBACA74C2-1B5B54D6C25AC7A0-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Tsutomu",
+      "asset": "portraits/child_puppet_selection.png",
+      "texture": "texupload-P8-74FDA3D0DDC28020-C36F33D5B54F0ED7-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Comet",
+      "asset": "portraits/comet_selection.png",
+      "texture": "texupload-P8-0DF543E9547BF883-23F92BC8D5B5AAD3-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Heat",
+      "asset": "portraits/heat_selection.png",
+      "texture": "texupload-P8-0941951802FA55FB-295A05A2F86A578E-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Hiro",
+      "asset": "portraits/hiro_selection.png",
+      "texture": "texupload-P8-CB7FE61E466A7EE6-CDFC0FE542913A83-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Kelly",
+      "asset": "portraits/kelly_selection.png",
+      "texture": "texupload-P8-DA06BA3D4DBE89E3-968C1FD0B9F9AF00-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Kitty-N",
+      "asset": "portraits/kitty_n_selection.png",
+      "texture": "texupload-P8-03C66E58A0B1BAB5-CC479727C5CF5D01-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Shorty",
+      "asset": "portraits/shorty_selection.png",
+      "texture": "texupload-P8-FC67081A4D19F628-C000676DC05215E4-76x240-0-0-152x240-P0-235.png"
+    },
+    {
+      "name": "Strike",
+      "asset": "portraits/strike_selection.png",
+      "texture": "texupload-P8-181D40C9687A4C1E-AEEB98F023CC69DD-76x240-0-0-152x240-P0-235.png"
+    }
+  ]
+}

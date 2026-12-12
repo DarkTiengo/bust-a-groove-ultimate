@@ -3,7 +3,7 @@ id = "bag2.enhancement.widescreen"
 version = "1.0.0"
 name = "Widescreen 16:9"
 author = "Bust A Groove Ultimate"
-description = "Native 16:9: dance stages are rendered with a wider field of view instead of being stretched. Menus, loading screens and movies keep their original 4:3 image."
+description = "Native 16:9 stages; 2D menus stretch wide, and movies retain their aspect. Optional generated side art is available."
 resolver = "declarative"
 save_compatibility = "shared"
 
@@ -13,7 +13,7 @@ game_id = "SLUS-01159"
 [[feature]]
 id = "widescreen"
 name = "Widescreen 16:9"
-description = "Renders the 3D stages natively in 16:9 (OpenGL). The floor is drawn out to the new screen edges. Turn off to return to the original 4:3 image."
+description = "Renders 3D stages natively in 16:9 and stretches 2D menus to fit (OpenGL). Turn off to return to 4:3."
 group = "Visual"
 default_enabled = true
 

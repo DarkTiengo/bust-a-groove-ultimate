@@ -1,0 +1,136 @@
+diff --git a/runtime/src/gpu_gl_renderer.c b/runtime/src/gpu_gl_renderer.c
+index 2efe2f61..ab88f5e8 100644
+--- a/runtime/src/gpu_gl_renderer.c
++++ b/runtime/src/gpu_gl_renderer.c
+@@ -79,6 +79,7 @@
+ #include "gl_scale_limits.h"
+ #include "gpu_sw_renderer.h"
+ #include "gpu_fmv_hd.h"
++#include "mdec.h"
+ #include "gpu_gl_renderer.h"
+ #include "presentation_gpu.h"
+ #include "video_telemetry.h"
+@@ -778,6 +779,7 @@ static int pass_refuse_write(const char *what, int x, int y, int w, int h) {
+     return 1;
+ }
+ static void present_bezel(int ww, int wh, int lx, int ly, int lw, int lh);
++static void present_bezel_scene(int ww, int wh, int lx, int ly, int lw, int lh, int scene);
+ 
+ static int           s_raster_ok = 0;      /* full GPU pipeline available */
+ static GLuint s_bank_tex[65536];
+@@ -10183,10 +10185,12 @@ static void present_target_quad(GLuint tex, float tex_w, float tex_h,
+  * pillarbox leaves over. It never samples the frame, so unlike an edge-stretch
+  * backdrop it is independent of what the game is currently drawing. */
+ static GLuint s_bezel_tex = 0;
++static int s_bezel_h = 0;
+ 
+ int gl_renderer_set_bezel(const void *rgba, int w, int h) {
+     GL_RT_SYNC("set_bezel");
+     if (s_bezel_tex) { glDeleteTextures(1, &s_bezel_tex); s_bezel_tex = 0; }
++    s_bezel_h = 0;
+     if (!rgba || w <= 0 || h <= 0) return 1;
+     if (!s_ctx || !s_raster_ok) return 0;
+     glGenTextures(1, &s_bezel_tex);
+@@ -10201,13 +10205,14 @@ int gl_renderer_set_bezel(const void *rgba, int w, int h) {
+     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA,
+                  GL_UNSIGNED_BYTE, rgba);
+     glPixelStorei(GL_UNPACK_ALIGNMENT, 4);
++    s_bezel_h = h;
+     return 1;
+ }
+ 
+ int gl_renderer_has_bezel(void) { return s_bezel_tex != 0; }
+ 
+ /* Cover the drawable with the bezel before the game quad. */
+-static void present_bezel(int ww, int wh, int lx, int ly, int lw, int lh) {
++static void present_bezel_scene(int ww, int wh, int lx, int ly, int lw, int lh, int scene) {
+     if (!s_bezel_tex || ww <= 0 || wh <= 0) return;
+     if (lx <= 0 && ly <= 0 && lw >= ww && lh >= wh) return;
+     p_glBindFramebuffer(PSXGL_FRAMEBUFFER, 0);
+@@ -10219,7 +10224,18 @@ static void present_bezel(int ww, int wh, int lx, int ly, int lw, int lh) {
+     p_glUseProgram(s_present_prog);
+     p_glUniform1i(s_present_uTex, 0);
+     present_set_gamma(s_present_uGamma, 0);
+-    p_glUniform4f(s_present_uUvRect, 0.0f, 0.0f, 1.0f, 1.0f);
++    /* The title's two 16:9 extensions occupy stacked halves of one atlas.
++     * A half-texel inset prevents the menu and portrait from bleeding into
++     * each other with linear filtering. Other games use the whole bezel. */
++    if (scene > 0 && s_bezel_h > 0) {
++        const float half = 0.5f;
++        const float inset = 0.5f / (float)s_bezel_h;
++        p_glUniform4f(s_present_uUvRect, 0.0f,
++                      (float)(scene - 1) * half + inset,
++                      1.0f, (float)scene * half - inset);
++    } else {
++        p_glUniform4f(s_present_uUvRect, 0.0f, 0.0f, 1.0f, 1.0f);
++    }
+     PRESENT_SCANLINE(0, 0, 0);          /* bezel art is not scanlined */
+     p_glBindVertexArray(s_present_vao);
+     glDrawArrays(GL_TRIANGLES, 0, 3);
+@@ -10227,6 +10243,27 @@ static void present_bezel(int ww, int wh, int lx, int ly, int lw, int lh) {
+     p_glUseProgram(0);
+ }
+ 
++static void present_bezel(int ww, int wh, int lx, int ly, int lw, int lh) {
++    present_bezel_scene(ww, wh, lx, ly, lw, lh, 0);
++}
++
++/* A single exact-colour check selects verified, static outpainting. No GL
++ * readback or per-pixel blur is needed. A Heat portrait cannot suit a
++ * different selected character. */
++static int bag2_2d_art_scene(int x, int y, int w, int h, int force_4_3) {
++    if (!force_4_3 || !s_vram || w != 512 || h != 240 ||
++        x < 0 || y < 0 || x + w > VRAM_W || y + h > VRAM_H)
++        return 0;
++    const int cx = x + w / 2;
++    const uint16_t top = s_vram[(size_t)(y + 10) * VRAM_W + cx];
++    const uint16_t bottom = s_vram[(size_t)(y + h - 10) * VRAM_W + cx];
++    if (top == 0x7311u && bottom == 0x7311u) return 1; /* main menu */
++    if (top == 0x7b77u && bottom == 0x76ecu &&
++        s_vram[(size_t)(y + 10) * VRAM_W + x + 10] == 0x173du)
++        return 2; /* Heat selected */
++    return 0;
++}
++
+ int gl_renderer_present_hold_last(void) {
+     GL_RT_SYNC("present_hold_last");
+     int ww = 0, wh = 0;
+@@ -10341,7 +10378,17 @@ static void present_vram_impl(int disp_x, int disp_y, int w, int h, int linear,
+     gl_perf_present_enter();   /* per-frame backdrop-phase reset + dbg snapshot live in here */
+     int ww = 0, wh = 0; SDL_GL_GetDrawableSize(s_win, &ww, &wh);
+     int lx, ly, lw, lh;
+-    if (force_4_3)
++    const char *outpaint = getenv("PSX_2D_MENU_OUTPAINT");
++    const char *menu_stretch = getenv("PSX_2D_MENU_STRETCH");
++    const int art_scene = outpaint && outpaint[0] == '1' && s_bezel_tex
++        ? bag2_2d_art_scene(disp_x, disp_y, w, h, force_4_3) : 0;
++    /* Only the game's 15-bit, 512-wide menu display can stretch. MDEC video
++     * and menus with verified side art keep the original 4:3 composition. */
++    const int stretch_menu = force_4_3 && w == 512 && h >= 224 && h <= 240 &&
++        menu_stretch && menu_stretch[0] == '1' && !art_scene &&
++        !mdec_recently_active(30);
++    const int present_force_4_3 = force_4_3 && !stretch_menu;
++    if (present_force_4_3)
+         letterbox_rect_aspect(ww, wh, 4, 3, &lx, &ly, &lw, &lh);
+     else
+         letterbox_rect(ww, wh, &lx, &ly, &lw, &lh);
+@@ -10377,7 +10424,9 @@ static void present_vram_impl(int disp_x, int disp_y, int w, int h, int linear,
+     if (lx != 0 || ly != 0 || lw != ww || lh != wh) {
+         glClearColor(0.f,0.f,0.f,1.f); glClear(GL_COLOR_BUFFER_BIT);
+     }
+-    present_bezel(ww, wh, lx, ly, lw, lh);
++    if (art_scene) present_bezel_scene(ww, wh, lx, ly, lw, lh, art_scene);
++    else if (!outpaint || outpaint[0] != '1')
++        present_bezel(ww, wh, lx, ly, lw, lh);
+     {
+         /* The hr surface may be allocated above the level it renders at
+          * (dynamic resolution); window tiles never are. */
+@@ -10413,7 +10462,7 @@ static void present_vram_impl(int disp_x, int disp_y, int w, int h, int linear,
+         !psx_host_ui_capture_active() &&
+         !ov_needs_present() && !s_rth_ov.px[0] && !s_rth_ov.px[1] &&
+         !s_rth_ov.px[2] && !s_rth_ov.px[3])
+-        presentation_display_arm(w, h, linear, force_4_3,
++        presentation_display_arm(w, h, linear, present_force_4_3,
+                                  geometry ? geometry_crop : native_crop);
+ }
+ 

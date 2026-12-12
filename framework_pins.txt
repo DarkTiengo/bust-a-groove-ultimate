@@ -2,5 +2,4 @@ PSXRecomp https://github.com/RetroPortingToolKit/psxrecomp
 revision 3b68616cb5ae6cf61b8530edaf317006d41115aa
 Recomp UI https://github.com/RetroPortingToolKit/recomp-ui
 revision 5c4af8d103678a9a21ed56abc5351fed6353cfd8
-Local patch on PSXRecomp: patches/psxrecomp-ascii-patch.diff
-(apply with: git -C psxrecomp apply ../patches/psxrecomp-ascii-patch.diff)
+Local patches: see the two `fetch` lines in install.sh, applied in that order.

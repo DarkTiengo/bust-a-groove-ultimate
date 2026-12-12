@@ -1,0 +1,24 @@
+BUST A GROOVE 2 RECOMPILED
+==========================
+
+Você precisa do seu próprio disco do jogo, versão americana (SLUS-01159),
+em .cue + .bin ou .chd. Ele não vem neste pacote.
+
+COM O CONTROLE
+  Na tela inicial: direcional move e muda os valores, A (ou X no PlayStation)
+  confirma, B (ou O) volta, Start começa o jogo.
+  Se o disco ainda não foi escolhido, JOGAR procura nas suas pastas e no
+  cartão SD; se não achar, abre uma lista para você apontar o arquivo.
+
+STEAM DECK / BAZZITE
+  1. No modo desktop, rode o instalador e aceite "Adicionar à Steam".
+  2. Volte ao modo jogo: o atalho fica em Biblioteca > Não Steam.
+  3. Se os botões não responderem, escolha o layout "Gamepad" nas opções de
+     controle do atalho.
+
+ILUMINAÇÃO E DESEMPENHO
+  Se a GPU for fraca, desligue "Iluminação moderna" ou baixe a "Resolução 3D".
+
+SAVES
+  Ficam na pasta "saves" dentro da pasta do jogo. Atualizar ou desinstalar
+  não apaga os saves.

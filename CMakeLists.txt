@@ -25,8 +25,31 @@ psxrecomp_add_game_runtime(psx-runtime
     GEN_FULL_GLOB "generated/SLUS_011.59_full_*.c"
 )
 
+# Jogo de ritmo: um quadro na fila do render thread (menos atraso nos botões),
+# também para quem abre pelo launcher e não pelo jogar.sh.
+set_property(SOURCE "${PSXRECOMP_ROOT}/runtime/src/main.cpp" APPEND PROPERTY
+    COMPILE_DEFINITIONS PSX_RENDER_THREAD_FRAMES_DEFAULT=1)
+
 add_custom_command(TARGET psx-runtime POST_BUILD
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
         "${CMAKE_CURRENT_SOURCE_DIR}/game.toml"
         "$<TARGET_FILE_DIR:psx-runtime>/game.toml"
+    VERBATIM)
+
+add_custom_target(stage_widescreen_art ALL
+    COMMAND ${CMAKE_COMMAND} -E make_directory
+        "$<TARGET_FILE_DIR:psx-runtime>/assets/widescreen"
+    COMMAND ${CMAKE_COMMAND} -E copy_if_different
+        "${CMAKE_CURRENT_SOURCE_DIR}/assets/widescreen/scene_outpaint_atlas.png"
+        "$<TARGET_FILE_DIR:psx-runtime>/assets/widescreen/scene_outpaint_atlas.png"
+    DEPENDS psx-runtime
+    VERBATIM)
+
+# Iluminação moderna: o game.toml aponta post_shader para postfx/ (relativo
+# à pasta do game.toml), então a cópia empacotada precisa dos shaders ao lado.
+add_custom_target(stage_postfx ALL
+    COMMAND ${CMAKE_COMMAND} -E copy_directory
+        "${CMAKE_CURRENT_SOURCE_DIR}/postfx"
+        "$<TARGET_FILE_DIR:psx-runtime>/postfx"
+    DEPENDS psx-runtime
     VERBATIM)
