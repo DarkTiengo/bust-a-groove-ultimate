@@ -161,8 +161,9 @@ def build(pack: Path = PACK, out: Path = OUT, manifest_path: Path = MANIFEST) ->
             raise ValueError(f"{prefix}: expected {expected} captured textures, got {len(files)}")
         selected.extend(files)
     floor_tiles = sorted(dumps.glob("texupload-P4-D39CD17542B969E8-*-64x256-0-128-56x56-P1-15.png"))
-    if len(floor_tiles) != len(FLOOR_TILE_COLORS):
-        raise ValueError(f"expected {len(FLOOR_TILE_COLORS)} dance-floor variants, got {len(floor_tiles)}")
+    floor_palettes = {source.stem.split("-")[3] for source in floor_tiles}
+    if len(floor_tiles) != len(FLOOR_TILE_COLORS) or floor_palettes != set(FLOOR_TILE_COLORS):
+        raise ValueError(f"unexpected dance-floor palettes: {sorted(floor_palettes)}")
     selected.extend(floor_tiles)
     out.mkdir(parents=True, exist_ok=True)
     assets = []

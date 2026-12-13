@@ -8,6 +8,7 @@ void main(){
   float l = max(c.r, max(c.g, c.b));
   float fx = m.g;
   float lit = max(m.r - m.g, 0.0);
+  float em = textureLod(u_mask, v_uv, 0.0).b;          // neon, luminária, telão
   // Efeitos aditivos: expansão inversa do tone map (o 8 bits satura em 1.0;
   // aqui o núcleo passa de 1 e o halo fica proporcional à energia do fogo).
   vec3 e = c / max(1.0 - u_hot * l * l, 0.12);
@@ -21,7 +22,9 @@ void main(){
   // joelho suave para o piso colorido não virar uma névoa.
   float k = smoothstep(u_thr, 1.0, l);
   vec3 sce = c * k * k * u_scene;
-  vec3 g = fxe * fx + sce * lit;
+  // O que é aceso ganha halo próprio, proporcional à cor (branco não estoura).
+  vec3 eme = c * c * smoothstep(0.25, 0.9, l) * u_halo;
+  vec3 g = fxe * fx + mix(sce, eme, em) * lit;
   // Alfa: calor, só dos efeitos (distorção de ar quente perto do fogo).
   float heat = fx * smoothstep(0.25, 0.8, l) * clamp(dot(c, vec3(0.6, 0.35, 0.05)) * 1.6, 0.0, 1.0);
   o = vec4(g, heat);

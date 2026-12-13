@@ -1,0 +1,98 @@
+diff --git a/runtime/src/render_thread.c b/runtime/src/render_thread.c
+index eba546b2..3aacbb1a 100644
+--- a/runtime/src/render_thread.c
++++ b/runtime/src/render_thread.c
+@@ -125,6 +125,7 @@ static struct {
+     RT_LINE _Atomic int render_sleeping; /* consumer */
+     RT_LINE _Atomic int emu_sleeping;    /* producer */
+     _Atomic int      running;
++    _Atomic int      exiting, parked;    /* process exit, see rt_exit_park */
+ 
+     /* hand-off + lifecycle, guarded by mtx */
+     rt_mutex mtx;
+@@ -213,9 +214,10 @@ static void serve_release_locked(void) {
+     mtx_lock(&R.mtx);
+     atomic_store(&R.released, 1);
+     cnd_bcast(&R.cv_emu);
+-    while (R.release_req && !R.stop) cnd_wait(&R.cv_work, &R.mtx);
++    while (R.release_req && !R.stop && !atomic_load(&R.exiting)) cnd_wait(&R.cv_work, &R.mtx);
+     atomic_store(&R.released, 0);
+-    if (R.stop) return;              /* the stopper owns the context now */
++    /* The stopper owns the context now; at process exit nobody needs it. */
++    if (R.stop || atomic_load(&R.exiting)) return;
+     mtx_unlock(&R.mtx);
+     R.ctx(R.user, 1);
+     mtx_lock(&R.mtx);
+@@ -235,6 +237,7 @@ static void *render_main(void *arg)
+     uint64_t burst_t0 = 0, burst_n = 0;   /* busy time of the current burst */
+     int idle_done = 1;                    /* idle() ran since the last record */
+     for (;;) {
++        if (atomic_load(&R.exiting)) break;
+         run_tick();
+         uint64_t w = atomic_load_explicit(&R.wpos, memory_order_acquire);
+         if (r == w) {
+@@ -258,7 +261,8 @@ static void *render_main(void *arg)
+             uint64_t t0 = now_ns();
+             mtx_lock(&R.mtx);
+             atomic_store(&R.render_sleeping, 1);
+-            while (atomic_load(&R.wpos) == r && !R.stop && !R.release_req) {
++            while (atomic_load(&R.wpos) == r && !R.stop && !R.release_req &&
++                   !atomic_load(&R.exiting)) {
+                 if (R.tick_at) {   /* timed work due: sleep no later than it */
+                     uint64_t now = now_ns();
+                     if (now >= R.tick_at) break;
+@@ -270,7 +274,7 @@ static void *render_main(void *arg)
+             atomic_store(&R.render_sleeping, 0);
+             if (R.release_req && atomic_load(&R.wpos) == r) {
+                 serve_release_locked();
+-                if (R.stop) have_ctx = 0;
++                if (R.stop || atomic_load(&R.exiting)) have_ctx = 0;
+             }
+             int done = R.stop && atomic_load(&R.wpos) == r;
+             mtx_unlock(&R.mtx);
+@@ -299,6 +303,7 @@ static void *render_main(void *arg)
+     }
+     if (have_ctx) R.ctx(R.user, 0);
+     t_render = 0;
++    atomic_store(&R.parked, 1);
+ #ifdef _WIN32
+     return 0;
+ #else
+@@ -484,6 +489,28 @@ void rt_release(void) {
+ 
+ /* ---- lifecycle ----------------------------------------------------------- */
+ 
++/* Process exit. exit() runs the driver's and the texture pack's teardown while
++ * this thread would still be drawing with them (SIGSEGV in the driver, double
++ * free in the pack). Registered after both exist, so it runs before them: the
++ * render thread finishes the record it is on, lets go of the context and ends.
++ * It takes no lock and gives up after a second, because exit() may have been
++ * called from a signal handler that interrupted the emulation thread inside
++ * one of the functions above. */
++static void rt_exit_park(void) {
++    if (!rt_running() || t_render) return;
++    atomic_store(&R.exiting, 1);
++    const uint64_t limit = now_ns() + 1000000000ull;
++    while (!atomic_load(&R.parked) && now_ns() < limit) {
++        cnd_bcast(&R.cv_work);   /* repeated: a wake without the lock can be missed */
++#ifdef _WIN32
++        Sleep(1);
++#else
++        struct timespec ts = { 0, 1000000 };
++        nanosleep(&ts, NULL);
++#endif
++    }
++}
++
+ int rt_start(const RtConfig *cfg) {
+     if (rt_running() || !cfg || !cfg->exec || !cfg->ctx) return 0;
+     size_t cap = cfg->ring_bytes;
+@@ -528,6 +555,8 @@ int rt_start(const RtConfig *cfg) {
+     int ok = pthread_create(&R.thread, &attr, render_main, NULL) == 0;
+     pthread_attr_destroy(&attr);
+ #endif
++    static int exit_hooked;
++    if (ok && !exit_hooked) exit_hooked = atexit(rt_exit_park) == 0;
+     if (!ok) {
+         atomic_store(&R.running, 0);
+         R.ctx(R.user, 1);

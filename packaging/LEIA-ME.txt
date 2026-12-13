@@ -17,7 +17,7 @@ STEAM DECK / BAZZITE
      controle do atalho.
 
 ILUMINAÇÃO E DESEMPENHO
-  Se a GPU for fraca, desligue "Iluminação moderna" ou baixe a "Resolução 3D".
+  Se a GPU for fraca, mude "Iluminação moderna" para Leve ou Desligada, ou baixe a "Resolução 3D".
 
 SAVES
   Ficam na pasta "saves" dentro da pasta do jogo. Atualizar ou desinstalar

@@ -85,5 +85,9 @@ assets/remaster/stage_disco/*.png
 !assets/remaster/stage_disco/*-2100A694536AA57B-*-92x16-*.png
 !assets/remaster/stage_disco/*-351F3DE07F679C0D-*-92x16-*.png
 !assets/remaster/stage_disco/texupload-P4-D39CD17542B969E8-*-64x256-0-128-56x56-*.png
+assets/remaster/stage_objects/
+assets/remaster/stage_studio_props/
+assets/remaster/stage_sushi_props/
+assets/remaster/stage_comet_billboard/*-3CB111394993E113-*.png
 assets/widescreen/*
 !assets/widescreen/scene_outpaint_atlas.png

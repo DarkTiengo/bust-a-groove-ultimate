@@ -1,0 +1,150 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "kitty_backdrop_0_0",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-2D2CBDF21A3FC280-64x256-0-0-64x44-P1-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-2D2CBDF21A3FC280-64x256-0-0-64x44-P1-15.png"
+    },
+    {
+      "name": "kitty_backdrop_64_0",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-C6A844621A90C319-64x256-64-0-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-C6A844621A90C319-64x256-64-0-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_128_0",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-28FD8A1BD7D8DE05-64x256-128-0-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-28FD8A1BD7D8DE05-64x256-128-0-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_192_0",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-1CC02F6583C85753-64x256-192-0-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-1CC02F6583C85753-64x256-192-0-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_0_44",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-04D3F32C7092D57E-64x256-0-44-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-04D3F32C7092D57E-64x256-0-44-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_64_44",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-5991E045E01EF58D-64x256-64-44-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-5991E045E01EF58D-64x256-64-44-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_128_44",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-307D91AFDEB682E0-64x256-128-44-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-307D91AFDEB682E0-64x256-128-44-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_192_44",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-81DC8342F1A2C1E1-64x256-192-44-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-81DC8342F1A2C1E1-64x256-192-44-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_0_88",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-7672646DDA5446A5-64x256-0-88-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-7672646DDA5446A5-64x256-0-88-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_64_88",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-A8A52F0445D1D5BF-64x256-64-88-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-A8A52F0445D1D5BF-64x256-64-88-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_128_88",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-8DB8D8473F2C55EF-64x256-128-88-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-8DB8D8473F2C55EF-64x256-128-88-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_192_88",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-C85AD38882A6FAE8-64x256-192-88-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-C85AD38882A6FAE8-64x256-192-88-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_0_132",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-366CED72B75F2CD9-64x256-0-132-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-366CED72B75F2CD9-64x256-0-132-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_64_132",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-BEBAB4265592D963-64x256-64-132-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-BEBAB4265592D963-64x256-64-132-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_128_132",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-71CA3CB11C82B2C0-64x256-128-132-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-71CA3CB11C82B2C0-64x256-128-132-64x44-P0-15.png"
+    },
+    {
+      "name": "kitty_backdrop_192_132",
+      "asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-23AFD435D4F80DBF-64x256-192-132-64x44-P0-15.png",
+      "source_dimensions": [
+        64,
+        44
+      ],
+      "texture": "texupload-P4-4A7BD1F21B900318-23AFD435D4F80DBF-64x256-192-132-64x44-P0-15.png"
+    }
+  ]
+}

@@ -1,0 +1,24 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "sushi_billboard_lit",
+      "asset": "stage_comet_billboard/texupload-P4-D9258BCBB95D027C-D6A5ECF6FD1E15DA-64x256-0-144-112x111-P1-15.png",
+      "source_dimensions": [
+        112,
+        111
+      ],
+      "texture": "texupload-P4-D9258BCBB95D027C-D6A5ECF6FD1E15DA-64x256-0-144-112x111-P1-15.png"
+    },
+    {
+      "name": "sushi_billboard_unlit",
+      "asset": "stage_comet_billboard/texupload-P4-D9258BCBB95D027C-3CB111394993E113-64x256-0-144-112x111-P1-15.png",
+      "source_dimensions": [
+        112,
+        111
+      ],
+      "texture": "texupload-P4-D9258BCBB95D027C-3CB111394993E113-64x256-0-144-112x111-P1-15.png"
+    }
+  ]
+}

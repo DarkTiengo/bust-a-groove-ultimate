@@ -8,7 +8,8 @@ dado do jogo vem junto**: o instalador traduz o código a partir do **seu própr
 disco**, no seu computador.
 
 - Fases em 16:9 de verdade, até 4K, com geometria 3D estável
-- Iluminação moderna: brilho no fogo e nas explosões, sombras de contato e cor
+- Iluminação moderna: letreiros, luminárias e pisos acesos iluminam de verdade;
+  sombras macias, reflexos no piso, brilho no fogo e nas explosões e cor
 - Arte HD refeita nos retratos, título, fundos e partes da interface
 - Launcher feito para controle, que abre sozinho no modo jogo da Steam
 - Português do Brasil e inglês
@@ -67,8 +68,8 @@ jogo com `--couch`.
 | Direcional | Setas |
 | ✕ ○ □ △ | X S Z A |
 
-Alt+Enter alterna a tela cheia. Se o jogo não mantiver 60 fps, desligue a
-**Iluminação moderna** ou diminua a **Resolução 3D**.
+Alt+Enter alterna a tela cheia. Se o jogo não mantiver 60 fps, passe a
+**Iluminação moderna** para Leve ou Desligada, ou diminua a **Resolução 3D**.
 
 ## Atualizar e desinstalar
 

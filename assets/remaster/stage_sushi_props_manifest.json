@@ -1,0 +1,78 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "sushi_fence_a",
+      "asset": "stage_sushi_props/texupload-P4-D3E3034B7392ED95-BBD7DA30ED22CD81-64x256-128-208-128x47-P0-15.png",
+      "source_dimensions": [
+        128,
+        47
+      ],
+      "texture": "texupload-P4-D3E3034B7392ED95-BBD7DA30ED22CD81-64x256-128-208-128x47-P0-15.png"
+    },
+    {
+      "name": "sushi_fence_b",
+      "asset": "stage_sushi_props/texupload-P4-D3E3034B7392ED95-BBD7DA30ED22CD81-64x256-152-208-104x47-P0-15.png",
+      "source_dimensions": [
+        104,
+        47
+      ],
+      "texture": "texupload-P4-D3E3034B7392ED95-BBD7DA30ED22CD81-64x256-152-208-104x47-P0-15.png"
+    },
+    {
+      "name": "sushi_wall_a",
+      "asset": "stage_sushi_props/texupload-P4-D3E3034B7392ED95-D140C554635D2FFC-64x256-112-144-144x64-P1-15.png",
+      "source_dimensions": [
+        144,
+        64
+      ],
+      "texture": "texupload-P4-D3E3034B7392ED95-D140C554635D2FFC-64x256-112-144-144x64-P1-15.png"
+    },
+    {
+      "name": "sushi_wall_b",
+      "asset": "stage_sushi_props/texupload-P4-D3E3034B7392ED95-D140C554635D2FFC-64x256-120-144-120x64-P1-15.png",
+      "source_dimensions": [
+        120,
+        64
+      ],
+      "texture": "texupload-P4-D3E3034B7392ED95-D140C554635D2FFC-64x256-120-144-120x64-P1-15.png"
+    },
+    {
+      "name": "sushi_stone",
+      "asset": "stage_sushi_props/texupload-P4-D9258BCBB95D027C-7641AEBF5999414B-64x256-0-56-56x56-P0-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texupload-P4-D9258BCBB95D027C-7641AEBF5999414B-64x256-0-56-56x56-P0-15.png"
+    },
+    {
+      "name": "sushi_arrow_a",
+      "asset": "stage_sushi_props/texupload-P4-DF399F50D0440C6B-1CCCBD79E9074BD1-64x256-160-117-40x59-P0-15.png",
+      "source_dimensions": [
+        40,
+        59
+      ],
+      "texture": "texupload-P4-DF399F50D0440C6B-1CCCBD79E9074BD1-64x256-160-117-40x59-P0-15.png"
+    },
+    {
+      "name": "sushi_arrow_b",
+      "asset": "stage_sushi_props/texupload-P4-DF399F50D0440C6B-1CCCBD79E9074BD1-64x256-160-117-40x97-P0-15.png",
+      "source_dimensions": [
+        40,
+        97
+      ],
+      "texture": "texupload-P4-DF399F50D0440C6B-1CCCBD79E9074BD1-64x256-160-117-40x97-P0-15.png"
+    },
+    {
+      "name": "sushi_neon_sushi",
+      "asset": "stage_sushi_props/texupload-P4-DF399F50D0440C6B-2C38B4EB7B5C5EBD-64x256-160-1-40x116-P0-15.png",
+      "source_dimensions": [
+        40,
+        116
+      ],
+      "texture": "texupload-P4-DF399F50D0440C6B-2C38B4EB7B5C5EBD-64x256-160-1-40x116-P0-15.png"
+    }
+  ]
+}

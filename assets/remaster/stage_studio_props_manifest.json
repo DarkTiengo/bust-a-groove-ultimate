@@ -1,0 +1,123 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "wooden_door_unmapped",
+      "asset": "stage_studio_props/texupload-P4-1CEDBC250BE70D4A-D5C3F1FC0B8035F5-64x256-0-104-64x104-P4-15.png",
+      "source_dimensions": [
+        64,
+        104
+      ],
+      "texture": "texupload-P4-1CEDBC250BE70D4A-D5C3F1FC0B8035F5-64x256-0-104-64x104-P4-15.png"
+    },
+    {
+      "name": "studio_monitor",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-210090737321B2A1-64x256-56-112-56x144-P1-15.png",
+      "source_dimensions": [
+        56,
+        144
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-210090737321B2A1-64x256-56-112-56x144-P1-15.png"
+    },
+    {
+      "name": "studio_camera_a",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-247BCDDE4174D985-64x256-0-0-136x104-P0-15.png",
+      "source_dimensions": [
+        136,
+        104
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-247BCDDE4174D985-64x256-0-0-136x104-P0-15.png"
+    },
+    {
+      "name": "studio_camera_b",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-247BCDDE4174D985-64x256-0-0-152x144-P0-15.png",
+      "source_dimensions": [
+        152,
+        144
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-247BCDDE4174D985-64x256-0-0-152x144-P0-15.png"
+    },
+    {
+      "name": "studio_rail_a",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-35B595EB729B06DB-64x256-160-161-64x61-P0-15.png",
+      "source_dimensions": [
+        64,
+        61
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-35B595EB729B06DB-64x256-160-161-64x61-P0-15.png"
+    },
+    {
+      "name": "studio_rail_b",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-35B595EB729B06DB-64x256-160-161-64x69-P0-15.png",
+      "source_dimensions": [
+        64,
+        69
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-35B595EB729B06DB-64x256-160-161-64x69-P0-15.png"
+    },
+    {
+      "name": "studio_rail_c",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-35B595EB729B06DB-64x256-160-161-64x70-P0-15.png",
+      "source_dimensions": [
+        64,
+        70
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-35B595EB729B06DB-64x256-160-161-64x70-P0-15.png"
+    },
+    {
+      "name": "studio_on_air_a",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-48F02341BC1BEF88-64x256-112-144-136x111-P0-15.png",
+      "source_dimensions": [
+        136,
+        111
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-48F02341BC1BEF88-64x256-112-144-136x111-P0-15.png"
+    },
+    {
+      "name": "studio_on_air_b",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-48F02341BC1BEF88-64x256-112-144-144x111-P0-15.png",
+      "source_dimensions": [
+        144,
+        111
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-48F02341BC1BEF88-64x256-112-144-144x111-P0-15.png"
+    },
+    {
+      "name": "studio_wooden_riser",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-69D8999D378B94C0-64x256-8-1-48x31-P1-14.png",
+      "source_dimensions": [
+        48,
+        31
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-69D8999D378B94C0-64x256-8-1-48x31-P1-14.png"
+    },
+    {
+      "name": "studio_support",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-719B1DEAC8081511-64x256-160-33-64x102-P0-15.png",
+      "source_dimensions": [
+        64,
+        102
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-719B1DEAC8081511-64x256-160-33-64x102-P0-15.png"
+    },
+    {
+      "name": "studio_light",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-8E11A1DB09F6DC78-64x256-224-0-32x96-P1-15.png",
+      "source_dimensions": [
+        32,
+        96
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-8E11A1DB09F6DC78-64x256-224-0-32x96-P1-15.png"
+    },
+    {
+      "name": "studio_exit",
+      "asset": "stage_studio_props/texupload-P4-237C4DEE0AE70127-9699E61CDE12E486-64x256-160-136-64x25-P0-15.png",
+      "source_dimensions": [
+        64,
+        25
+      ],
+      "texture": "texupload-P4-237C4DEE0AE70127-9699E61CDE12E486-64x256-160-136-64x25-P0-15.png"
+    }
+  ]
+}

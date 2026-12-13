@@ -1,0 +1,556 @@
+diff --git a/docs/POST_EFFECTS.md b/docs/POST_EFFECTS.md
+index 2d2117a0..14d34941 100644
+--- a/docs/POST_EFFECTS.md
++++ b/docs/POST_EFFECTS.md
+@@ -33,7 +33,7 @@ touches.
+ pfx 1                              # required first line
+ pass <name>                        # the last pass writes the window
+   shader <file.glsl|builtin:name>  # file paths resolve next to the preset
+-  input <sampler> <source|source_down|mask|previous|<earlier pass>>
++  input <sampler> <source|source_down|mask|marks|depth|history|previous|<earlier pass>>
+   scale <f>                        # target size as a fraction of the game rect (default 1)
+   format rgba8|rgba16f             # default rgba8
+   filter linear|nearest            # how later passes sample this target
+@@ -82,18 +82,35 @@ a sprite, a fill or the HUD. Only while an active chain reads `mask` does every
+ draw keep that mark in stencil bit 1 (bit 0 is the PS1 mask-bit mirror). The
+ mark follows the picture through native-wide centre copies and Smooth motion
+ surfaces. At a real frame's present it is resolved in the presented surface's
+-own pixels (an R8 target sharing that surface's depth-stencil renderbuffer,
++own pixels (an RGBA8 target sharing that surface's depth-stencil renderbuffer,
+ so no depth-stencil blit, which costs the CPU milliseconds on macOS) and mapped
+-to a window-sized R8 texture. Native-wide takes the centre's marks from the
++to a window-sized RGBA8 texture. Native-wide takes the centre's marks from the
+ hr surface directly. Generated frames reuse the newer real frame's mask. A chain that
+ does not read `mask` costs none of this.
+ 
+-The mask texture is RG8. Red is the mark above. Green is 1 where an additive
++Red is the mark above. Green is 1 where an additive
+ semi-transparent primitive (blend modes 1 and 3) drew last, which is how PS1
+ games usually draw fire, sparks, explosions and light shafts. An opaque or 3D
+ draw over it clears it. A chain can make those effects glow on their own,
+ without also brightening bright 3D surfaces. Built-in chains read only red.
+ 
++`input <sampler> marks` is the same texture with two more channels, filled from
++what the title knows about its own polygons (`host_overlay.h`):
++
++- Blue: emitters. `psx_host_set_post_emitters` lists palettes (CLUT x and row
++  range, optionally a texture page); textured 3D polygons drawn with one of them
++  are light sources. Stencil bit 3.
++- Alpha: the game's projected shadows. `psx_host_set_post_shadow` names their
++  blend mode and colour. While a loaded chain reads `marks` these polygons are
++  not drawn; they only set the mark (stencil bit 4) and the chain draws the
++  shadow. With any other chain, or none, the game draws them as always.
++
++Both follow painter order: an opaque or 3D draw on top clears them.
++`psx_host_set_post_frame_cb` registers a function called on the presenting
++thread before each run of the user chain, for setting these and the live
++uniforms from game state. `PSX_POST_USER_TIME=1` prints the chain's GPU time
++every 300 presents.
++
+ Bloom uses the mask at both ends: only lit pixels feed its bright pass, and
+ only lit pixels take the glow back. HUD pixels are therefore never changed,
+ even next to a lamp.
+diff --git a/runtime/include/host_overlay.h b/runtime/include/host_overlay.h
+index b8fb8cf3..f9784872 100644
+--- a/runtime/include/host_overlay.h
++++ b/runtime/include/host_overlay.h
+@@ -61,6 +61,20 @@ void psx_host_hud_draw(int width, int height);  /* renderer side */
+  * projected to the screen. Any thread; effective at the next present; the
+  * preset default applies until the first call. Up to 16 names. */
+ void psx_host_set_post_uniform(const char *name, float x, float y, float z, float w);
++/* What a title knows about its own polygons, for a chain that reads `marks`
++ * (docs/POST_EFFECTS.md). Both are ignored while no active chain does.
++ * Emitters: textured 3D polygons drawn with one of these palettes are light
++ * sources (neon, lamps, screens); they set the blue mark. tpage_x -1 matches
++ * any page. At most 48; replaces the previous list.
++ * Shadow: untextured 3D polygons of blend mode `semi` and this 15-bit colour
++ * are the game's own projected shadows. They are not drawn: they set the alpha
++ * mark and the chain draws them. semi < 0 turns it off. Any thread. */
++typedef struct { short tpage_x, clut_x, clut_y0, clut_y1; } PsxPostEmitter;
++void psx_host_set_post_emitters(const PsxPostEmitter *list, int n);
++void psx_host_set_post_shadow(int semi, unsigned colour15);
++/* Called on the presenting thread before each run of the user chain. */
++typedef void (*PsxPostFrameFn)(void);
++void psx_host_set_post_frame_cb(PsxPostFrameFn fn);
+ 
+ /* ---- P3: input sink -----------------------------------------------------
+  * The sink sees every host SDL event first (main thread), in the normal event
+diff --git a/runtime/include/postfx_chain.h b/runtime/include/postfx_chain.h
+index 0c87a321..1e565cd9 100644
+--- a/runtime/include/postfx_chain.h
++++ b/runtime/include/postfx_chain.h
+@@ -40,7 +40,7 @@
+ extern "C" {
+ #endif
+ 
+-enum { PFX_MAX_PASSES = 16, PFX_MAX_INPUTS = 4, PFX_MAX_UNIFORMS = 8, PFX_NAME = 32 };
++enum { PFX_MAX_PASSES = 32, PFX_MAX_INPUTS = 8, PFX_MAX_UNIFORMS = 12, PFX_NAME = 32 };
+ /* Input sources; a value >= 0 is an earlier pass's index. */
+ enum { PFX_IN_SOURCE = -1, PFX_IN_MASK = -2, PFX_IN_SOURCE_DOWN = -3, PFX_IN_DEPTH = -4,
+        PFX_IN_HISTORY = -5 };
+@@ -74,6 +74,7 @@ typedef struct {
+     char    name[PFX_NAME];
+     int     npasses;
+     int     uses_mask;               /* some pass reads `mask` */
++    int     uses_marks;              /* ... as `marks`: emitters and shadows too */
+     int     uses_depth;              /* some pass reads `depth` */
+     PfxPass pass[PFX_MAX_PASSES];
+ } PfxChain;
+diff --git a/runtime/src/gl_postfx.inc b/runtime/src/gl_postfx.inc
+index 20a7f7cc..4259b85c 100644
+--- a/runtime/src/gl_postfx.inc
++++ b/runtime/src/gl_postfx.inc
+@@ -27,7 +27,7 @@
+  * (sprites, fills, the HUD). The marks travel with the picture (native-wide
+  * centre copies, Smooth motion surfaces). At the present they are blitted
+  * from the presented surface into a window-sized stencil and turned into an
+- * RG8 texture: red 1 = lit; green 1 = an additive semi-transparent primitive
++ * RGBA8 texture: red 1 = lit; green 1 = an additive semi-transparent primitive
+  * drew there last (stencil bit 2: fire, sparks, explosions). A temporal-blending in-between present reuses the last
+  * mask. A chain that does not read `mask` costs none of this. */
+ /* The GL-free preset parser is compiled into this translation unit (every
+@@ -179,6 +179,8 @@ static void pfx_mask_wanted_update(void) {
+     s_pfx_depth_on = 0;
+     for (int i = 0; i < PFX_NSTAGES; i++)
+         if (pfx_stage_on(i) && s_pfx[i].loaded && s_pfx[i].chain.uses_depth) s_pfx_depth_on = 1;
++    s_marks_on = pfx_stage_on(PFX_STAGE_USER) && s_pfx[PFX_STAGE_USER].loaded && !s_pfx[PFX_STAGE_USER].failed &&
++                 s_pfx[PFX_STAGE_USER].chain.uses_marks;
+     if (want != s_bcls_on) { s_bcls_on = want; pgxp_render_wanted_update(); }
+ }
+ 
+@@ -294,7 +296,6 @@ static void pfx_tex_alloc(GLuint *t, int w, int h, int fmt, int nearest) {
+     if (fmt == PFX_FMT_RGBA16F) glTexImage2D(GL_TEXTURE_2D, 0, 0x881A /*RGBA16F*/, w, h, 0, GL_RGBA, GL_FLOAT, NULL);
+     else if (fmt == -1)         glTexImage2D(GL_TEXTURE_2D, 0, 0x8229 /*R8*/, w, h, 0, 0x1903 /*RED*/, GL_UNSIGNED_BYTE, NULL);
+     else if (fmt == -2)         glTexImage2D(GL_TEXTURE_2D, 0, 0x822E /*R32F*/, w, h, 0, 0x1903 /*RED*/, GL_FLOAT, NULL);
+-    else if (fmt == -3)         glTexImage2D(GL_TEXTURE_2D, 0, 0x822B /*RG8*/, w, h, 0, 0x8227 /*RG*/, GL_UNSIGNED_BYTE, NULL);
+     else                        glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+@@ -309,12 +310,13 @@ static void pfx_fbo_attach(GLuint *f, GLuint tex) {
+ 
+ /* Window-sized mask from the presented surface's marks (fresh) or the last. */
+ /* The marks of rect r (surface px) of surface rb (tw x th px) into slot k's
+- * RG8 texture: 0 over the rect, then red 1 where stencil bit 1 is set (lit)
+- * and green 1 where bit 2 is set (an additive effect drew last). */
++ * RGBA8 texture: 0 over the rect, then red 1 where stencil bit 1 is set (lit)
++ * and green 1 where bit 2 is set (an additive effect drew last); for a chain
++ * that reads `marks`, blue on emitters (bit 3) and alpha on shadows (bit 4). */
+ static int pfx_surf_mask(int k, GLuint rb, int tw, int th, const int r[4]) {
+     PfxSurfMask *m = &s_smask[k];
+     if (m->rb != rb || m->w != tw || m->h != th) {
+-        pfx_tex_alloc(&m->tex, tw, th, -3, 1);
++        pfx_tex_alloc(&m->tex, tw, th, PFX_FMT_RGBA8, 1);
+         pfx_fbo_attach(&m->fbo, m->tex);
+         p_glFramebufferRenderbuffer(PSXGL_FRAMEBUFFER, PSXGL_DEPTH_STENCIL_ATTACHMENT,
+                                     PSXGL_RENDERBUFFER, rb);
+@@ -334,6 +336,14 @@ static int pfx_surf_mask(int k, GLuint rb, int tw, int th, const int r[4]) {
+     glStencilFunc(GL_EQUAL, 0x04, 0x04);
+     glColorMask(GL_FALSE, GL_TRUE, GL_FALSE, GL_FALSE);
+     post_fullscreen(s_mask_prog, s_mask_uUv);
++    if (s_marks_on) {
++        glStencilFunc(GL_EQUAL, 0x08, 0x08);
++        glColorMask(GL_FALSE, GL_FALSE, GL_TRUE, GL_FALSE);
++        post_fullscreen(s_mask_prog, s_mask_uUv);
++        glStencilFunc(GL_EQUAL, 0x10, 0x10);
++        glColorMask(GL_FALSE, GL_FALSE, GL_FALSE, GL_TRUE);
++        post_fullscreen(s_mask_prog, s_mask_uUv);
++    }
+     glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+     glDisable(GL_STENCIL_TEST);
+     return 1;
+@@ -364,7 +374,7 @@ static int pfx_mask_build(int fresh, int lw, int lh) {
+             "  vec2 f = gl_FragCoord.xy;\n"
+             "  int sx = u_src.x + int(floor((f.x - u_dst.x) * float(u_src.z - u_src.x) / u_dst.y));\n"
+             "  int sy = u_src.y + int(floor((u_dst.z - f.y) * float(u_src.w - u_src.y) / u_dst.z));\n"
+-            "  o = vec4(texelFetch(u_s, ivec2(sx, sy), 0).rg, 0.0, 0.0);\n"
++            "  o = texelFetch(u_s, ivec2(sx, sy), 0);\n"
+             "}\n");
+         if (!s_mask_prog || !s_mask_map_prog) { s_mask_prog = 0; return 0; }
+         s_mask_uUv = p_glGetUniformLocation(s_mask_prog, "u_uv_rect");
+@@ -375,7 +385,7 @@ static int pfx_mask_build(int fresh, int lw, int lh) {
+         s_mmap_uDst = p_glGetUniformLocation(s_mask_map_prog, "u_dst");
+     }
+     if (s_mask_w != lw || s_mask_h != lh) {
+-        pfx_tex_alloc(&s_mask_tex, lw, lh, -3, 1);
++        pfx_tex_alloc(&s_mask_tex, lw, lh, PFX_FMT_RGBA8, 1);
+         pfx_fbo_attach(&s_mask_fbo, s_mask_tex);
+         s_mask_w = lw; s_mask_h = lh; s_mask_ok = 0;
+     }
+@@ -393,8 +403,8 @@ static int pfx_mask_build(int fresh, int lw, int lh) {
+     return s_mask_ok;
+ }
+ 
+-/* Slot k: surface rb (tw x th) blitted into its depth texture. */
+-static int pfx_surf_depth(int k, GLuint fbo, GLuint rb, int tw, int th) {
++/* Slot k: rect r of surface rb (tw x th) blitted into its depth texture. */
++static int pfx_surf_depth(int k, GLuint fbo, GLuint rb, int tw, int th, const int r[4]) {
+     PfxSurfDepth *d = &s_sdepth[k];
+     if (d->rb != rb || d->w != tw || d->h != th) {
+         if (!d->dtex) glGenTextures(1, &d->dtex);
+@@ -413,7 +423,8 @@ static int pfx_surf_depth(int k, GLuint fbo, GLuint rb, int tw, int th) {
+     }
+     p_glBindFramebuffer(PSXGL_READ_FRAMEBUFFER, fbo);
+     p_glBindFramebuffer(PSXGL_DRAW_FRAMEBUFFER, d->dfbo);
+-    p_glBlitFramebuffer(0, 0, tw, th, 0, 0, tw, th, GL_DEPTH_BUFFER_BIT, GL_NEAREST);
++    /* The displayed rect only: the surface is all of VRAM, several times it. */
++    p_glBlitFramebuffer(r[0], r[1], r[2], r[3], r[0], r[1], r[2], r[3], GL_DEPTH_BUFFER_BIT, GL_NEAREST);
+     return 1;
+ }
+ static void pfx_depth_map(int k, const int r[4], int x0, int x1, int lh) {
+@@ -455,9 +466,9 @@ static int pfx_depth_build(int fresh, int lw, int lh) {
+         s_depth_w = lw; s_depth_h = lh; s_depth_ok = 0;
+     }
+     if (fresh && s_mask_src_valid) {
+-        pfx_surf_depth(0, s_mask_src_fbo, s_mask_src_rb, s_mask_src_tw, s_mask_src_th);
++        pfx_surf_depth(0, s_mask_src_fbo, s_mask_src_rb, s_mask_src_tw, s_mask_src_th, s_mask_src);
+         if (s_mask_ctr_valid)
+-            pfx_surf_depth(1, s_mask_ctr_fbo, s_mask_ctr_rb, s_mask_ctr_tw, s_mask_ctr_th);
++            pfx_surf_depth(1, s_mask_ctr_fbo, s_mask_ctr_rb, s_mask_ctr_tw, s_mask_ctr_th, s_mask_ctr);
+         pfx_depth_map(0, s_mask_src, 0, lw, lh);
+         if (s_mask_ctr_valid) {
+             const int c0 = (int)lrintf(s_mask_ctr_x0 * (float)lw), c1 = (int)lrintf(s_mask_ctr_x1 * (float)lw);
+@@ -500,7 +511,7 @@ static int pfx_stage_run(PfxStage *st, int generated, int lx, int ly, int lw, in
+                         c->name, ps->name);
+                 if (st == &s_pfx[PFX_STAGE_USER])
+                     snprintf(s_pfx_user_status, sizeof s_pfx_user_status, "pass '%s' did not compile", ps->name);
+-                st->failed = 1;
++                st->failed = 1; if (st == &s_pfx[PFX_STAGE_USER]) s_marks_on = 0;   /* the game draws its shadows again */
+                 return 0;
+             }
+         }
+@@ -644,6 +655,44 @@ static void pfx_state_restore(const PfxGlState *st) {
+     p_glActiveTexture(PSXGL_TEXTURE0);
+ }
+ 
++/* PSX_POST_USER_TIME=1: GPU cost of the user chain (mask and depth maps
++ * included), from timestamp queries read a few frames later, so nothing
++ * stalls. Printed every 300 presents. */
++enum { PFX_TQ = 8 };
++static volatile PsxPostFrameFn s_post_frame_cb = NULL;
++void psx_host_set_post_frame_cb(PsxPostFrameFn fn) { s_post_frame_cb = fn; }
++static int    s_utq_on = -1;
++static GLuint s_utq[PFX_TQ][2];
++static uint64_t s_utq_n = 0, s_utq_cnt = 0, s_utq_max = 0, s_utq_sum = 0;
++static void pfx_user_time(int end) {
++    if (s_utq_on < 0) {
++        const char *e = getenv("PSX_POST_USER_TIME");
++        s_utq_on = e && *e && *e != '0' && p_glGenQueries && p_glQueryCounter && p_glGetQueryObjectui64v;
++        if (s_utq_on) p_glGenQueries(PFX_TQ * 2, &s_utq[0][0]);
++    }
++    if (!s_utq_on) return;
++    GLuint *q = s_utq[s_utq_n % PFX_TQ];
++    if (!end) {
++        if (s_utq_n >= PFX_TQ) {
++            GLuint64 a = 0, b = 0;
++            p_glGetQueryObjectui64v(q[0], GL_QUERY_RESULT, &a);
++            p_glGetQueryObjectui64v(q[1], GL_QUERY_RESULT, &b);
++            const uint64_t ns = b > a ? (uint64_t)(b - a) : 0;
++            s_utq_sum += ns; if (ns > s_utq_max) s_utq_max = ns;
++            if (++s_utq_cnt == 300) {
++                fprintf(stdout, "psxrecomp: post shader GPU %.3f ms avg, %.3f ms max (300 presents)\n",
++                        (double)s_utq_sum / 300e6, (double)s_utq_max / 1e6);
++                fflush(stdout);
++                s_utq_cnt = s_utq_sum = s_utq_max = 0;
++            }
++        }
++        p_glQueryCounter(q[0], GL_TIMESTAMP);
++    } else {
++        p_glQueryCounter(q[1], GL_TIMESTAMP);
++        s_utq_n++;
++    }
++}
++
+ /* fresh: the noted source is this present's (0: reuse the last mask).
+  * with_aa: a real frame (runs AA too); 0: a Smooth motion generated frame. */
+ static void postfx_present(int fresh, int with_aa, int lx, int ly, int lw, int lh) {
+@@ -653,12 +702,17 @@ static void postfx_present(int fresh, int with_aa, int lx, int ly, int lw, int l
+     PfxGlState saved;
+     pfx_state_save(&saved);
+     glDisable(GL_BLEND); glDisable(GL_DEPTH_TEST); glDisable(GL_SCISSOR_TEST); glDisable(GL_STENCIL_TEST);
+-    int mask_done = 0, mask_ok = 0, depth_done = 0, depth_ok = 0;
++    int mask_done = 0, mask_ok = 0, depth_done = 0, depth_ok = 0, user_timed = 0;
+     for (int i = 0; i < PFX_NSTAGES; i++) {
+         if (!pfx_stage_on(i)) continue;
+         if ((i == PFX_STAGE_AA || i == PFX_STAGE_HQ) && !with_aa) continue;
+         if (!pfx_stage_load(i)) continue;
+         PfxStage *st = &s_pfx[i];
++        if (i == PFX_STAGE_USER) {
++            const PsxPostFrameFn cb = s_post_frame_cb;
++            if (cb) cb();
++            if (mask_ok || s_mask_ok) { pfx_user_time(0); user_timed = 1; }
++        }
+         if (st->chain.uses_mask) {
+             if (!mask_done) { mask_ok = pfx_mask_build(src_fresh, lw, lh); mask_done = 1; }
+             if (!mask_ok) continue;                  /* no marks yet */
+@@ -691,6 +745,7 @@ static void postfx_present(int fresh, int with_aa, int lx, int ly, int lw, int l
+ #endif
+         int ran = 0;
+         for (int r = 0; r < reps; r++) ran = pfx_stage_run(st, !with_aa, lx, ly, lw, lh);
++        if (user_timed && i == PFX_STAGE_USER) { pfx_user_time(1); user_timed = 0; }
+ #ifndef PSX_NO_DEBUG_TOOLS
+         if (sum && ran) {
+             glFinish();
+diff --git a/runtime/src/gpu_gl_renderer.c b/runtime/src/gpu_gl_renderer.c
+index fec053e0..5ebcd6cb 100644
+--- a/runtime/src/gpu_gl_renderer.c
++++ b/runtime/src/gpu_gl_renderer.c
+@@ -3847,10 +3847,48 @@ static void bcls_begin(int tex, int additive) {
+     if (!tex) p_glUniform1i(s_geo_uBadd, additive);
+ }
+ /* pass 2: clear bits 1-2 under every covered pixel; pass 1: set bit 1 (and
+- * clear bit 2) on sources; pass 3: set bit 2 on additive fragments. */
+-static void bcls_pass(int tex, int pass) {
+-    glStencilMask(pass == 3 ? 0x04 : 0x06);
+-    glStencilFunc(GL_ALWAYS, pass == 1 ? 0x02 : pass == 3 ? 0x04 : 0x00, 0xFF);
++ * clear bit 2) on sources; pass 3: set bit 2 on additive fragments.
++ * Title marks (`marks` input, psx_host_set_post_emitters / _shadow): bit 3 on
++ * the sources of an emitter batch, bit 4 by a shadow batch, whose colour is
++ * not drawn (pass 4). Both follow painter order like bit 1. */
++enum { BCLS_B3D_EMITTER = 2, BCLS_B3D_SHADOW = 3 };   /* b3d values, beside -1, 0, 1 */
++static int s_marks_on = 0;                 /* an active chain reads `marks` */
++static PsxPostEmitter s_emit[2][48];
++static int s_emit_n[2];
++static SDL_atomic_t s_emit_cur, s_post_shadow;   /* live table; semi + 1 << 16 | colour */
++void psx_host_set_post_emitters(const PsxPostEmitter *list, int n) {
++    const int k = !SDL_AtomicGet(&s_emit_cur);
++    if (n < 0 || !list) n = 0;
++    if (n > 48) n = 48;
++    if (n) memcpy(s_emit[k], list, (size_t)n * sizeof *list);
++    s_emit_n[k] = n;
++    SDL_AtomicSet(&s_emit_cur, k);
++}
++void psx_host_set_post_shadow(int semi, unsigned colour15) {
++    SDL_AtomicSet(&s_post_shadow, semi < 0 ? 0 : (semi + 1) << 16 | (int)(colour15 & 0x7FFFu));
++}
++static int bcls_is_emitter(int tpage_x, int clut_x, int clut_y) {
++    const int k = SDL_AtomicGet(&s_emit_cur);
++    for (int i = 0; i < s_emit_n[k]; i++) {
++        const PsxPostEmitter *e = &s_emit[k][i];
++        if (clut_x == e->clut_x && clut_y >= e->clut_y0 && clut_y <= e->clut_y1 &&
++            (e->tpage_x < 0 || e->tpage_x == tpage_x)) return 1;
++    }
++    return 0;
++}
++static int bcls_is_shadow(int semi, const uint16_t *cs) {
++    const int s = SDL_AtomicGet(&s_post_shadow);
++    return s && semi == (s >> 16) - 1 && (cs[0] & 0x7FFF) == (s & 0x7FFF) &&
++           (cs[1] & 0x7FFF) == (s & 0x7FFF) && (cs[2] & 0x7FFF) == (s & 0x7FFF);
++}
++static void bcls_pass(int tex, int pass, int b3d) {
++    /* What lies over an emitter or a shadow hides its mark; an additive or
++     * see-through effect does not. */
++    const int hides = pass == 2 || (pass == 1 && (b3d == 1 || b3d == BCLS_B3D_EMITTER));
++    glStencilMask(pass == 4 ? 0x10 : pass == 3 ? 0x04 : hides ? 0x1E : 0x06);
++    glStencilFunc(GL_ALWAYS, pass == 4 ? 0x10 : pass == 3 ? 0x04 : pass == 2 ? 0x00
++                             : b3d == BCLS_B3D_EMITTER ? 0x0A : 0x02, 0xFF);
++    if (pass == 4) pass = 2;   /* every covered pixel */
+     p_glUniform1i(tex ? s_tex_uBcls : s_geo_uBcls, pass);
+ }
+ /* Back to an untextured draw's state: its blend and mask-bit stencil. */
+@@ -3874,9 +3912,9 @@ static int bcls_passes(int semi, int b3d) {
+      * clear pass keeps see-through texels (v_semi != 0, STP 1) as they are.
+      * Treating it as see-through left every HUD sprite of such a batch
+      * showing the marks of the 3D drawn under it. */
+-    if (semi == 4) return b3d == 1 ? BCLS_SET : BCLS_CLEAR | BCLS_SET;
++    if (semi == 4) return b3d == 1 || b3d == BCLS_B3D_EMITTER ? BCLS_SET : BCLS_CLEAR | BCLS_SET;
+     if (semi >= 0) return BCLS_SET;
+-    if (b3d == 1) return BCLS_SET;
++    if (b3d == 1 || b3d == BCLS_B3D_EMITTER) return BCLS_SET;
+     if (b3d == 0) return BCLS_CLEAR;
+     return BCLS_CLEAR | BCLS_SET;
+ }
+@@ -3893,14 +3931,18 @@ static int bcls_passes(int semi, int b3d) {
+  * does not clear: what shows through it (a lamp under a fog or shade quad)
+  * keeps glowing. */
+ #define BCLS_DRAW(semi, dmode, mask, check, b3d, DRAW) do {                    \
++        const int shade_ = s_marks_on && (b3d) == BCLS_B3D_SHADOW;             \
+         if ((dmode) == 2) { glClearDepth(1.0); glClear(GL_DEPTH_BUFFER_BIT); } \
+-        else { DRAW; }                                                         \
+-        if (s_bcls_on && (dmode) != 2) {                                       \
++        else if (!shade_) { DRAW; }                                            \
++        if (shade_) {                                                          \
++            bcls_begin(0, 0); bcls_pass(0, 4, 0); DRAW;                        \
++            bcls_end_geo((semi), (mask), (check));                             \
++        } else if (s_bcls_on && (dmode) != 2) {                                \
+             const int bcls_p_ = bcls_passes((semi), (b3d));                   \
+             bcls_begin(0, (semi) == 1 || (semi) == 3);                        \
+-            if (bcls_p_ & BCLS_CLEAR) { bcls_pass(0, 2); DRAW; }              \
+-            if (bcls_p_ & BCLS_SET)   { bcls_pass(0, 1); DRAW; }              \
+-            if ((semi) == 1 || (semi) == 3) { bcls_pass(0, 3); DRAW; }        \
++            if (bcls_p_ & BCLS_CLEAR) { bcls_pass(0, 2, (b3d)); DRAW; }       \
++            if (bcls_p_ & BCLS_SET)   { bcls_pass(0, 1, (b3d)); DRAW; }       \
++            if ((semi) == 1 || (semi) == 3) { bcls_pass(0, 3, (b3d)); DRAW; } \
+             bcls_end_geo((semi), (mask), (check));                            \
+         }                                                                     \
+     } while (0)
+@@ -3954,9 +3996,9 @@ static void tex_draw_passes_ex(int nverts, int semi, int tb_mask, int check,
+     if (s_bcls_on && !0) {
+         const int bp = bcls_passes(semi, b3d);
+         bcls_begin(1, 0);
+-        if (bp & BCLS_CLEAR) { bcls_pass(1, 2); glDrawArrays(GL_TRIANGLES, 0, nverts); }
+-        if (bp & BCLS_SET)   { bcls_pass(1, 1); glDrawArrays(GL_TRIANGLES, 0, nverts); }
+-        if (semi >= 0)       { bcls_pass(1, 3); glDrawArrays(GL_TRIANGLES, 0, nverts); }
++        if (bp & BCLS_CLEAR) { bcls_pass(1, 2, b3d); glDrawArrays(GL_TRIANGLES, 0, nverts); }
++        if (bp & BCLS_SET)   { bcls_pass(1, 1, b3d); glDrawArrays(GL_TRIANGLES, 0, nverts); }
++        if (semi >= 0)       { bcls_pass(1, 3, b3d); glDrawArrays(GL_TRIANGLES, 0, nverts); }
+         /* Back to the state the branch above ended in. */
+         p_glUniform1i(s_tex_uBcls, 0);
+         glColorMask(GL_TRUE, GL_TRUE, GL_TRUE, GL_TRUE);
+@@ -4057,7 +4099,9 @@ typedef struct {
+     float   wscale, wcenter; /* its backdrop stretch (wide_bd_scale) */
+     int     wsx, wsy, wsw, wsh;  /* its wide-surface scissor (native px) */
+     uint8_t depth;           /* PGXP depth mode (depth_apply) */
++    int8_t  b3d;             /* the batch's marking class (bcls_passes) */
+ } HiCmd;
++static int s_hq_b3d_cur = -1;    /* marking class of the batch being queued */
+ static int s_hq_depth_cur = 0;   /* depth mode of the batch being queued */
+ static HiCmd  *s_hq = NULL;
+ static int     s_hq_n = 0, s_hq_cap = 0;
+@@ -4089,6 +4133,7 @@ static HiCmd *hiw_enqueue(int kind, const float *verts, int nverts, int stride)
+     s_hq_vn += nf;
+     c->check = (uint8_t)s_mask_check;
+     c->depth = (uint8_t)s_hq_depth_cur;
++    c->b3d = (int8_t)s_hq_b3d_cur;
+     c->ax0 = s_area_x1; c->ay0 = s_area_y1; c->ax1 = s_area_x2; c->ay1 = s_area_y2;
+     s_hq_cmds++;
+     return c;
+@@ -4213,7 +4258,7 @@ static void hiw_replay_wide(void) {
+             p_glBufferData(PSXGL_ARRAY_BUFFER, (ptrdiff_t)((size_t)c->vcount * TEXV * sizeof(float)),
+                            s_hq_v + c->vfirst, PSXGL_STREAM_DRAW);
+             depth_apply_ex(c->depth, 1);
+-            tex_draw_passes_ex(c->vcount, c->semi, c->mask, c->check, 0, -1);
++            tex_draw_passes_ex(c->vcount, c->semi, c->mask, c->check, 0, c->b3d);
+             depth_restore_ex(c->depth, 1, c->vcount);
+         } else {
+             if (cur != HQ_GEO) {
+@@ -4230,7 +4275,7 @@ static void hiw_replay_wide(void) {
+             p_glBufferData(PSXGL_ARRAY_BUFFER, (ptrdiff_t)((size_t)c->vcount * 6 * sizeof(float)),
+                            s_hq_v + c->vfirst, PSXGL_STREAM_DRAW);
+             depth_apply_ex(c->depth, 0);
+-            BCLS_DRAW(c->semi, c->depth, c->mask, c->check, -1, glDrawArrays(GL_TRIANGLES, 0, c->vcount));
++            BCLS_DRAW(c->semi, c->depth, c->mask, c->check, c->b3d, glDrawArrays(GL_TRIANGLES, 0, c->vcount));
+             depth_restore_ex(c->depth, 0, c->vcount);
+         }
+     }
+@@ -4297,7 +4342,7 @@ static void hiw_flush_queue(void) {
+                 p_glBufferData(PSXGL_ARRAY_BUFFER, (ptrdiff_t)((size_t)c->vcount * TEXV * sizeof(float)),
+                                s_hq_v + c->vfirst, PSXGL_STREAM_DRAW);
+                 depth_apply_ex(c->depth, 1);
+-                tex_draw_passes_ex(c->vcount, c->semi, c->mask, c->check, 0, -1);
++                tex_draw_passes_ex(c->vcount, c->semi, c->mask, c->check, 0, c->b3d);
+                 depth_restore_ex(c->depth, 1, c->vcount);
+             } else {
+                 if (cur != HQ_GEO) {
+@@ -4311,7 +4356,7 @@ static void hiw_flush_queue(void) {
+                 p_glBufferData(PSXGL_ARRAY_BUFFER, (ptrdiff_t)((size_t)c->vcount * 6 * sizeof(float)),
+                                s_hq_v + c->vfirst, PSXGL_STREAM_DRAW);
+                 depth_apply_ex(c->depth, 0);
+-                BCLS_DRAW(c->semi, c->depth, c->mask, c->check, -1, glDrawArrays(GL_TRIANGLES, 0, c->vcount));
++                BCLS_DRAW(c->semi, c->depth, c->mask, c->check, c->b3d, glDrawArrays(GL_TRIANGLES, 0, c->vcount));
+                 depth_restore_ex(c->depth, 0, c->vcount);
+             }
+         }
+@@ -4375,10 +4420,10 @@ static void flush_tex_batch_impl(void) {
+     /* Windowed high-resolution surface: the same batch at S, queued and
+      * replayed in one render pass at the next sync point (see s_hq), with its
+      * native-wide mirror. No-op unless that mode is engaged. */
+-    s_hq_depth_cur = dmode;
++    s_hq_depth_cur = dmode; s_hq_b3d_cur = s_tb_b3d;
+     if ((hiw_on() || (mirror && wide_queue_live())) &&
+         hiw_enqueue_tex(nverts, semi, mirror, s_tb_gate)) mirror = 0;
+-    s_hq_depth_cur = 0;
++    s_hq_depth_cur = 0; s_hq_b3d_cur = -1;
+ 
+     if (mirror) {   /* native-wide mirror */
+         int dx = wide_dx();
+@@ -4508,10 +4553,10 @@ static void flush_flat_batch_impl(void) {
+         wide_bd_scale(s_fb_gate, &sc, &ce);
+         wst_note_draw(g_wide_cur, s_fb, nverts, 6, wide_dx(), sc, ce, s_mask_check);
+     }
+-    s_hq_depth_cur = dmode;
++    s_hq_depth_cur = dmode; s_hq_b3d_cur = b3d;
+     if ((hiw_on() || (mirror && fmode == GL_TRIANGLES && wide_queue_live())) &&
+         hiw_enqueue_geo(s_fb, nverts, semi, mask, mirror, s_fb_gate)) mirror = 0;
+-    s_hq_depth_cur = 0;
++    s_hq_depth_cur = 0; s_hq_b3d_cur = -1;
+ 
+     if (mirror) {
+         int dx = wide_dx();
+@@ -4933,7 +4978,8 @@ static void gpu_geometry(GLenum mode, const int *xs, const int *ys,
+     const int dmode = n == 3 ? pgxp_tri_depth_mode(semi) : 0;
+     if (dmode) depth_before_tri();
+     /* Bloom on: 3D sources and the rest never share a batch (BCLS_DRAW). */
+-    const int b3d = s_bcls_on && n == 3 && pgxp_tri_is_3d();
++    int b3d = s_bcls_on && n == 3 && pgxp_tri_is_3d();
++    if (b3d && s_marks_on && bcls_is_shadow(semi, cs)) b3d = BCLS_B3D_SHADOW;
+     if (s_fb_n > 0 && (s_fb_mode != GL_TRIANGLES || s_fb_semi != semi ||
+                        s_fb_mask != (int)s_mask_set || s_fb_gate != gate ||
+                        s_fb_depth != dmode || s_fb_b3d != b3d))
+@@ -5082,6 +5128,8 @@ static void gpu_textured_triangle(const int *xs, const int *ys,
+         const int batch_semi = batch_class.key;
+         const int isolate = batch_class.isolate;
+         const int tdmode = pgxp_tri_depth_mode(semi);
++        int b3d = s_bcls_on && pgxp_tri_is_3d();
++        if (b3d && s_marks_on && bcls_is_emitter(base_x, clut_x, clut_y)) b3d = BCLS_B3D_EMITTER;
+         if (tdmode) depth_before_tri();
+         int reason = -1;
+         if (s_tb_n > 0) {
+@@ -5100,7 +5148,7 @@ static void gpu_textured_triangle(const int *xs, const int *ys,
+             else if (tdmode != s_tb_depth) reason = 7;
+             /* Bloom marks a batch in two passes (clear, then sources), so
+              * one batch holds either 3D sources or not: painter order. */
+-            else if (s_bcls_on && pgxp_tri_is_3d() != s_tb_b3d) reason = 7;
++            else if (s_bcls_on && b3d != s_tb_b3d) reason = 7;
+         }
+         if (reason >= 0) {
+             s_batch_reason[reason]++;
+@@ -5110,7 +5158,7 @@ static void gpu_textured_triangle(const int *xs, const int *ys,
+         if (s_tb_n == 0) {            /* opening a batch: capture its keyed state */
+             s_tb_semi = batch_semi; s_tb_mask = s_mask_set; s_tb_filter = filter; s_tb_gate = gate;
+             s_tb_depth = tdmode;
+-            s_tb_b3d = s_bcls_on && pgxp_tri_is_3d();
++            s_tb_b3d = b3d;
+             s_tb_bank_tex = s_selected_bank_tex;
+             s_tb_bank_live_clut = s_selected_bank_live_clut;
+             s_tb_hd_tex = hd_tex;
+diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
+index eafd7935..2b46cc6b 100644
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -21675,7 +21675,14 @@ int main(int argc, char** argv) {
+             launcher_boot_timing_mark("host:before_run_window");
+ #if defined(RECOMP_LAUNCHER_HAS_COUCH)
+             const std::string couch_lighting = post_shader_portable(g_title_post_shader);
+-            const RecompLauncherCCouch couch{couch_mode ? 1 : 0, couch_lighting.c_str()};
++            // "<preset>_leve.pfx" beside the title's preset is its cheaper version.
++            std::string couch_lighting_low;
++            if (g_title_post_shader.size() > 4) {
++                const std::string low = g_title_post_shader.substr(0, g_title_post_shader.size() - 4) + "_leve.pfx";
++                std::error_code low_ec;
++                if (std::filesystem::exists(std::filesystem::u8path(low), low_ec)) couch_lighting_low = post_shader_portable(low);
++            }
++            const RecompLauncherCCouch couch{couch_mode ? 1 : 0, couch_lighting.c_str(), couch_lighting_low.c_str()};
+             recomp_launcher_set_couch(&couch);
+ #endif
+             int rui_rc = recomp_launcher_run_window(
+diff --git a/runtime/src/postfx_chain.c b/runtime/src/postfx_chain.c
+index 76d06f04..c681e407 100644
+--- a/runtime/src/postfx_chain.c
++++ b/runtime/src/postfx_chain.c
+@@ -238,6 +238,7 @@ int pfx_chain_parse(const char *text, const char *name, PfxShaderLoader load, vo
+             if (!strcmp(f, "source")) from = PFX_IN_SOURCE;
+             else if (!strcmp(f, "source_down")) from = PFX_IN_SOURCE_DOWN;
+             else if (!strcmp(f, "mask")) { from = PFX_IN_MASK; out->uses_mask = 1; }
++            else if (!strcmp(f, "marks")) { from = PFX_IN_MASK; out->uses_mask = out->uses_marks = 1; }
+             else if (!strcmp(f, "depth")) { from = PFX_IN_DEPTH; out->uses_depth = 1; }
+             else if (!strcmp(f, "history")) from = PFX_IN_HISTORY;
+             else if (!strcmp(f, "previous")) {
+@@ -246,7 +247,7 @@ int pfx_chain_parse(const char *text, const char *name, PfxShaderLoader load, vo
+             } else {
+                 from = -100;
+                 for (int i = 0; i < self; i++) if (!strcmp(out->pass[i].name, f)) from = i;
+-                if (from == -100) { pfx_chain_free(out); return pfx_fail(err, errlen, line, "unknown input '%s' (source, mask, depth, history, previous or an earlier pass)", f); }
++                if (from == -100) { pfx_chain_free(out); return pfx_fail(err, errlen, line, "unknown input '%s' (source, mask, marks, depth, history, previous or an earlier pass)", f); }
+             }
+             snprintf(cur->in[cur->ninputs].sampler, PFX_NAME, "%s", s);
+             cur->in[cur->ninputs++].from = from;

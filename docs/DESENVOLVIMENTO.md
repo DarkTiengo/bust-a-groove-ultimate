@@ -97,6 +97,8 @@ git -C psxrecomp apply ../patches/psxrecomp-postfx-lighting.diff
 git -C psxrecomp apply ../patches/psxrecomp-hd-composition-cache.diff
 git -C psxrecomp apply ../patches/psxrecomp-hd-page-priority.diff
 git -C psxrecomp apply ../patches/psxrecomp-couch-launcher.diff
+git -C psxrecomp apply ../patches/psxrecomp-postfx-emitters.diff
+git -C psxrecomp apply ../patches/psxrecomp-render-thread-exit.diff
 git clone https://github.com/RetroPortingToolKit/recomp-ui.git recomp-ui
 git -C recomp-ui checkout 5c4af8d103678a9a21ed56abc5351fed6353cfd8
 git -C recomp-ui apply ../patches/recomp-ui-couch-launcher.diff
@@ -300,17 +302,53 @@ navegação traduzida continua legível. O procedimento de reconstrução está 
 o remaster prevê parallax em camadas de fundo, sem deslocar os dançarinos ou
 alterar a sincronização da música.
 
-**Primeiro lote do cenário.** A discoteca da primeira luta recebeu 37
-substituições de textura em 4×; as luzes dos degraus foram redesenhadas e os
-demais materiais do palco, móveis, plantas e refletores foram ampliados. A
-captura QHD mostra o resultado.
-O antes/depois dos degraus
-mostra a mudança mais visível deste lote.
+**Primeiro lote do cenário.** A discoteca da primeira luta recebeu 43
+substituições de textura em 4×. As seis cores dos ladrilhos do piso e as luzes
+dos degraus foram redesenhadas; 32 materiais de móveis, plantas, refletores e
+painéis foram ampliados por interpolação. A
+comparação QHD do piso
+mostra a mudança dentro da luta.
 O parallax entre piso, móveis e fundo vem das posições 3D originais e da câmera
-do jogo, sem shader adicional. O piso luminoso vetorial está preparado, mas
-ainda não aparece na captura; provavelmente usa um caminho de VRAM que requer
-suporte próprio. Reconstrução e instalação em
+do jogo, sem shader adicional. As três faixas vetoriais de quatro ladrilhos do
+lote anterior não são as texturas do piso visível na luta. Reconstrução e instalação em
 [assets/remaster/README.md](../assets/remaster/README.md).
+
+**Objetos e outros palcos.** O lote seguinte reúne 19 texturas em 4×: sofás e
+mesas da discoteca, madeira de outro palco e materiais industriais. A
+comparação da jaula
+confirma a grade do piso e o sinalizador dentro da luta; as barras e os painéis
+grandes ainda precisam de mapeamento adicional. Os materiais de madeira e
+concreto estão instalados, mas ainda não foram confirmados numa captura de seu
+palco. Antes do novo fundo, o pacote mantinha 631 substituições e usava
+226,4 MiB pré-carregados.
+
+**Estúdio da Kitty-N.** O fundo de cogumelos era um atlas de 16 partes de
+64 × 44 pixels. A arte foi reconstruída como uma cena única em alta resolução e
+recortada de volta nas mesmas posições. A
+comparação durante a luta
+mostra a mudança sem emendas entre as partes. Com esse fundo, o pacote mantém
+631 substituições e usa 228,5 MiB pré-carregados. O fundo continua no plano
+original do palco, sem alterar a câmera, a geometria ou a sincronização.
+
+**Equipamentos de estúdio e Sushi Planet.** Treze atlas adicionais em 4×
+detalham a câmera de TV, o monitor, as estruturas metálicas, as luzes e as
+placas do estúdio. A porta de madeira desse lote pertence a outro cenário e
+ainda não foi localizada numa luta. A comparação da
+câmera e monitor
+mostra melhoria discreta, sem deslocamento dos modelos; a máscara alfa das 13
+texturas corresponde exatamente à original ampliada em 4×. O Sushi Planet
+recebeu oito texturas de cerca, parede, pedra e neon. A arena é acessível pela
+rota Heat × Comet em dois jogadores, descrita em
+[tests/stage_sushi_probe.input](../tests/stage_sushi_probe.input). O outdoor
+do Sushi Boy tem duas variantes novas, iluminada e apagada, a partir de uma
+restauração da arte original. A
+comparação em jogo
+mostra a diferença na tipografia e no mascote sem deslocar a placa 3D.
+A textura de pedra capturada não é o piso principal dessa luta; o upload do
+piso ainda precisa ser localizado. O teste A/B de 400 quadros no llvmpipe
+marcou 9313,6 ms com o lote novo e 9480,1 ms com as versões genéricas. Ambos
+os testes chegaram ao último quadro e registraram erro de memória no
+encerramento da captura, inclusive sem as dez novas texturas do Sushi Planet.
 
 **Fonte HD do carregamento.** A página de letras usada entre batalhas foi
 capturada na VRAM. As letras A–Z e os números agora são redesenhados a 6×,
@@ -433,9 +471,10 @@ o que deve ser considerado antes de qualquer publicação.
 
 ## Iluminação moderna (OpenGL)
 
-O jogo liga por padrão (no launcher, **Iluminação moderna** desliga; no `jogar.sh`,
-`--classico`) um pós-processamento próprio, em
-[postfx/modern/bag2_modern.pfx](../postfx/modern/bag2_modern.pfx). Por padrão,
+O jogo liga por padrão um pós-processamento próprio, em
+[postfx/modern/bag2_modern.pfx](../postfx/modern/bag2_modern.pfx). No launcher,
+**Iluminação moderna** escolhe Desligada, Leve ou Completa; no `jogar.sh`, `--classico`
+desliga e `--leve` usa [bag2_modern_leve.pfx](../postfx/modern/bag2_modern_leve.pfx). Por padrão,
 `./jogar.sh` usa 4× sem filtros; `--qhd` e `--4k` elevam a resolução interna.
 O efeito moderno mexe só nos pixels 3D: HUD, menus, textos e vídeos
 saem idênticos ao original.
@@ -445,9 +484,27 @@ saem idênticos ao original.
 - **Luz dos efeitos no cenário**: o brilho largo dos efeitos ilumina piso e dançarinos.
 - **Sombra de contato** (oclusão de ambiente) pela profundidade PGXP da GTE;
   por isso a iluminação liga `PSX_PGXP_DEPTH=1` (só polígonos 3D opacos são testados).
+- **Volume e contorno**: a direção das superfícies sai da profundidade; uma luz principal
+  do alto multiplica a cor original (a luz por vértice do jogo continua lá) e um fio de luz
+  separa os dançarinos do fundo. A cor média do lugar tinge os modelos.
+- **Objetos que emitem luz**: letreiros, luminárias, telões, faróis e o piso aceso ganham halo
+  e iluminam de verdade o que está perto, com posição e distância no espaço 3D.
+- **Sombras do jogo**: o original as desenha em dezenas de triângulos sobrepostos, com manchas
+  que escurecem em dobro. Agora são uma forma só, com borda suave.
+- **Reflexos no piso**, com força por fase (zero em pedra, grade e madeira fosca).
 - **Gradação de cor**: vibrance, curva S suave e sombras frias / luzes quentes.
 
-Os ajustes ficam nas linhas `uniform` do `.pfx` (comentadas). `tools/capture_lighting.sh`
+Os ajustes ficam nas linhas `uniform` do `.pfx` (comentadas); os marcados "por fase" vêm de
+[src/bag2_stage_lights.h](../src/bag2_stage_lights.h), com as 13 fases. Cada material do
+cenário tem uma paleta (CLUT) própria, nas linhas 32 a 63 da VRAM, e é por ela que a tabela diz
+o que emite luz; os dançarinos usam as linhas 0 a 31. A fase é o número em `0x8005FB56`
+(0 Heat, 1 Strike, 2 Comet, 3 Tsutomu, 4 Kelly, 5 Shorty, 6 Pander, 7 Kitty-N, 8 Hiro, 9 Bi-O,
+10 Capoeira, 11 Robo-Z, 12 Columbo); gravar esse valor e o do adversário (`0x8005FB94`) entre a
+seleção e o carregamento abre qualquer fase para teste. As sombras são polígonos 3D sem textura,
+subtrativos, de cor (48, 48, 48).
+
+A versão Leve tira os reflexos, a luz projetada pelos objetos acesos e a sombra curta, e
+calcula o resto em 1/4 da resolução. `tools/capture_lighting.sh`
 gera capturas A/B da fase 1 (`off`, `on` e `mask`, a máscara de depuração:
 vermelho = 3D, verde = efeito aditivo, azul = profundidade).
 
@@ -457,5 +514,11 @@ o bit 2 do stencil marca os efeitos aditivos (canal verde da entrada `mask`), e 
 bugs antigos que acendiam a máscara na tela inteira foram corrigidos. Um era o lote
 texturizado misto (`semi = 4`), que nunca limpava a marca sob sprites 2D opacos. O outro
 eram retângulos 2D herdando o estado PGXP pendente de um polígono 3D. O bloom embutido
-do runtime também se beneficia. O executável lê `postfx/` ao lado do `game.toml`; o CMake
+do runtime também se beneficia.
+[patches/psxrecomp-postfx-emitters.diff](../patches/psxrecomp-postfx-emitters.diff) acrescenta
+a entrada `marks` (emissores e sombras do jogo, bits 3 e 4 do stencil) e copia só a parte visível
+da profundidade.
+[patches/psxrecomp-render-thread-exit.diff](../patches/psxrecomp-render-thread-exit.diff) para a
+thread de vídeo antes de o processo terminar; sem isso, fechar o jogo às vezes caía no driver.
+O executável lê `postfx/` ao lado do `game.toml`; o CMake
 copia a pasta para o build.

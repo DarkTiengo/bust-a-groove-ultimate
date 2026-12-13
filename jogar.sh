@@ -5,6 +5,7 @@
 #   ./jogar.sh --4k              renderização interna 4K (2160p)
 #   ./jogar.sh --qhd --janela    QHD interno em janela (tamanho na opção Display)
 #   ./jogar.sh --exclusivo       tela cheia exclusiva
+#   ./jogar.sh --leve            iluminação moderna na versão leve (placas fracas)
 #   ./jogar.sh --classico        sem a iluminação moderna (mais leve)
 #   ./jogar.sh --moderno         com a iluminação moderna (já é o padrão)
 # Idioma: o escolhido no launcher; force com PSX_LANG=pt_br ./jogar.sh
@@ -12,6 +13,7 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 MODE=--fullscreen
 MODERNO=1
+PRESET=bag2_modern.pfx
 QUALITY=""
 for ARG in "$@"; do
     case "$ARG" in
@@ -21,7 +23,8 @@ for ARG in "$@"; do
         --4k) QUALITY=4k ;;
         --classico) MODERNO=0 ;;
         --moderno) MODERNO=1 ;;
-        *) echo "uso: $0 [--janela|--exclusivo] [--qhd|--4k] [--moderno|--classico]" >&2; exit 2 ;;
+        --leve) MODERNO=1; PRESET=bag2_modern_leve.pfx ;;
+        *) echo "uso: $0 [--janela|--exclusivo] [--qhd|--4k] [--moderno|--leve|--classico]" >&2; exit 2 ;;
     esac
 done
 # O executável usa uma cópia empacotada do game.toml no build. A variável
@@ -42,7 +45,7 @@ export PSX_PGXP_CULLING="${PSX_PGXP_CULLING:-1}"
 # desligado vinham do cache de texturas HD, já corrigido
 # (patches/psxrecomp-hd-composition-cache.diff). --classico desliga.
 if [[ "$MODERNO" == 1 ]]; then
-    export PSX_POST_SHADER="${PSX_POST_SHADER-$ROOT/postfx/modern/bag2_modern.pfx}"
+    export PSX_POST_SHADER="${PSX_POST_SHADER-$ROOT/postfx/modern/$PRESET}"
     export PSX_PGXP_DEPTH="${PSX_PGXP_DEPTH:-1}"
 else
     export PSX_POST_SHADER="" PSX_PGXP_DEPTH=0

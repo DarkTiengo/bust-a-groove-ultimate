@@ -8,7 +8,8 @@ emulator image and **no game data is included**: the installer translates the
 code from **your own disc** on your own computer.
 
 - Native 16:9 stages, up to 4K, with steady 3D geometry
-- Modern lighting: glow on fire and explosions, contact shadows, color grading
+- Modern lighting: neon signs, lamps and lit floors cast real light; soft shadows,
+  floor reflections, glow on fire and explosions, color grading
 - Redrawn HD art for portraits, title, backgrounds and parts of the interface
 - Launcher made for a controller, opened automatically in Steam Game Mode
 - English and Brazilian Portuguese
@@ -67,8 +68,8 @@ button in the launcher or start the game with `--couch`.
 | D-pad | Arrow keys |
 | ✕ ○ □ △ | X S Z A |
 
-Alt+Enter toggles full screen. Turn **Modern lighting** off or lower the **3D
-resolution** if the game does not hold 60 fps.
+Alt+Enter toggles full screen. Set **Modern lighting** to Light or Off, or lower
+the **3D resolution**, if the game does not hold 60 fps.
 
 ## Update and uninstall
 

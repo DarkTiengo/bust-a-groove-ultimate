@@ -1,9 +1,9 @@
 diff --git a/src/common/backends/imgui/launcher_couch.inc b/src/common/backends/imgui/launcher_couch.inc
 new file mode 100644
-index 0000000..037eb3b
+index 0000000..0d7bb0e
 --- /dev/null
 +++ b/src/common/backends/imgui/launcher_couch.inc
-@@ -0,0 +1,589 @@
+@@ -0,0 +1,599 @@
 +// Controller-first home screen ("couch mode").
 +//
 +// One column of large rows, driven entirely by a pad: up/down moves,
@@ -378,6 +378,7 @@ index 0000000..037eb3b
 +    std::string light, depth, res;
 +    const bool has_light = g_couch_host.lighting_shader && g_couch_host.lighting_shader[0] &&
 +                           couch_get(m, "video.post_shader", light);
++    const std::string light_low = g_couch_host.lighting_shader_light ? g_couch_host.lighting_shader_light : "";
 +    const bool has_res = couch_get(m, "video.internal_resolution", res);
 +    RecompLauncherCModFeature wide{};
 +    const bool has_wide = couch_widescreen(m, wide);
@@ -461,7 +462,9 @@ index 0000000..037eb3b
 +        case CR_DISC: label = couch_tr(m, "Escolher o disco do jogo", "Choose the game disc");
 +                      value = couch_tr(m, "necessário", "required"); break;
 +        case CR_LIGHT: label = couch_tr(m, "Iluminação moderna", "Modern lighting"); adjustable = true;
-+                      value = light.empty() ? couch_tr(m, "Desligada", "Off") : couch_tr(m, "Ligada", "On"); break;
++                      value = light.empty() ? couch_tr(m, "Desligada", "Off")
++                            : light == light_low ? couch_tr(m, "Leve", "Light")
++                            : light_low.empty() ? couch_tr(m, "Ligada", "On") : couch_tr(m, "Completa", "Full"); break;
 +        case CR_RES: {
 +            label = couch_tr(m, "Resolução 3D", "3D resolution"); adjustable = true;
 +            const int at = couch_res_index(res);
@@ -528,10 +531,17 @@ index 0000000..037eb3b
 +            break;
 +        case CR_DISC: couch_pick_disc(m, true); break;
 +        case CR_LIGHT: {
-+            const bool on = light.empty();
++            // Off, Light (when the title has it), Full.
++            std::vector<std::string> levels{ "" };
++            if (!light_low.empty()) levels.push_back(light_low);
++            levels.push_back(g_couch_host.lighting_shader);
++            int at = (int)levels.size() - 1;
++            for (int i = 0; i < (int)levels.size(); i++) if (levels[i] == light) at = i;
++            const int count = (int)levels.size();
++            const std::string& next = levels[(at + step + count) % count];
 +            // The contact shadows need PGXP depth, so the two travel together.
-+            if (couch_set(m, "video.post_shader", on ? g_couch_host.lighting_shader : ""))
-+                couch_set(m, "video.pgxp_depth_buffer", on ? "true" : "false");
++            if (couch_set(m, "video.post_shader", next.c_str()))
++                couch_set(m, "video.pgxp_depth_buffer", next.empty() ? "false" : "true");
 +            break; }
 +        case CR_RES: {
 +            const int count = (int)IM_ARRAYSIZE(kCouchRes);
@@ -570,8 +580,8 @@ index 0000000..037eb3b
 +            "Higher is sharper and heavier. On a handheld, 720p or 4x is enough."));
 +    else if (rows[g_couch_sel] == CR_LIGHT)
 +        std::snprintf(status, sizeof status, "%s", couch_tr(m,
-+            "Brilho no fogo e nas explosões, sombras de contato e cores. Desligue para poupar bateria.",
-+            "Glow on fire and explosions, contact shadows and color. Turn off to save battery."));
++            "Luz dos letreiros e do piso, sombras macias e reflexos. A Leve poupa bateria e placas fracas.",
++            "Light from signs and floors, soft shadows and reflections. Light saves battery and weak GPUs."));
 +    const float st = H * 0.026f;
 +    dl->AddText(font, st, ImVec2(left, Y + H * 0.880f), imcol(!ready ? th.warn : th.text_muted),
 +                status, nullptr, colw);
@@ -817,10 +827,10 @@ index 0136e8c..0b4e361 100644
      p->logical_w = win_w;
      p->logical_h = win_h;
 diff --git a/src/recomp_launcher.h b/src/recomp_launcher.h
-index 2b026ec..2c58617 100644
+index 2b026ec..90cbdde 100644
 --- a/src/recomp_launcher.h
 +++ b/src/recomp_launcher.h
-@@ -3352,6 +3352,18 @@ typedef struct RecompLauncherCHostControls {
+@@ -3352,6 +3352,19 @@ typedef struct RecompLauncherCHostControls {
  #define RECOMP_LAUNCHER_HAS_HOST_CONTROLS 1
  void recomp_launcher_set_host_controls(const RecompLauncherCHostControls *controls);
  
@@ -832,6 +842,7 @@ index 2b026ec..2c58617 100644
 +typedef struct RecompLauncherCCouch {
 +    int enabled;
 +    const char *lighting_shader;
++    const char *lighting_shader_light;   /* a cheaper preset of the same look, or empty */
 +} RecompLauncherCCouch;
 +#define RECOMP_LAUNCHER_HAS_COUCH 1
 +void recomp_launcher_set_couch(const RecompLauncherCCouch *couch);

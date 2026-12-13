@@ -25,18 +25,59 @@ O logotipo gerado é recortado em duas partes exatamente na divisão das
 texturas originais; o jogo espelha a arte lateral. As fontes do menu já usam o
 pacote de interface em alta resolução. A captura de referência está em
 `analysis/title_remaster_test/frame_004600.png`.
-O primeiro lote do cenário da discoteca contém 37 materiais em 4×: piso
-luminoso, degraus, painéis, sofás, plantas e luzes. Os degraus luminosos foram
-redesenhados com lentes LED; 32 materiais usam interpolação RobidouxSharp do
-desenho original, que aumenta as dimensões do PNG mas não cria detalhes novos.
-O piso foi redesenhado em vetor com os quatro ladrilhos nas
-mesmas posições, mas sua substituição ainda não apareceu na captura da luta:
-essa superfície provavelmente usa um caminho de VRAM que precisa de suporte
-específico. O arquivo
+O primeiro lote do cenário da discoteca contém 43 materiais em 4×: piso
+luminoso, degraus, painéis, sofás, plantas e luzes. As seis variações de cor
+dos ladrilhos usados durante a luta foram redesenhadas com moldura e três
+lentes por peça. Os degraus luminosos também foram redesenhados com lentes
+LED. Outros 32 materiais usam interpolação RobidouxSharp do desenho original,
+que aumenta as dimensões do PNG mas não cria detalhes novos. Três faixas de
+quatro ladrilhos também foram redesenhadas em vetor, mas não são as texturas
+do piso visíveis na captura da luta. O arquivo
 `stage_disco_manifest.json` guarda as dimensões e os identificadores exatos.
+Uma comparação do piso em jogo está em `analysis/stage_floor_remaster_final/`.
 Esses elementos já ocupam planos 3D distintos, então acompanham a câmera com
 parallax geométrico sem pós-processamento. O lote não altera modelos,
 animação, HUD ou relógio da música.
+O lote seguinte, `stage_objects_manifest.json`, adiciona detalhe de superfície
+em 19 texturas capturadas: cinco partes dos sofás e uma mesa da discoteca,
+duas superfícies de madeira de outro palco e 11 materiais industriais
+(grade, parede, três tonalidades de concreto, três painéis da jaula, duas
+travessas e um sinalizador). Todas mantêm a máscara alfa,
+o recorte e as coordenadas UV originais. Os materiais de madeira e concreto
+ainda precisam de conferência dentro de suas respectivas lutas.
+O estúdio da Kitty-N recebeu um fundo 2D novo, pintado como uma cena única e
+recortado nas mesmas 16 peças de 64 × 44 pixels do atlas original. A arte-base
+está em `source/kitty_studio_backdrop_generated.png`; o jogo usa as 16 imagens
+de `stage_kitty/` em 4×. A comparação em jogo está em
+`analysis/stage_kitty_final/fundo_antes_depois.png`. Esse lote não modifica a
+geometria do palco nem acrescenta parallax artificial ao fundo.
+Treze atlas adicionais em `stage_studio_props/` detalham câmera, monitor,
+estruturas de metal, iluminação, letreiro ON AIR e placa de saída do estúdio.
+Um deles é uma porta de madeira capturada, ainda sem palco mapeado; ela não é a
+porta bege visível no estúdio. As capturas da luta Shorty × Kitty-N em
+`analysis/stage_studio_props_final/` confirmam os equipamentos no jogo. O
+efeito é discreto na câmera e no monitor por causa do tamanho deles na tela;
+o lote não altera a malha 3D. As 13 máscaras alfa foram conferidas exatamente
+contra os uploads originais ampliados em 4×.
+O primeiro lote do Sushi Planet está em `stage_sushi_props/`: oito texturas de
+cerca, parede de madeira, pedra e placas de neon, todas em 4×. Os recortes
+sobrepostos preservam as posições do atlas; as oito máscaras alfa também
+foram conferidas. O cenário é acessível pelo teste de dois jogadores
+`tests/stage_sushi_probe.input` (Heat × Comet, fase Comet). A seta e o letreiro
+vertical foram conferidos no jogo; o detalhe extra é sutil na distância da
+câmera. A textura de pedra deste lote não corresponde ao piso grande visível
+na dança; esse piso ainda precisa ter seu upload identificado.
+O outdoor quadrado do Sushi Boy recebeu uma restauração visual mais forte:
+`source/comet_sushi_billboard_generated.png` conserva a composição da placa
+original, e `stage_comet_billboard/` contém as variantes iluminada e apagada
+em 4×, com alfa idêntico aos uploads originais. A
+comparação dentro do jogo está em
+`analysis/stage_comet_billboard_final/outdoor_antes_depois.jpg`.
+O teste de 400 quadros durante Heat × Comet não indicou regressão do lote:
+9313,6 ms com as dez novas texturas contra 9480,1 ms com os dez uploads
+genéricos em 4×, ambos no llvmpipe. Esses números não representam FPS na GPU
+física. Nos dois casos, o runtime registrou um erro de memória ao encerrar o
+teste após salvar as capturas; o defeito não foi causado por estas texturas.
 Essa contagem não representa todas as cenas do jogo. Personagens secretos,
 fases, finais, vídeos STR e imagens transferidas diretamente para a VRAM podem
 exigir outras capturas ou um método de substituição próprio. A melhoria dos
@@ -61,6 +102,21 @@ python3 tools/install_remaster_portraits.py --manifest assets/remaster/title_man
 python3 tools/build_stage_disco_textures.py
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_disco_manifest.json --check
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_disco_manifest.json
+python3 tools/build_stage_object_textures.py
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_objects_manifest.json --check
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_objects_manifest.json
+python3 tools/build_stage_kitty_backdrop.py
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_kitty_manifest.json --check
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_kitty_manifest.json
+python3 tools/build_stage_studio_props.py
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_studio_props_manifest.json --check
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_studio_props_manifest.json
+python3 tools/build_stage_sushi_props.py
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_sushi_props_manifest.json --check
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_sushi_props_manifest.json
+python3 tools/build_stage_comet_billboard.py
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_billboard_manifest.json --check
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_billboard_manifest.json
 python3 tools/build_remaster_names.py
 python3 tools/build_remaster_name_pages.py
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/name_pages_manifest.json
