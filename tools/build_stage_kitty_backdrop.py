@@ -16,7 +16,7 @@ ART = ROOT / "assets/remaster/source/kitty_studio_backdrop_generated.png"
 OUT = ROOT / "assets/remaster/stage_kitty"
 MANIFEST = ROOT / "assets/remaster/stage_kitty_manifest.json"
 PREFIX = "texupload-P4-4A7BD1F21B900318-"
-TILE_WIDTH, TILE_HEIGHT, SCALE = 64, 44, 4
+TILE_WIDTH, TILE_HEIGHT, SCALE = 64, 44, 6
 
 
 def source_position(filename: str) -> tuple[int, int]:

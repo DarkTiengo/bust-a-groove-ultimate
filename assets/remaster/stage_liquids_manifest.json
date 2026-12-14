@@ -1,0 +1,1885 @@
+{
+  "game_serial": "SLUS-01159",
+  "assets": [
+    {
+      "name": "shorty_river_01EEAE49DF9314EA",
+      "asset": "stage_liquids/texpage-P4-01EEAE49DF9314EA-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-01EEAE49DF9314EA-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_024A3EF7D03E7DB0",
+      "asset": "stage_liquids/texpage-P4-024A3EF7D03E7DB0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-024A3EF7D03E7DB0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_028526A58B0C6DD6",
+      "asset": "stage_liquids/texpage-P4-028526A58B0C6DD6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-028526A58B0C6DD6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_04358834EE49350C",
+      "asset": "stage_liquids/texpage-P4-04358834EE49350C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-04358834EE49350C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_0482BD4F013C0916",
+      "asset": "stage_liquids/texpage-P4-0482BD4F013C0916-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-0482BD4F013C0916-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_04A2C4DBF441B44C",
+      "asset": "stage_liquids/texpage-P4-04A2C4DBF441B44C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-04A2C4DBF441B44C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_072468274AF59102",
+      "asset": "stage_liquids/texpage-P4-072468274AF59102-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-072468274AF59102-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_0A83A181AA639864",
+      "asset": "stage_liquids/texpage-P4-0A83A181AA639864-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-0A83A181AA639864-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_0AF4D2C9A91F0888",
+      "asset": "stage_liquids/texpage-P4-0AF4D2C9A91F0888-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-0AF4D2C9A91F0888-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_0E0471548866EF00",
+      "asset": "stage_liquids/texpage-P4-0E0471548866EF00-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-0E0471548866EF00-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_0E08FCE3DE627B33",
+      "asset": "stage_liquids/texpage-P4-0E08FCE3DE627B33-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-0E08FCE3DE627B33-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_0F21B8B68563B26F",
+      "asset": "stage_liquids/texpage-P4-0F21B8B68563B26F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-0F21B8B68563B26F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_1274CB3C37040E0F",
+      "asset": "stage_liquids/texpage-P4-1274CB3C37040E0F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-1274CB3C37040E0F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_1298AA453B15B3E9",
+      "asset": "stage_liquids/texpage-P4-1298AA453B15B3E9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-1298AA453B15B3E9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_166BC0BC700DF439",
+      "asset": "stage_liquids/texpage-P4-166BC0BC700DF439-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-166BC0BC700DF439-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_1E305AFEA1CC364F",
+      "asset": "stage_liquids/texpage-P4-1E305AFEA1CC364F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-1E305AFEA1CC364F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_20613CB03A7E985C",
+      "asset": "stage_liquids/texpage-P4-20613CB03A7E985C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-20613CB03A7E985C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_21249FE8A2E0249A",
+      "asset": "stage_liquids/texpage-P4-21249FE8A2E0249A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-21249FE8A2E0249A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_22B53A220D47421C",
+      "asset": "stage_liquids/texpage-P4-22B53A220D47421C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-22B53A220D47421C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_22EF209FA9492C33",
+      "asset": "stage_liquids/texpage-P4-22EF209FA9492C33-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-22EF209FA9492C33-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_23333A1AD8158B7E",
+      "asset": "stage_liquids/texpage-P4-23333A1AD8158B7E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-23333A1AD8158B7E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_24DC15DFF95B3AC2",
+      "asset": "stage_liquids/texpage-P4-24DC15DFF95B3AC2-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-24DC15DFF95B3AC2-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_2A19CA632480B1CF",
+      "asset": "stage_liquids/texpage-P4-2A19CA632480B1CF-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-2A19CA632480B1CF-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_2D984C21D0D5DC53",
+      "asset": "stage_liquids/texpage-P4-2D984C21D0D5DC53-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-2D984C21D0D5DC53-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_2F6AA5F577E087F6",
+      "asset": "stage_liquids/texpage-P4-2F6AA5F577E087F6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-2F6AA5F577E087F6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_2FE6A69C95239E8F",
+      "asset": "stage_liquids/texpage-P4-2FE6A69C95239E8F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-2FE6A69C95239E8F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_315D6913F7538C34",
+      "asset": "stage_liquids/texpage-P4-315D6913F7538C34-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-315D6913F7538C34-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_32AC649805FF18A0",
+      "asset": "stage_liquids/texpage-P4-32AC649805FF18A0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-32AC649805FF18A0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_33E25668F0221079",
+      "asset": "stage_liquids/texpage-P4-33E25668F0221079-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-33E25668F0221079-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_3439DEE1E53C91DB",
+      "asset": "stage_liquids/texpage-P4-3439DEE1E53C91DB-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-3439DEE1E53C91DB-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_34E0AE31B3880AED",
+      "asset": "stage_liquids/texpage-P4-34E0AE31B3880AED-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-34E0AE31B3880AED-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_374BB0A5C71C2785",
+      "asset": "stage_liquids/texpage-P4-374BB0A5C71C2785-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-374BB0A5C71C2785-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_37E3A349AAF85E2C",
+      "asset": "stage_liquids/texpage-P4-37E3A349AAF85E2C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-37E3A349AAF85E2C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_3894AD6C97356346",
+      "asset": "stage_liquids/texpage-P4-3894AD6C97356346-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-3894AD6C97356346-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_3E143C2F085DFFF8",
+      "asset": "stage_liquids/texpage-P4-3E143C2F085DFFF8-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-3E143C2F085DFFF8-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_4075673A7F2EF1DF",
+      "asset": "stage_liquids/texpage-P4-4075673A7F2EF1DF-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-4075673A7F2EF1DF-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_4303D11FBF0F2EC9",
+      "asset": "stage_liquids/texpage-P4-4303D11FBF0F2EC9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-4303D11FBF0F2EC9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_4398E8EB200EF724",
+      "asset": "stage_liquids/texpage-P4-4398E8EB200EF724-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-4398E8EB200EF724-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_450F452B0E871D55",
+      "asset": "stage_liquids/texpage-P4-450F452B0E871D55-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-450F452B0E871D55-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_45399A3E0BB87645",
+      "asset": "stage_liquids/texpage-P4-45399A3E0BB87645-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-45399A3E0BB87645-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_461A08864B880544",
+      "asset": "stage_liquids/texpage-P4-461A08864B880544-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-461A08864B880544-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_4912AB9659D6672E",
+      "asset": "stage_liquids/texpage-P4-4912AB9659D6672E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-4912AB9659D6672E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_497AF960A1568F04",
+      "asset": "stage_liquids/texpage-P4-497AF960A1568F04-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-497AF960A1568F04-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_49E35F0D4348F267",
+      "asset": "stage_liquids/texpage-P4-49E35F0D4348F267-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-49E35F0D4348F267-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_4BB56DD8ADF4E22B",
+      "asset": "stage_liquids/texpage-P4-4BB56DD8ADF4E22B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-4BB56DD8ADF4E22B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_4CD2F5B837B2B2D5",
+      "asset": "stage_liquids/texpage-P4-4CD2F5B837B2B2D5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-4CD2F5B837B2B2D5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_4E06F6A5E80175D7",
+      "asset": "stage_liquids/texpage-P4-4E06F6A5E80175D7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-4E06F6A5E80175D7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_5044C1D47F5D27A4",
+      "asset": "stage_liquids/texpage-P4-5044C1D47F5D27A4-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-5044C1D47F5D27A4-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_54DE9DBEED907C35",
+      "asset": "stage_liquids/texpage-P4-54DE9DBEED907C35-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-54DE9DBEED907C35-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_55AE1F42EC22EB46",
+      "asset": "stage_liquids/texpage-P4-55AE1F42EC22EB46-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-55AE1F42EC22EB46-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_567DE049F2DB0EB6",
+      "asset": "stage_liquids/texpage-P4-567DE049F2DB0EB6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-567DE049F2DB0EB6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_569B59015650A36A",
+      "asset": "stage_liquids/texpage-P4-569B59015650A36A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-569B59015650A36A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_578C14D868BFA45A",
+      "asset": "stage_liquids/texpage-P4-578C14D868BFA45A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-578C14D868BFA45A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_57EDA26137ABCFBE",
+      "asset": "stage_liquids/texpage-P4-57EDA26137ABCFBE-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-57EDA26137ABCFBE-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_581BEB817B1020DF",
+      "asset": "stage_liquids/texpage-P4-581BEB817B1020DF-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-581BEB817B1020DF-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_5D28E87A8D33C876",
+      "asset": "stage_liquids/texpage-P4-5D28E87A8D33C876-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-5D28E87A8D33C876-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_5F1461DAC3581CF9",
+      "asset": "stage_liquids/texpage-P4-5F1461DAC3581CF9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-5F1461DAC3581CF9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_5F511AEB2C4AD372",
+      "asset": "stage_liquids/texpage-P4-5F511AEB2C4AD372-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-5F511AEB2C4AD372-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_66F21BD0DFE8D82C",
+      "asset": "stage_liquids/texpage-P4-66F21BD0DFE8D82C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-66F21BD0DFE8D82C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_67DC75F80B70E402",
+      "asset": "stage_liquids/texpage-P4-67DC75F80B70E402-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-67DC75F80B70E402-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_6A6D6995BF5FB4D1",
+      "asset": "stage_liquids/texpage-P4-6A6D6995BF5FB4D1-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-6A6D6995BF5FB4D1-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_6AE6AC6485C7E65E",
+      "asset": "stage_liquids/texpage-P4-6AE6AC6485C7E65E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-6AE6AC6485C7E65E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_6CD7E4DDFFA249EA",
+      "asset": "stage_liquids/texpage-P4-6CD7E4DDFFA249EA-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-6CD7E4DDFFA249EA-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_6F6F3D9AC67C5DC5",
+      "asset": "stage_liquids/texpage-P4-6F6F3D9AC67C5DC5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-6F6F3D9AC67C5DC5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_70AA6456EA79829C",
+      "asset": "stage_liquids/texpage-P4-70AA6456EA79829C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-70AA6456EA79829C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_724FDC32B80A8E2E",
+      "asset": "stage_liquids/texpage-P4-724FDC32B80A8E2E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-724FDC32B80A8E2E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_72A65E24853B33BE",
+      "asset": "stage_liquids/texpage-P4-72A65E24853B33BE-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-72A65E24853B33BE-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_72D9C6E116AB144B",
+      "asset": "stage_liquids/texpage-P4-72D9C6E116AB144B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-72D9C6E116AB144B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_731762D8827DEB74",
+      "asset": "stage_liquids/texpage-P4-731762D8827DEB74-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-731762D8827DEB74-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_7445A181996F8842",
+      "asset": "stage_liquids/texpage-P4-7445A181996F8842-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-7445A181996F8842-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_76BB72041D197447",
+      "asset": "stage_liquids/texpage-P4-76BB72041D197447-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-76BB72041D197447-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_79ED1CDC8F6B6299",
+      "asset": "stage_liquids/texpage-P4-79ED1CDC8F6B6299-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-79ED1CDC8F6B6299-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_7B0451736B5AF808",
+      "asset": "stage_liquids/texpage-P4-7B0451736B5AF808-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-7B0451736B5AF808-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_7C59D23C3D3A4BCD",
+      "asset": "stage_liquids/texpage-P4-7C59D23C3D3A4BCD-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-7C59D23C3D3A4BCD-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_7D752218B25D49B2",
+      "asset": "stage_liquids/texpage-P4-7D752218B25D49B2-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-7D752218B25D49B2-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_7EE8C3D68694A749",
+      "asset": "stage_liquids/texpage-P4-7EE8C3D68694A749-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-7EE8C3D68694A749-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_800FEB5F7E3AF59C",
+      "asset": "stage_liquids/texpage-P4-800FEB5F7E3AF59C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-800FEB5F7E3AF59C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_837B85830907A385",
+      "asset": "stage_liquids/texpage-P4-837B85830907A385-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-837B85830907A385-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8639271220218A15",
+      "asset": "stage_liquids/texpage-P4-8639271220218A15-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8639271220218A15-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_87C4EE9A04DC2A9B",
+      "asset": "stage_liquids/texpage-P4-87C4EE9A04DC2A9B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-87C4EE9A04DC2A9B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_88E3FAA2C3A684E9",
+      "asset": "stage_liquids/texpage-P4-88E3FAA2C3A684E9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-88E3FAA2C3A684E9-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8ADC808F16CF7F18",
+      "asset": "stage_liquids/texpage-P4-8ADC808F16CF7F18-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8ADC808F16CF7F18-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8B94BB9FFBC30AE4",
+      "asset": "stage_liquids/texpage-P4-8B94BB9FFBC30AE4-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8B94BB9FFBC30AE4-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8DD9BFEA03811B02",
+      "asset": "stage_liquids/texpage-P4-8DD9BFEA03811B02-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8DD9BFEA03811B02-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8E63AD3B8CF9C534",
+      "asset": "stage_liquids/texpage-P4-8E63AD3B8CF9C534-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8E63AD3B8CF9C534-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8F004137C53A3649",
+      "asset": "stage_liquids/texpage-P4-8F004137C53A3649-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8F004137C53A3649-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8F01215FF74DAB19",
+      "asset": "stage_liquids/texpage-P4-8F01215FF74DAB19-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8F01215FF74DAB19-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_8F71DB2F18F6312D",
+      "asset": "stage_liquids/texpage-P4-8F71DB2F18F6312D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-8F71DB2F18F6312D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_900974585AA4FAC3",
+      "asset": "stage_liquids/texpage-P4-900974585AA4FAC3-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-900974585AA4FAC3-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_937131D063F4D16E",
+      "asset": "stage_liquids/texpage-P4-937131D063F4D16E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-937131D063F4D16E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_969D30E6EBDE001A",
+      "asset": "stage_liquids/texpage-P4-969D30E6EBDE001A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-969D30E6EBDE001A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_97FD0FA10D09171F",
+      "asset": "stage_liquids/texpage-P4-97FD0FA10D09171F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-97FD0FA10D09171F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_9A51C6C3156C2D0C",
+      "asset": "stage_liquids/texpage-P4-9A51C6C3156C2D0C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-9A51C6C3156C2D0C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_9AC4214FD2B8DE35",
+      "asset": "stage_liquids/texpage-P4-9AC4214FD2B8DE35-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-9AC4214FD2B8DE35-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_9E65B8201AB53D85",
+      "asset": "stage_liquids/texpage-P4-9E65B8201AB53D85-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-9E65B8201AB53D85-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_9FD985CF60A3A82C",
+      "asset": "stage_liquids/texpage-P4-9FD985CF60A3A82C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-9FD985CF60A3A82C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_A034CAD93977057D",
+      "asset": "stage_liquids/texpage-P4-A034CAD93977057D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-A034CAD93977057D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_A085848D104D68B6",
+      "asset": "stage_liquids/texpage-P4-A085848D104D68B6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-A085848D104D68B6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_A353239723D18E35",
+      "asset": "stage_liquids/texpage-P4-A353239723D18E35-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-A353239723D18E35-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_A4EC02397041EFFD",
+      "asset": "stage_liquids/texpage-P4-A4EC02397041EFFD-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-A4EC02397041EFFD-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_A69A8A55F4CD44A5",
+      "asset": "stage_liquids/texpage-P4-A69A8A55F4CD44A5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-A69A8A55F4CD44A5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_A76FD574CC50641A",
+      "asset": "stage_liquids/texpage-P4-A76FD574CC50641A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-A76FD574CC50641A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_A79531296DA22B4F",
+      "asset": "stage_liquids/texpage-P4-A79531296DA22B4F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-A79531296DA22B4F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_AB64EA9A8F013B31",
+      "asset": "stage_liquids/texpage-P4-AB64EA9A8F013B31-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-AB64EA9A8F013B31-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_AFC71BFB81CA21DD",
+      "asset": "stage_liquids/texpage-P4-AFC71BFB81CA21DD-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-AFC71BFB81CA21DD-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_B0F12116FB3FF60E",
+      "asset": "stage_liquids/texpage-P4-B0F12116FB3FF60E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-B0F12116FB3FF60E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_B26BDC0B978D33ED",
+      "asset": "stage_liquids/texpage-P4-B26BDC0B978D33ED-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-B26BDC0B978D33ED-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_B3B838298D1B9A9B",
+      "asset": "stage_liquids/texpage-P4-B3B838298D1B9A9B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-B3B838298D1B9A9B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_B6FBE2C1B566EE77",
+      "asset": "stage_liquids/texpage-P4-B6FBE2C1B566EE77-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-B6FBE2C1B566EE77-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_B80F2FD73681CFC5",
+      "asset": "stage_liquids/texpage-P4-B80F2FD73681CFC5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-B80F2FD73681CFC5-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_B818DD3E4F6F1683",
+      "asset": "stage_liquids/texpage-P4-B818DD3E4F6F1683-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-B818DD3E4F6F1683-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_B825365F7E6BD732",
+      "asset": "stage_liquids/texpage-P4-B825365F7E6BD732-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-B825365F7E6BD732-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_BD20D5893A69477E",
+      "asset": "stage_liquids/texpage-P4-BD20D5893A69477E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-BD20D5893A69477E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_BF301E6B3002983F",
+      "asset": "stage_liquids/texpage-P4-BF301E6B3002983F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-BF301E6B3002983F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C1088D1F563EAA4A",
+      "asset": "stage_liquids/texpage-P4-C1088D1F563EAA4A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C1088D1F563EAA4A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C369477D5841EB2B",
+      "asset": "stage_liquids/texpage-P4-C369477D5841EB2B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C369477D5841EB2B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C384636E4CD3D2C0",
+      "asset": "stage_liquids/texpage-P4-C384636E4CD3D2C0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C384636E4CD3D2C0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C4031950AD909F15",
+      "asset": "stage_liquids/texpage-P4-C4031950AD909F15-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C4031950AD909F15-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C5F1199AED3C3F6A",
+      "asset": "stage_liquids/texpage-P4-C5F1199AED3C3F6A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C5F1199AED3C3F6A-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C7442CF93721B12B",
+      "asset": "stage_liquids/texpage-P4-C7442CF93721B12B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C7442CF93721B12B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C7647EDF97D47A49",
+      "asset": "stage_liquids/texpage-P4-C7647EDF97D47A49-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C7647EDF97D47A49-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C8B383B5149B106D",
+      "asset": "stage_liquids/texpage-P4-C8B383B5149B106D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C8B383B5149B106D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_C8B65E713D4E15A0",
+      "asset": "stage_liquids/texpage-P4-C8B65E713D4E15A0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-C8B65E713D4E15A0-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_CD10B5AA866B392C",
+      "asset": "stage_liquids/texpage-P4-CD10B5AA866B392C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-CD10B5AA866B392C-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_CD96009704A81C03",
+      "asset": "stage_liquids/texpage-P4-CD96009704A81C03-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-CD96009704A81C03-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_D2BCDE240715C3D6",
+      "asset": "stage_liquids/texpage-P4-D2BCDE240715C3D6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-D2BCDE240715C3D6-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_D2EB2E5F4472AC6F",
+      "asset": "stage_liquids/texpage-P4-D2EB2E5F4472AC6F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-D2EB2E5F4472AC6F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_D3936C48DE5D0B3F",
+      "asset": "stage_liquids/texpage-P4-D3936C48DE5D0B3F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-D3936C48DE5D0B3F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_D39D9A2032121AE7",
+      "asset": "stage_liquids/texpage-P4-D39D9A2032121AE7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-D39D9A2032121AE7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_D3DD5725FB0F280E",
+      "asset": "stage_liquids/texpage-P4-D3DD5725FB0F280E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-D3DD5725FB0F280E-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_D54DAC71F0CA4A23",
+      "asset": "stage_liquids/texpage-P4-D54DAC71F0CA4A23-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-D54DAC71F0CA4A23-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_D793CEF0AB4D6EFA",
+      "asset": "stage_liquids/texpage-P4-D793CEF0AB4D6EFA-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-D793CEF0AB4D6EFA-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_DFA4967F1CC1E28F",
+      "asset": "stage_liquids/texpage-P4-DFA4967F1CC1E28F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-DFA4967F1CC1E28F-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_DFCCC7302AC979B7",
+      "asset": "stage_liquids/texpage-P4-DFCCC7302AC979B7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-DFCCC7302AC979B7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_E12080CBB411E6F7",
+      "asset": "stage_liquids/texpage-P4-E12080CBB411E6F7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-E12080CBB411E6F7-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_E2C0259BFEFC474D",
+      "asset": "stage_liquids/texpage-P4-E2C0259BFEFC474D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-E2C0259BFEFC474D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_E940D771F5492940",
+      "asset": "stage_liquids/texpage-P4-E940D771F5492940-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-E940D771F5492940-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_E9A57B7B98D35CA8",
+      "asset": "stage_liquids/texpage-P4-E9A57B7B98D35CA8-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-E9A57B7B98D35CA8-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_E9EA8348D4DB316D",
+      "asset": "stage_liquids/texpage-P4-E9EA8348D4DB316D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-E9EA8348D4DB316D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_EA7D36BF9363A065",
+      "asset": "stage_liquids/texpage-P4-EA7D36BF9363A065-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-EA7D36BF9363A065-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_F1647996CE1ABD4D",
+      "asset": "stage_liquids/texpage-P4-F1647996CE1ABD4D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-F1647996CE1ABD4D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_F442EDF4D4F2385D",
+      "asset": "stage_liquids/texpage-P4-F442EDF4D4F2385D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-F442EDF4D4F2385D-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_F4CBDA2500988E9B",
+      "asset": "stage_liquids/texpage-P4-F4CBDA2500988E9B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-F4CBDA2500988E9B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_F556DFEEDEFBE7EB",
+      "asset": "stage_liquids/texpage-P4-F556DFEEDEFBE7EB-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-F556DFEEDEFBE7EB-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_F5F6BEAF93508F18",
+      "asset": "stage_liquids/texpage-P4-F5F6BEAF93508F18-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-F5F6BEAF93508F18-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_FCAA227D181A8C4B",
+      "asset": "stage_liquids/texpage-P4-FCAA227D181A8C4B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-FCAA227D181A8C4B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_FD2AD18BB3E990BE",
+      "asset": "stage_liquids/texpage-P4-FD2AD18BB3E990BE-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-FD2AD18BB3E990BE-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_FDCA5B0E5245691B",
+      "asset": "stage_liquids/texpage-P4-FDCA5B0E5245691B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-FDCA5B0E5245691B-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_FE1495BC8C7AD0B8",
+      "asset": "stage_liquids/texpage-P4-FE1495BC8C7AD0B8-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "texture": "texpage-P4-FE1495BC8C7AD0B8-A83791CDA4C254A4-64x256-120-0-128x64-P0-15.png",
+      "source_dimensions": [
+        128,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_03BC9EEC50B6AC2C",
+      "asset": "stage_liquids/texpage-P4-03BC9EEC50B6AC2C-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-03BC9EEC50B6AC2C-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_08DFE3597E629F51",
+      "asset": "stage_liquids/texpage-P4-08DFE3597E629F51-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-08DFE3597E629F51-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_2C11ECDED0E144B8",
+      "asset": "stage_liquids/texpage-P4-2C11ECDED0E144B8-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-2C11ECDED0E144B8-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_32F7405368C68070",
+      "asset": "stage_liquids/texpage-P4-32F7405368C68070-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-32F7405368C68070-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_4162783E13A78F37",
+      "asset": "stage_liquids/texpage-P4-4162783E13A78F37-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-4162783E13A78F37-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_53AD88B0C50B337A",
+      "asset": "stage_liquids/texpage-P4-53AD88B0C50B337A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-53AD88B0C50B337A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_54548C65DF02A1FF",
+      "asset": "stage_liquids/texpage-P4-54548C65DF02A1FF-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-54548C65DF02A1FF-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_57A81A4A71EE2205",
+      "asset": "stage_liquids/texpage-P4-57A81A4A71EE2205-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-57A81A4A71EE2205-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_5EE991BDD29B5FC5",
+      "asset": "stage_liquids/texpage-P4-5EE991BDD29B5FC5-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-5EE991BDD29B5FC5-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_61782D41CE8662D3",
+      "asset": "stage_liquids/texpage-P4-61782D41CE8662D3-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-61782D41CE8662D3-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_61B4B047FC983858",
+      "asset": "stage_liquids/texpage-P4-61B4B047FC983858-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-61B4B047FC983858-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_6388843623AA70C9",
+      "asset": "stage_liquids/texpage-P4-6388843623AA70C9-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-6388843623AA70C9-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_64C682C7C3F3BE5F",
+      "asset": "stage_liquids/texpage-P4-64C682C7C3F3BE5F-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-64C682C7C3F3BE5F-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_689542A28C067516",
+      "asset": "stage_liquids/texpage-P4-689542A28C067516-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-689542A28C067516-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_6A93329597BF6217",
+      "asset": "stage_liquids/texpage-P4-6A93329597BF6217-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-6A93329597BF6217-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_6CFCE364EA6EB123",
+      "asset": "stage_liquids/texpage-P4-6CFCE364EA6EB123-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-6CFCE364EA6EB123-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_6D9BFC768AEA356A",
+      "asset": "stage_liquids/texpage-P4-6D9BFC768AEA356A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-6D9BFC768AEA356A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_787F657C89EF18B2",
+      "asset": "stage_liquids/texpage-P4-787F657C89EF18B2-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-787F657C89EF18B2-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_92E611C466D2AFC8",
+      "asset": "stage_liquids/texpage-P4-92E611C466D2AFC8-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-92E611C466D2AFC8-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_A2CD6A8C321E8C49",
+      "asset": "stage_liquids/texpage-P4-A2CD6A8C321E8C49-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-A2CD6A8C321E8C49-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_AECAA0C5C4FCE513",
+      "asset": "stage_liquids/texpage-P4-AECAA0C5C4FCE513-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-AECAA0C5C4FCE513-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_AED1AD83BCF77752",
+      "asset": "stage_liquids/texpage-P4-AED1AD83BCF77752-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-AED1AD83BCF77752-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_AF631289AEAA63A4",
+      "asset": "stage_liquids/texpage-P4-AF631289AEAA63A4-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-AF631289AEAA63A4-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_B38F55339BDE54C6",
+      "asset": "stage_liquids/texpage-P4-B38F55339BDE54C6-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-B38F55339BDE54C6-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_CD4D88AFB9F81DB4",
+      "asset": "stage_liquids/texpage-P4-CD4D88AFB9F81DB4-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-CD4D88AFB9F81DB4-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_D396AAD819A52B1E",
+      "asset": "stage_liquids/texpage-P4-D396AAD819A52B1E-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-D396AAD819A52B1E-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_D4B51426BD21BB6A",
+      "asset": "stage_liquids/texpage-P4-D4B51426BD21BB6A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-D4B51426BD21BB6A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_D8145CC5174FB31C",
+      "asset": "stage_liquids/texpage-P4-D8145CC5174FB31C-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-D8145CC5174FB31C-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_E7F9A8B5764EF259",
+      "asset": "stage_liquids/texpage-P4-E7F9A8B5764EF259-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-E7F9A8B5764EF259-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_F78810F79B254340",
+      "asset": "stage_liquids/texpage-P4-F78810F79B254340-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-F78810F79B254340-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_F83C3DA246476318",
+      "asset": "stage_liquids/texpage-P4-F83C3DA246476318-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-F83C3DA246476318-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "shorty_river_edge_F85DDE7D18CA308A",
+      "asset": "stage_liquids/texpage-P4-F85DDE7D18CA308A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "texture": "texpage-P4-F85DDE7D18CA308A-B9D9873E6C9A962C-64x256-184-0-64x64-P1-15.png",
+      "source_dimensions": [
+        64,
+        64
+      ],
+      "scale": 3
+    },
+    {
+      "name": "heat_lava_3322E8D5943ADC99",
+      "asset": "stage_liquids/texpage-P4-3322E8D5943ADC99-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "texture": "texpage-P4-3322E8D5943ADC99-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "source_dimensions": [
+        132,
+        65
+      ],
+      "scale": 4
+    },
+    {
+      "name": "heat_lava_47AE3D34CCE0C66C",
+      "asset": "stage_liquids/texpage-P4-47AE3D34CCE0C66C-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "texture": "texpage-P4-47AE3D34CCE0C66C-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "source_dimensions": [
+        132,
+        65
+      ],
+      "scale": 4
+    },
+    {
+      "name": "heat_lava_4DF57109D16C5C53",
+      "asset": "stage_liquids/texpage-P4-4DF57109D16C5C53-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "texture": "texpage-P4-4DF57109D16C5C53-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "source_dimensions": [
+        132,
+        65
+      ],
+      "scale": 4
+    },
+    {
+      "name": "heat_lava_5D331EA869FE0284",
+      "asset": "stage_liquids/texpage-P4-5D331EA869FE0284-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "texture": "texpage-P4-5D331EA869FE0284-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "source_dimensions": [
+        132,
+        65
+      ],
+      "scale": 4
+    },
+    {
+      "name": "heat_lava_D2EE59B8EEF223DB",
+      "asset": "stage_liquids/texpage-P4-D2EE59B8EEF223DB-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "texture": "texpage-P4-D2EE59B8EEF223DB-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "source_dimensions": [
+        132,
+        65
+      ],
+      "scale": 4
+    },
+    {
+      "name": "heat_lava_E32E5A21B249F451",
+      "asset": "stage_liquids/texpage-P4-E32E5A21B249F451-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "texture": "texpage-P4-E32E5A21B249F451-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "source_dimensions": [
+        132,
+        65
+      ],
+      "scale": 4
+    },
+    {
+      "name": "heat_lava_F9AFE029B9907F23",
+      "asset": "stage_liquids/texpage-P4-F9AFE029B9907F23-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "texture": "texpage-P4-F9AFE029B9907F23-11803A694A0C1F0F-64x256-0-0-132x65-P1-15.png",
+      "source_dimensions": [
+        132,
+        65
+      ],
+      "scale": 4
+    }
+  ]
+}

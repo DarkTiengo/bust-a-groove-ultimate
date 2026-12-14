@@ -9,7 +9,8 @@
         64,
         94
       ],
-      "texture": "texupload-P4-08B755C2D054D2BD-C1D3B42A8955A7BA-64x256-96-7-64x94-P1-15.png"
+      "texture": "texupload-P4-08B755C2D054D2BD-C1D3B42A8955A7BA-64x256-96-7-64x94-P1-15.png",
+      "scale": 4
     },
     {
       "name": "disco_upholstery_02",
@@ -18,7 +19,8 @@
         64,
         89
       ],
-      "texture": "texupload-P4-08B755C2D054D2BD-C1D3B42A8955A7BA-64x256-96-8-64x89-P1-15.png"
+      "texture": "texupload-P4-08B755C2D054D2BD-C1D3B42A8955A7BA-64x256-96-8-64x89-P1-15.png",
+      "scale": 4
     },
     {
       "name": "disco_upholstery_03",
@@ -27,7 +29,8 @@
         64,
         93
       ],
-      "texture": "texupload-P4-08B755C2D054D2BD-C1D3B42A8955A7BA-64x256-96-8-64x93-P1-15.png"
+      "texture": "texupload-P4-08B755C2D054D2BD-C1D3B42A8955A7BA-64x256-96-8-64x93-P1-15.png",
+      "scale": 4
     },
     {
       "name": "disco_upholstery_04",
@@ -36,7 +39,8 @@
         64,
         39
       ],
-      "texture": "texupload-P4-08B755C2D054D2BD-D54AAA46ADC26BC6-64x256-96-6-64x39-P1-15.png"
+      "texture": "texupload-P4-08B755C2D054D2BD-D54AAA46ADC26BC6-64x256-96-6-64x39-P1-15.png",
+      "scale": 4
     },
     {
       "name": "disco_upholstery_05",
@@ -45,7 +49,8 @@
         64,
         95
       ],
-      "texture": "texupload-P4-08B755C2D054D2BD-D54AAA46ADC26BC6-64x256-96-6-64x95-P1-15.png"
+      "texture": "texupload-P4-08B755C2D054D2BD-D54AAA46ADC26BC6-64x256-96-6-64x95-P1-15.png",
+      "scale": 4
     },
     {
       "name": "disco_table_06",
@@ -54,7 +59,8 @@
         32,
         56
       ],
-      "texture": "texupload-P4-08B755C2D054D2BD-D85A9A985BE0E5EB-64x256-40-144-32x56-P1-15.png"
+      "texture": "texupload-P4-08B755C2D054D2BD-D85A9A985BE0E5EB-64x256-40-144-32x56-P1-15.png",
+      "scale": 4
     },
     {
       "name": "sushi_wood_07",
@@ -63,7 +69,8 @@
         128,
         88
       ],
-      "texture": "texupload-P4-60B6DE31CB9E5A3A-50D7BC803860CF56-64x256-0-168-128x88-P1-15.png"
+      "texture": "texupload-P4-60B6DE31CB9E5A3A-50D7BC803860CF56-64x256-0-168-128x88-P1-15.png",
+      "scale": 4
     },
     {
       "name": "sushi_wood_08",
@@ -72,7 +79,8 @@
         120,
         88
       ],
-      "texture": "texupload-P4-60B6DE31CB9E5A3A-50D7BC803860CF56-64x256-8-168-120x88-P1-15.png"
+      "texture": "texupload-P4-60B6DE31CB9E5A3A-50D7BC803860CF56-64x256-8-168-120x88-P1-15.png",
+      "scale": 4
     },
     {
       "name": "industrial_grate_09",
@@ -81,7 +89,8 @@
         56,
         56
       ],
-      "texture": "texupload-P4-4D7CEEE05152FFA5-F0603A96A987672F-64x256-0-0-56x56-P0-15.png"
+      "texture": "texupload-P4-4D7CEEE05152FFA5-F0603A96A987672F-64x256-0-0-56x56-P0-15.png",
+      "scale": 4
     },
     {
       "name": "industrial_wall_10",
@@ -90,7 +99,8 @@
         68,
         62
       ],
-      "texture": "texupload-P4-4D7CEEE05152FFA5-7D08189905CD15EF-64x256-0-193-68x62-P0-15.png"
+      "texture": "texupload-P4-4D7CEEE05152FFA5-7D08189905CD15EF-64x256-0-193-68x62-P0-15.png",
+      "scale": 4
     },
     {
       "name": "cage_mesh_11",
@@ -99,7 +109,8 @@
         64,
         64
       ],
-      "texture": "texupload-P4-0210A1878AF51812-12F561D0CED17F3C-64x256-64-191-64x64-P0-13.png"
+      "texture": "texupload-P4-0210A1878AF51812-12F561D0CED17F3C-64x256-64-191-64x64-P0-13.png",
+      "scale": 4
     },
     {
       "name": "cage_mesh_12",
@@ -108,7 +119,8 @@
         120,
         86
       ],
-      "texture": "texupload-P4-0210A1878AF51812-48B37F9CA0E2A114-64x256-0-105-120x86-P0-11.png"
+      "texture": "texupload-P4-0210A1878AF51812-48B37F9CA0E2A114-64x256-0-105-120x86-P0-11.png",
+      "scale": 4
     },
     {
       "name": "cage_mesh_13",
@@ -117,7 +129,8 @@
         88,
         44
       ],
-      "texture": "texupload-P4-0210A1878AF51812-48B37F9CA0E2A114-64x256-32-147-88x44-P0-11.png"
+      "texture": "texupload-P4-0210A1878AF51812-48B37F9CA0E2A114-64x256-32-147-88x44-P0-11.png",
+      "scale": 4
     },
     {
       "name": "cage_beam_14",
@@ -126,7 +139,8 @@
         104,
         24
       ],
-      "texture": "texupload-P4-0210A1878AF51812-1BBA1FF8CF293094-64x256-8-81-104x24-P1-15.png"
+      "texture": "texupload-P4-0210A1878AF51812-1BBA1FF8CF293094-64x256-8-81-104x24-P1-15.png",
+      "scale": 4
     },
     {
       "name": "cage_beam_15",
@@ -135,7 +149,8 @@
         60,
         16
       ],
-      "texture": "texupload-P4-0210A1878AF51812-498892701F4B42CD-64x256-8-83-60x16-P2-15.png"
+      "texture": "texupload-P4-0210A1878AF51812-498892701F4B42CD-64x256-8-83-60x16-P2-15.png",
+      "scale": 4
     },
     {
       "name": "cage_signal_16",
@@ -144,7 +159,8 @@
         40,
         79
       ],
-      "texture": "texupload-P4-0210A1878AF51812-C4AFDC8BFC17D5A6-64x256-160-1-40x79-P1-15.png"
+      "texture": "texupload-P4-0210A1878AF51812-C4AFDC8BFC17D5A6-64x256-160-1-40x79-P1-15.png",
+      "scale": 4
     },
     {
       "name": "industrial_concrete_17",
@@ -153,7 +169,8 @@
         56,
         56
       ],
-      "texture": "texupload-P4-87D9017E21C94267-033747C264A8A813-64x256-200-200-56x56-P1-15.png"
+      "texture": "texupload-P4-87D9017E21C94267-033747C264A8A813-64x256-200-200-56x56-P1-15.png",
+      "scale": 6
     },
     {
       "name": "industrial_concrete_18",
@@ -162,7 +179,8 @@
         56,
         56
       ],
-      "texture": "texupload-P4-87D9017E21C94267-7C683CA8200C0E5A-64x256-200-200-56x56-P1-15.png"
+      "texture": "texupload-P4-87D9017E21C94267-7C683CA8200C0E5A-64x256-200-200-56x56-P1-15.png",
+      "scale": 6
     },
     {
       "name": "industrial_concrete_19",
@@ -171,7 +189,8 @@
         56,
         56
       ],
-      "texture": "texupload-P4-87D9017E21C94267-7F102E9B32A711FF-64x256-200-200-56x56-P1-15.png"
+      "texture": "texupload-P4-87D9017E21C94267-7F102E9B32A711FF-64x256-200-200-56x56-P1-15.png",
+      "scale": 6
     }
   ]
 }

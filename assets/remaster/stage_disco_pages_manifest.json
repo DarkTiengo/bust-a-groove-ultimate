@@ -1,0 +1,33 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 6,
+  "assets": [
+    {
+      "name": "disco_floor_page_3C616A91A610C53D",
+      "asset": "stage_disco_pages/texpage-P4-4400086A5BB6A9E6-3C616A91A610C53D-64x256-96-129-128x32-P0-15.png",
+      "source_dimensions": [
+        128,
+        32
+      ],
+      "texture": "texpage-P4-4400086A5BB6A9E6-3C616A91A610C53D-64x256-96-129-128x32-P0-15.png"
+    },
+    {
+      "name": "disco_floor_page_70136A2CAA9A3E1C",
+      "asset": "stage_disco_pages/texpage-P4-4400086A5BB6A9E6-70136A2CAA9A3E1C-64x256-96-129-128x32-P0-15.png",
+      "source_dimensions": [
+        128,
+        32
+      ],
+      "texture": "texpage-P4-4400086A5BB6A9E6-70136A2CAA9A3E1C-64x256-96-129-128x32-P0-15.png"
+    },
+    {
+      "name": "disco_floor_page_75B2BC010CA8B254",
+      "asset": "stage_disco_pages/texpage-P4-4400086A5BB6A9E6-75B2BC010CA8B254-64x256-96-129-128x32-P0-15.png",
+      "source_dimensions": [
+        128,
+        32
+      ],
+      "texture": "texpage-P4-4400086A5BB6A9E6-75B2BC010CA8B254-64x256-96-129-128x32-P0-15.png"
+    }
+  ]
+}

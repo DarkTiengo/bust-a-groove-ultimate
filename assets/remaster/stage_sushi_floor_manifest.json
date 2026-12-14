@@ -1,0 +1,15 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "sushi_floor",
+      "asset": "stage_sushi_floor/texpage-P4-81492B3C52347075-297A1F0891FB5946-64x256-140-200-60x56-P0-8.png",
+      "source_dimensions": [
+        60,
+        56
+      ],
+      "texture": "texpage-P4-81492B3C52347075-297A1F0891FB5946-64x256-140-200-60x56-P0-8.png"
+    }
+  ]
+}

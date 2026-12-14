@@ -4,10 +4,12 @@
 import json
 from pathlib import Path
 import random
+import shutil
 import subprocess
 import tempfile
 
 from install_remaster_portraits import png_header
+from stage_material_detail import add_material_detail
 from upscale_texture_pack import image_size, upscale
 
 
@@ -15,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PACK = ROOT / "build-release/mods/texture-packs/SLUS-01159"
 OUT = ROOT / "assets/remaster/stage_objects"
 MANIFEST = ROOT / "assets/remaster/stage_objects_manifest.json"
+WOOD_ART = ROOT / "assets/remaster/source/sushi_wood_generated.png"
 SCALE = 4
 
 # Exact captured uploads: different crops and palettes must retain their own
@@ -172,6 +175,17 @@ def overlay_svg(kind: str, width: int, height: int) -> str:
 
 def build_material(source: Path, target: Path, kind: str) -> tuple[int, int]:
     width, height = image_size(source)
+    if kind == "industrial_concrete":
+        # These three uploads are also the Kitty-N floor. Keep its later,
+        # hand-detailed version when rebuilding the older object bundle.
+        floor = ROOT / "assets/remaster/stage_kitty_floor" / source.name
+        if not floor.is_file():
+            raise FileNotFoundError(
+                f"build the Kitty-N floor before stage objects: {floor}")
+        shutil.copyfile(floor, target)
+        if image_size(target) != (width*6, height*6) or png_header(target)[2] != 6:
+            raise ValueError(f"bad Kitty-N floor reuse: {target}")
+        return width, height
     with tempfile.TemporaryDirectory(prefix="bag2-stage-object-") as directory:
         tmp = Path(directory)
         base, svg, overlay, combined, alpha = (
@@ -186,6 +200,10 @@ def build_material(source: Path, target: Path, kind: str) -> tuple[int, int]:
         subprocess.run(["magick", str(source), "-alpha", "extract", "-filter",
                         "Point", "-resize", "400%", str(alpha)], check=True)
         surface = combined
+        if kind == "sushi_wood":
+            surface = tmp / "wood-detail.png"
+            add_material_detail(combined, WOOD_ART, surface,
+                                width*SCALE, height*SCALE, "wood")
         if kind == "industrial_grate":
             edge_alpha, edge_colour, edged = (
                 tmp / "edge-alpha.png", tmp / "edge-colour.png", tmp / "edged.png"
@@ -221,11 +239,12 @@ def build() -> int:
             assets.append({"name": f"{kind}_{len(assets)+1:02d}",
                            "asset": f"stage_objects/{filename}",
                            "source_dimensions": [width, height],
-                           "texture": filename})
+                           "texture": filename,
+                           "scale": 6 if kind == "industrial_concrete" else SCALE})
     MANIFEST.write_text(json.dumps({"game_serial": "SLUS-01159", "scale": SCALE,
                                     "assets": assets}, indent=2) + "\n", encoding="utf-8")
     return len(assets)
 
 
 if __name__ == "__main__":
-    print(f"built={build()} stage object textures at {SCALE}x")
+    print(f"built={build()} stage object textures at {SCALE}x/6x")

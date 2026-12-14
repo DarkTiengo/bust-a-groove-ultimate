@@ -99,6 +99,7 @@ git -C psxrecomp apply ../patches/psxrecomp-hd-page-priority.diff
 git -C psxrecomp apply ../patches/psxrecomp-couch-launcher.diff
 git -C psxrecomp apply ../patches/psxrecomp-postfx-emitters.diff
 git -C psxrecomp apply ../patches/psxrecomp-render-thread-exit.diff
+git -C psxrecomp apply ../patches/psxrecomp-hd-preload-2gb.diff
 git clone https://github.com/RetroPortingToolKit/recomp-ui.git recomp-ui
 git -C recomp-ui checkout 5c4af8d103678a9a21ed56abc5351fed6353cfd8
 git -C recomp-ui apply ../patches/recomp-ui-couch-launcher.diff
@@ -344,11 +345,219 @@ do Sushi Boy tem duas variantes novas, iluminada e apagada, a partir de uma
 restauração da arte original. A
 comparação em jogo
 mostra a diferença na tipografia e no mascote sem deslocar a placa 3D.
-A textura de pedra capturada não é o piso principal dessa luta; o upload do
-piso ainda precisa ser localizado. O teste A/B de 400 quadros no llvmpipe
+A textura de pedra capturada não é o piso principal dessa luta: marcá-la
+temporariamente em vermelho mudou apenas as áreas laterais. Uma nova captura
+com `DumpC16Textures` ativado gerou 123 uploads, nenhum C16; marcar todos os
+123 mudou paredes, móveis, personagens e painéis, mas não uma amostra vazia de
+100 × 100 pixels do piso central. O modo `DumpTexturePages` revelou a página
+`texpage-P4-81492B3C52347075-297A1F0891FB5946` (60 × 56): uma marcação
+verde aplicada só a ela cobriu o piso da arena, enquanto a marcação vermelha
+da página parecida cobriu apenas as laterais. A textura do piso foi reconstruída
+em 4× por `tools/build_stage_sushi_floor.py` e instalada em
+`assets/remaster/stage_sushi_floor/`. O quadro 7600 confirma a substituição;
+uma amostra de 100 × 100 pixels do chão mudou em 9.157 pixels. A comparação
+visual está em `analysis/stage_sushi_floor_final/piso_antes_depois.png`.
+A revisão do mesmo material usa
+`assets/remaster/source/sushi_floor_generated.png` para acrescentar detalhe
+fino sem mudar o tamanho de 240 × 224, a identidade da página ou o alfa. O
+construtor funde as bordas com o centro deslocado da arte e valida a repetição
+horizontal e vertical; a comparação dos arquivos está em
+`analysis/stage_sushi_floor_detail_verified/tile_before_after.png`. A
+comparação da área vazia do piso no quadro 7600 está em
+`analysis/stage_sushi_floor_detail_verified/floor_scene_before_after.png`.
+O replay encerrou normalmente e pré-carregou 716/716 texturas (293,5 MiB
+estimados), sem falhas; não é uma medição de FPS numa GPU física.
+A parede iluminada e o balcão de pedra do fundo
+receberam mais três materiais em 4×; o quadro 7600 da luta confirma a mudança
+em 27.719 pixels da região central, sem deslocar a geometria. Os arquivos estão
+em `assets/remaster/stage_sushi_main/` e são refeitos por
+`tools/build_stage_sushi_main.py`. O teste A/B de 400 quadros no llvmpipe
 marcou 9313,6 ms com o lote novo e 9480,1 ms com as versões genéricas. Ambos
 os testes chegaram ao último quadro e registraram erro de memória no
 encerramento da captura, inclusive sem as dez novas texturas do Sushi Planet.
+Um segundo mapeamento com cores temporárias identificou as páginas de textura
+do piso lateral, alimentos, cobertura, fundo do balcão, letreiro Sushino e
+faixas verdes. Foram reconstruídas 26 páginas em 4× em
+`assets/remaster/stage_sushi_pages/`, incluindo os estados aceso/apagado dos
+letreiros, o panorama, os guarda-sóis, barracas e a miniatura da fase. A origem
+capturada fica em
+`assets/remaster/source/sushi_pages/`; `tools/build_stage_sushi_pages.py`
+reaproveita os três materiais já curados do balcão e deriva dois recortes dos
+mesmos atlas em alta resolução. As 26 máscaras alfa coincidem exatamente com
+os originais ampliados por Point. A parte verde lisa do arco é geometria de cor
+plana; seus detalhes e a cobertura usam textura, mas a malha lisa exigiria
+tratamento de material ou geometria para ganhar relevo.
+O replay completo Heat × Comet encerrou com código zero e 658/658 imagens do
+pacote carregadas. O A/B sequencial de 200 quadros no llvmpipe, com o primeiro
+lote de 17 páginas, marcou 5.037,4 ms sem elas e 5.137,9 ms com elas,
+aproximadamente 2% de custo.
+Um segundo A/B, isolando as nove páginas do panorama e das bordas, marcou
+5.377,1 ms sem elas e 5.362,0 ms com elas: não houve regressão reproduzível.
+Uma primeira execução com capturas nos quadros 6000 e 7600 marcou 5.801,3 ms,
+mas esse valor não se repetiu. As comparações visuais do palco e da miniatura
+estão em `analysis/stage_sushi_pages_final/`; a comparação do panorama está em
+`analysis/stage_sushi_full_final/edges_comparison.png`.
+
+**Auditoria das fases Hiro e Kitty-N.** A discoteca tinha 43 substituições de
+upload em 4×, mas três versões do piso de 128 × 32 também eram capturadas como
+`texpage`. `tools/build_stage_disco_pages.py` confere que os originais são
+pixel a pixel iguais e instala a arte já melhorada nas três páginas. Os seis
+uploads de sofá e mesa que parecem pendentes no manifesto antigo pertencem ao
+lote posterior `stage_objects` e estão instalados. A captura da luta com Hiro
+em `analysis/stage_material_audit_disco/frame_007600.png` mostra piso,
+degraus e móveis em alta resolução. Na Kitty-N, os 16 recortes do fundo e os
+13 objetos anteriores estavam instalados; faltavam 11 uploads do mesmo atlas
+de estúdio, agora cobertos por `tools/build_stage_studio_remaining.py`. O
+construtor valida os três recortes compartilhados e as 11 máscaras alfa. A
+captura Shorty × Kitty-N em
+`analysis/stage_material_audit_kitty_shorty/frame_006500.png` confirma o palco
+sem erro de carregamento; as mudanças nas peças pequenas são discretas nessa
+distância. A imagem do quadro 10000 antes/depois foi idêntica porque esses
+recortes não aparecem naquele enquadramento.
+Uma marcação diagnóstica identificou três paletas do piso bege do estúdio,
+presentes em formato `texpage` e `texupload` (56 × 56). Agora as seis
+identidades usam o mesmo material 4×, com alfa original. O
+quadro 6500 em `analysis/stage_kitty_floor_final/` mostra as juntas do piso
+alinhadas. A revisão posterior usa `source/kitty_floor_generated.png` para
+transferir detalhe de pedra para o interior dos ladrilhos, preservando as três
+paletas e a borda escura. A resolução continua em 224 × 224 por identidade,
+sem novas texturas ou aumento da memória pré-carregada. A comparação
+`analysis/stage_kitty_floor_detail_final/floor_before_after.png` mostra o piso
+anterior em cima e o detalhado embaixo; o replay do quadro 6500 encerrou
+normalmente. O inventário permaneceu em 716/716 substituições e 293,5 MiB
+RGBA estimados. A captura das páginas também revelou 33 aliases exatos das 16
+partes do fundo, dez objetos anteriores e sete uploads complementares. Todas
+as 33 páginas originais foram comparadas pixel a pixel com seus uploads;
+`tools/build_stage_kitty_pages.py` instala nelas as artes 4× correspondentes.
+Outra inspeção visual dos dumps selecionou 19 páginas do estúdio ainda em
+2×: treliças, painéis, cortinas, TV, emblema e equipamentos. O construtor
+`tools/build_stage_kitty_environment.py` usa 14 atlas originais como fonte
+comum para os 19 recortes e seus 22 uploads; valida todas as 41 máscaras alfa
+em 4×. O inventário agora registra 716/716 identidades capturadas com
+substituição, sem arquivo faltando; isso não equivale a todas as cenas
+possíveis do jogo.
+O replay final Shorty × Kitty-N encerrou sem erro, com 716/716 imagens
+pré-carregadas (293,5 MiB), e o quadro 6500 em
+`analysis/stage_kitty_environment_complete/frame_006500.png` mantém fundo,
+equipamentos, emblema e juntas do piso alinhados. Esta execução não é uma
+medição de FPS em GPU física.
+
+Uma passagem adicional elevou a 6× os ladrilhos e faixas de piso da discoteca,
+o fundo pintado do Kitty-In e as seis variantes do piso de pedra; as páginas
+que espelham uploads acompanham a mesma escala. O pacote principal agora
+pré-carrega 984/984 imagens, 459,6 MiB, deixando 52,4 MiB sob o teto de
+512 MiB. Nas janelas de 600 quadros no llvmpipe, a discoteca passou de
+9.380 para 9.392 ms e o Kitty-In de 9.911 para 9.944 ms, variação inferior a
+0,4%. Capturas e logs: `analysis/stage_disco_kitty_6x/`.
+
+**Revisão do piso principal do Kitty-In.** A plataforma branca e o emblema
+vermelho/azul usam um atlas diferente das seis placas de pedra da borda.
+`tools/build_stage_kitty_environment.py` agora gera esse atlas e os dois uploads
+correspondentes em 8×, com granulação leve e juntas apenas na superfície clara;
+o restante do conjunto continua em 4×. O patch
+`patches/psxrecomp-hd-preload-2gb.diff` eleva o teto de pré-carregamento de
+512 para 2048 MiB, sem reservar 2 GiB quando o pacote é menor. No replay A/B
+isolado `analysis/kitty_floor_diag/`, ambos os pacotes carregaram 984/984
+imagens: 459,6 MiB antes, 472,4 MiB depois. A janela 6500–7100 levou
+9966,5 ms antes e 9797,4 ms depois no llvmpipe; essa única medição não
+estabelece ganho de FPS numa GPU física. O quadro 7100 mostra granulação e
+juntas no piso principal sem deslocar o emblema.
+
+**Jungle Tours (Shorty).** O replay `tests/stage_next_probe.input` seleciona
+Shorty como cenário em dois jogadores. Um pacote de captura isolado revelou
+os materiais da grama, madeira do tablado, floresta ao fundo e placa Jungle
+Tours; marcadores de cor temporários confirmaram grama, madeira e faixa de
+floresta no quadro 7600. `tools/build_stage_shorty_pages.py` produz 32 páginas
+em 4×: 19 do primeiro lote, verificadas no replay
+`analysis/stage_shorty_final/frame_007600.png`, e mais 13 recortes de bordas,
+árvores, cerca, folhagem e flores. Todos preservam a máscara alfa original,
+e os recortes de um mesmo atlas são reconstruídos da mesma imagem para evitar
+emendas. O replay do primeiro lote terminou com código zero e 735/735 imagens
+pré-carregadas, 324,5 MiB RGBA. Após o complemento e o lote Heat, outro replay
+terminou sem erro e pré-carregou 796/796 imagens (366,8 MiB). A comparação
+completa está em `analysis/stage_shorty_complete/before_after.png`; as 13 peças
+complementares têm efeito sutil no quadro 7600, onde o ganho principal continua
+sendo a grama e a madeira. A correnteza recebeu um lote separado para limitar
+o custo de memória da animação.
+Uma segunda passagem adiciona detalhe fino de
+`assets/remaster/source/shorty_foliage_generated.png` às duas páginas da
+árvore e à faixa de floresta, sem mudar sua forma ou suas dimensões de 4×.
+As comparações dos arquivos estão em `analysis/foliage_tree_before_after.png`
+e `analysis/foliage_forest_before_after.png`; o replay final encerrou sem erro
+e a comparação da parte superior da cena está em
+`analysis/stage_visual_shorty_final/foliage_before_after.png`.
+
+**Palco industrial do Heat.** A rota `tests/stage_heat_probe.input` deixa a
+seleção de fase em Heat. Um pacote de captura independente produziu o quadro
+`analysis/stage_heat_audit/frame_007600.png` e identificou 48 páginas estáticas
+de parede, travessas, piso, grades, painéis e sinalização. Elas são geradas em
+4× por `tools/build_stage_heat_pages.py` e instaladas pelo manifesto
+`assets/remaster/stage_heat_pages_manifest.json`. Cada máscara alfa foi
+preservada; a fumaça e as labaredas animadas permaneceram originais. O pacote
+com Heat e Shorty continha 796 substituições, 366,8 MiB RGBA calculados, dentro
+do limite de 512 MiB de pré-carregamento. O replay com as substituições
+encerrou sem erro, carregou 796/796 imagens em 308 ms e gerou
+`analysis/stage_heat_final/before_after.png`. A melhoria é mais sutil nos
+grandes painéis de cor sólida, que dependem da malha do cenário e não das
+texturas capturadas.
+Uma segunda passagem acrescenta textura fina de metal oxidado a 29 páginas
+de paredes e travessas usando `assets/remaster/source/heat_rust_generated.png`.
+O construtor mantém a composição e confere o alfa original escalado; as
+comparações estão em `analysis/heat_wall_detail_before_after.png` e
+`analysis/heat_brace_detail_before_after.png`. No jogo, parede e travessa
+mostram o detalhe em `analysis/stage_visual_heat_final/scene_before_after.png`.
+
+Depois dessa passagem, as duas páginas da árvore e a faixa da floresta de
+Shorty, junto das 29 páginas de paredes e travessas de Heat, foram reconstruídas
+em 6×; os demais materiais dessas fases continuam em 4×. O pacote principal
+pré-carrega 984/984 imagens, 448,0 MiB, abaixo do limite de 512 MiB. Em duas
+janelas de 600 quadros no llvmpipe, Shorty marcou 12.383 ms antes e 12.359 ms
+depois; Heat, 11.546 ms e 11.584 ms. A diferença ficou abaixo de 0,4% em cada
+janela. Os logs e quadros estão em `analysis/texture_highres_benchmark/`.
+
+**Peças de maior destaque nos cenários anteriores.** A barraca central do
+Sushi Planet ganhou veios finos de madeira em quatro uploads já tratados,
+usando `assets/remaster/source/sushi_wood_generated.png`. Duas imagens ficam
+em `stage_sushi_main/` e duas em `stage_objects/`. As duas páginas
+correspondentes também são copiadas em `stage_sushi_pages/`, caminho que o
+cenário desenha na luta. As seis máscaras alfa foram conferidas sem diferença.
+O primeiro replay, antes de atualizar as páginas, mostrou mudança quase nula;
+o A/B controlado após a correção está em
+`analysis/stage_visual_sushi_page_final/booth_before_after.png`. O detalhe
+é discreto à distância da câmera. O replay final encerrou sem erro e
+pré-carregou 984/984 imagens, 416,9 MiB, em 346 ms.
+O painel de fundo da Kitty-N e o piso luminoso da discoteca já têm arte nova
+em alta resolução; refazer apenas a interpolação dessas peças não traria o
+mesmo ganho. O construtor de `stage_objects/` reutiliza as três versões mais
+recentes do piso da Kitty-N para os uploads de concreto compartilhados;
+execute `tools/build_stage_kitty_floor.py` antes dele.
+
+**Líquidos animados.** A captura da Jungle Tours contém 149 páginas distintas
+da correnteza e 32 da borda do rio; a do Heat contém sete páginas da lava.
+`tools/build_stage_liquids.py` amplia os dois ciclos de água em 3× com Mitchell
+e o ciclo de lava em 4× com RobidouxSharp. As 188 máscaras alfa foram
+comparadas ao original escalado por Point; o jogo continua escolhendo e
+animando as mesmas identidades nos mesmos momentos. O custo adicional é de
+50,1 MiB RGBA, levando o pacote a 984/984 imagens e 416,9 MiB pré-carregados
+em 356 ms, ainda abaixo do limite de 512 MiB. Não foi adicionado shader nem
+filtro em tempo de execução.
+O replay Shorty com esse lote encerrou sem erro e gerou os quadros 7600,
+7640 e 7680 em `analysis/stage_liquids_shorty_final/`. O triângulo preto na
+margem esquerda dos últimos quadros também aparece no replay de controle sem
+as texturas líquidas, em `analysis/stage_liquids_shorty_baseline/`; é um
+defeito de geometria/enquadramento preexistente. O replay do Heat também
+encerrou sem erro, com 984/984 imagens carregadas, mas a amostra no quadro
+7600 não mostra claramente o painel de magma animado; ela valida a execução
+do pacote, não a aparência específica desse efeito.
+
+As fases anteriores ainda contêm malhas **sem UV/textura**: o arco verde do Sushi
+Planet, os pilares cinzentos da discoteca e parte do ciclorama da Kitty-N.
+Substituir páginas de textura não altera essas faces; para lhes dar material
+com detalhe estável durante a movimentação da câmera, é preciso identificar
+os polígonos do modelo e criar UVs ou outra parametrização ancorada à malha.
+Um padrão aplicado à imagem final acompanharia a tela, não o objeto, e não
+foi instalado. A resolução interna 4× e o PGXP já preservam as bordas e a
+forma dessas faces enquanto o material geométrico não é refeito.
 
 **Fonte HD do carregamento.** A página de letras usada entre batalhas foi
 capturada na VRAM. As letras A–Z e os números agora são redesenhados a 6×,

@@ -1,0 +1,60 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 6,
+  "assets": [
+    {
+      "name": "kitty_floor_033747C264A8A813_page",
+      "asset": "stage_kitty_floor/texpage-P4-5124B6BFF99A68D2-033747C264A8A813-64x256-200-200-56x56-P1-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texpage-P4-5124B6BFF99A68D2-033747C264A8A813-64x256-200-200-56x56-P1-15.png"
+    },
+    {
+      "name": "kitty_floor_033747C264A8A813_upload",
+      "asset": "stage_kitty_floor/texupload-P4-87D9017E21C94267-033747C264A8A813-64x256-200-200-56x56-P1-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texupload-P4-87D9017E21C94267-033747C264A8A813-64x256-200-200-56x56-P1-15.png"
+    },
+    {
+      "name": "kitty_floor_7C683CA8200C0E5A_page",
+      "asset": "stage_kitty_floor/texpage-P4-5124B6BFF99A68D2-7C683CA8200C0E5A-64x256-200-200-56x56-P1-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texpage-P4-5124B6BFF99A68D2-7C683CA8200C0E5A-64x256-200-200-56x56-P1-15.png"
+    },
+    {
+      "name": "kitty_floor_7C683CA8200C0E5A_upload",
+      "asset": "stage_kitty_floor/texupload-P4-87D9017E21C94267-7C683CA8200C0E5A-64x256-200-200-56x56-P1-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texupload-P4-87D9017E21C94267-7C683CA8200C0E5A-64x256-200-200-56x56-P1-15.png"
+    },
+    {
+      "name": "kitty_floor_7F102E9B32A711FF_page",
+      "asset": "stage_kitty_floor/texpage-P4-5124B6BFF99A68D2-7F102E9B32A711FF-64x256-200-200-56x56-P1-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texpage-P4-5124B6BFF99A68D2-7F102E9B32A711FF-64x256-200-200-56x56-P1-15.png"
+    },
+    {
+      "name": "kitty_floor_7F102E9B32A711FF_upload",
+      "asset": "stage_kitty_floor/texupload-P4-87D9017E21C94267-7F102E9B32A711FF-64x256-200-200-56x56-P1-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texupload-P4-87D9017E21C94267-7F102E9B32A711FF-64x256-200-200-56x56-P1-15.png"
+    }
+  ]
+}

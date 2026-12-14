@@ -1,0 +1,240 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "sushi_painel_iluminado",
+      "asset": "stage_sushi_pages/texpage-P4-0CBFD50716D2B125-F9E81828454B0B9C-64x256-0-84-92x58-P1-15.png",
+      "source_dimensions": [
+        92,
+        58
+      ],
+      "texture": "texpage-P4-0CBFD50716D2B125-F9E81828454B0B9C-64x256-0-84-92x58-P1-15.png"
+    },
+    {
+      "name": "sushi_piso_lateral",
+      "asset": "stage_sushi_pages/texpage-P4-2AD16E5A9EDAEBE8-7641AEBF5999414B-64x256-0-56-56x56-P0-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texpage-P4-2AD16E5A9EDAEBE8-7641AEBF5999414B-64x256-0-56-56x56-P0-15.png"
+    },
+    {
+      "name": "sushi_comida_balcao_a",
+      "asset": "stage_sushi_pages/texpage-P4-342D1AA96B438FE2-FBC219C6065BA3CA-64x256-0-0-208x31-P0-15.png",
+      "source_dimensions": [
+        208,
+        31
+      ],
+      "texture": "texpage-P4-342D1AA96B438FE2-FBC219C6065BA3CA-64x256-0-0-208x31-P0-15.png"
+    },
+    {
+      "name": "sushi_parede_fundo",
+      "asset": "stage_sushi_pages/texpage-P4-560CABD2C1723A12-E6E41FB7761FA2DB-64x256-0-153-144x68-P1-15.png",
+      "source_dimensions": [
+        144,
+        68
+      ],
+      "texture": "texpage-P4-560CABD2C1723A12-E6E41FB7761FA2DB-64x256-0-153-144x68-P1-15.png"
+    },
+    {
+      "name": "sushi_panorama_noturno",
+      "asset": "stage_sushi_pages/texpage-P4-731A62B0D4289AA6-939942ADABF42D64-64x256-0-80-256x143-P0-15.png",
+      "source_dimensions": [
+        256,
+        143
+      ],
+      "texture": "texpage-P4-731A62B0D4289AA6-939942ADABF42D64-64x256-0-80-256x143-P0-15.png"
+    },
+    {
+      "name": "sushi_logo_neon_aceso",
+      "asset": "stage_sushi_pages/texpage-P4-82BA381A4B01BB45-87E62821C1A5DD25-64x256-0-67-160x187-P0-15.png",
+      "source_dimensions": [
+        160,
+        187
+      ],
+      "texture": "texpage-P4-82BA381A4B01BB45-87E62821C1A5DD25-64x256-0-67-160x187-P0-15.png"
+    },
+    {
+      "name": "sushi_logo_neon_apagado",
+      "asset": "stage_sushi_pages/texpage-P4-82BA381A4B01BB45-BB6674740FE6F03A-64x256-0-67-160x187-P0-15.png",
+      "source_dimensions": [
+        160,
+        187
+      ],
+      "texture": "texpage-P4-82BA381A4B01BB45-BB6674740FE6F03A-64x256-0-67-160x187-P0-15.png"
+    },
+    {
+      "name": "sushi_barraca_a",
+      "asset": "stage_sushi_pages/texpage-P4-AC4AE867278046FA-B56672E59E29EAB2-64x256-136-160-64x31-P0-15.png",
+      "source_dimensions": [
+        64,
+        31
+      ],
+      "texture": "texpage-P4-AC4AE867278046FA-B56672E59E29EAB2-64x256-136-160-64x31-P0-15.png"
+    },
+    {
+      "name": "sushi_textura_verde_lateral",
+      "asset": "stage_sushi_pages/texpage-P4-AFBAD98ADA5FE874-E7FF935B9C0FD140-64x256-56-56-56x56-P0-15.png",
+      "source_dimensions": [
+        56,
+        56
+      ],
+      "texture": "texpage-P4-AFBAD98ADA5FE874-E7FF935B9C0FD140-64x256-56-56-56x56-P0-15.png"
+    },
+    {
+      "name": "sushi_detalhes_verdes",
+      "asset": "stage_sushi_pages/texpage-P4-B14638CB84368795-42B0147A8371A79D-64x256-4-220-108x36-P0-8.png",
+      "source_dimensions": [
+        108,
+        36
+      ],
+      "texture": "texpage-P4-B14638CB84368795-42B0147A8371A79D-64x256-4-220-108x36-P0-8.png"
+    },
+    {
+      "name": "sushi_barraca_b",
+      "asset": "stage_sushi_pages/texpage-P4-B5E54C295126B18C-905A1CC90AE6A70C-64x256-96-48-40x31-P0-15.png",
+      "source_dimensions": [
+        40,
+        31
+      ],
+      "texture": "texpage-P4-B5E54C295126B18C-905A1CC90AE6A70C-64x256-96-48-40x31-P0-15.png"
+    },
+    {
+      "name": "sushi_barraca_c",
+      "asset": "stage_sushi_pages/texpage-P4-B840D460CCC78019-A4965BAE657E638C-64x256-136-128-48x31-P0-15.png",
+      "source_dimensions": [
+        48,
+        31
+      ],
+      "texture": "texpage-P4-B840D460CCC78019-A4965BAE657E638C-64x256-136-128-48x31-P0-15.png"
+    },
+    {
+      "name": "sushi_detalhes_estrutura",
+      "asset": "stage_sushi_pages/texpage-P4-C5E0E84B3544E482-F6EC442675661DD5-64x256-156-72-100x180-P0-15.png",
+      "source_dimensions": [
+        100,
+        180
+      ],
+      "texture": "texpage-P4-C5E0E84B3544E482-F6EC442675661DD5-64x256-156-72-100x180-P0-15.png"
+    },
+    {
+      "name": "sushi_barraca_d",
+      "asset": "stage_sushi_pages/texpage-P4-CC7A1D2CDF77A529-139235650D7D1A06-64x256-88-160-48x31-P0-15.png",
+      "source_dimensions": [
+        48,
+        31
+      ],
+      "texture": "texpage-P4-CC7A1D2CDF77A529-139235650D7D1A06-64x256-88-160-48x31-P0-15.png"
+    },
+    {
+      "name": "sushi_pedra_balcao",
+      "asset": "stage_sushi_pages/texpage-P4-D0FDFD084474D367-EA311CFC5C403320-64x256-0-36-128x47-P1-15.png",
+      "source_dimensions": [
+        128,
+        47
+      ],
+      "texture": "texpage-P4-D0FDFD084474D367-EA311CFC5C403320-64x256-0-36-128x47-P1-15.png"
+    },
+    {
+      "name": "sushi_panorama_azul",
+      "asset": "stage_sushi_pages/texpage-P4-DC3BA726E3922A6D-F565EF639E1D0E6F-64x256-0-96-256x159-P0-15.png",
+      "source_dimensions": [
+        256,
+        159
+      ],
+      "texture": "texpage-P4-DC3BA726E3922A6D-F565EF639E1D0E6F-64x256-0-96-256x159-P0-15.png"
+    },
+    {
+      "name": "sushi_guarda_sol_esquerdo",
+      "asset": "stage_sushi_pages/texpage-P4-DEF4060487FF5686-A18FE042172BC2F6-64x256-140-2-96x60-P0-15.png",
+      "source_dimensions": [
+        96,
+        60
+      ],
+      "texture": "texpage-P4-DEF4060487FF5686-A18FE042172BC2F6-64x256-140-2-96x60-P0-15.png"
+    },
+    {
+      "name": "sushi_cobertura_balcao",
+      "asset": "stage_sushi_pages/texpage-P4-E65E549E6CA7E4A2-C4A9208818FABEE8-64x256-0-1-208x55-P0-15.png",
+      "source_dimensions": [
+        208,
+        55
+      ],
+      "texture": "texpage-P4-E65E549E6CA7E4A2-C4A9208818FABEE8-64x256-0-1-208x55-P0-15.png"
+    },
+    {
+      "name": "sushi_guarda_sol_direito",
+      "asset": "stage_sushi_pages/texpage-P4-E7924C6DEA1F47B3-00A540EE2883D429-64x256-160-83-96x62-P1-15.png",
+      "source_dimensions": [
+        96,
+        62
+      ],
+      "texture": "texpage-P4-E7924C6DEA1F47B3-00A540EE2883D429-64x256-160-83-96x62-P1-15.png"
+    },
+    {
+      "name": "sushi_comida_balcao_b",
+      "asset": "stage_sushi_pages/texpage-P4-F1E1BFF1109C9322-FBC219C6065BA3CA-64x256-32-0-176x31-P0-15.png",
+      "source_dimensions": [
+        176,
+        31
+      ],
+      "texture": "texpage-P4-F1E1BFF1109C9322-FBC219C6065BA3CA-64x256-32-0-176x31-P0-15.png"
+    },
+    {
+      "name": "sushi_barraca_e",
+      "asset": "stage_sushi_pages/texpage-P4-F239C0D38F96A0C1-390AA03484AD3BAC-64x256-192-56-64x23-P0-15.png",
+      "source_dimensions": [
+        64,
+        23
+      ],
+      "texture": "texpage-P4-F239C0D38F96A0C1-390AA03484AD3BAC-64x256-192-56-64x23-P0-15.png"
+    },
+    {
+      "name": "sushi_placa_sushino_acesa",
+      "asset": "stage_sushi_pages/texpage-P4-F3127DDF0DEDFB15-30C5485254E2FC89-64x256-156-146-100x110-P0-15.png",
+      "source_dimensions": [
+        100,
+        110
+      ],
+      "texture": "texpage-P4-F3127DDF0DEDFB15-30C5485254E2FC89-64x256-156-146-100x110-P0-15.png"
+    },
+    {
+      "name": "sushi_placa_sushino_apagada",
+      "asset": "stage_sushi_pages/texpage-P4-F3127DDF0DEDFB15-BB6674740FE6F03A-64x256-156-146-100x110-P0-15.png",
+      "source_dimensions": [
+        100,
+        110
+      ],
+      "texture": "texpage-P4-F3127DDF0DEDFB15-BB6674740FE6F03A-64x256-156-146-100x110-P0-15.png"
+    },
+    {
+      "name": "sushi_detalhe_decorativo",
+      "asset": "stage_sushi_pages/texpage-P4-F6C585DFED8DA085-DEF1D903A441B53B-64x256-76-211-40x18-P0-14.png",
+      "source_dimensions": [
+        40,
+        18
+      ],
+      "texture": "texpage-P4-F6C585DFED8DA085-DEF1D903A441B53B-64x256-76-211-40x18-P0-14.png"
+    },
+    {
+      "name": "sushi_atlas_verde",
+      "asset": "stage_sushi_pages/texpage-P4-FB5AF1389265F8C3-E7FF935B9C0FD140-64x256-56-56-200x128-P0-15.png",
+      "source_dimensions": [
+        200,
+        128
+      ],
+      "texture": "texpage-P4-FB5AF1389265F8C3-E7FF935B9C0FD140-64x256-56-56-200x128-P0-15.png"
+    },
+    {
+      "name": "sushi_miniatura_selecao",
+      "asset": "stage_sushi_pages/texpage-P8-699F4326F18B0BB7-346FD11AC6ED58FF-128x256-0-0-186x60-P0-235.png",
+      "source_dimensions": [
+        186,
+        60
+      ],
+      "texture": "texpage-P8-699F4326F18B0BB7-346FD11AC6ED58FF-128x256-0-0-186x60-P0-235.png"
+    }
+  ]
+}

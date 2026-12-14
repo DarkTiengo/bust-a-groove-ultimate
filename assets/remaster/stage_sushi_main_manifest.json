@@ -1,0 +1,33 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "sushi_lantern_wall",
+      "asset": "stage_sushi_main/texupload-P4-5007C63394CEDBB6-E6E41FB7761FA2DB-64x256-0-153-144x68-P1-15.png",
+      "source_dimensions": [
+        144,
+        68
+      ],
+      "texture": "texupload-P4-5007C63394CEDBB6-E6E41FB7761FA2DB-64x256-0-153-144x68-P1-15.png"
+    },
+    {
+      "name": "sushi_stone_counter",
+      "asset": "stage_sushi_main/texupload-P4-5007C63394CEDBB6-EA311CFC5C403320-64x256-0-36-128x47-P1-15.png",
+      "source_dimensions": [
+        128,
+        47
+      ],
+      "texture": "texupload-P4-5007C63394CEDBB6-EA311CFC5C403320-64x256-0-36-128x47-P1-15.png"
+    },
+    {
+      "name": "sushi_lit_panels",
+      "asset": "stage_sushi_main/texupload-P4-5007C63394CEDBB6-F9E81828454B0B9C-64x256-0-84-92x58-P1-15.png",
+      "source_dimensions": [
+        92,
+        58
+      ],
+      "texture": "texupload-P4-5007C63394CEDBB6-F9E81828454B0B9C-64x256-0-84-92x58-P1-15.png"
+    }
+  ]
+}

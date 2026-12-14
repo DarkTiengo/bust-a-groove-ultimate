@@ -1,0 +1,326 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 4,
+  "assets": [
+    {
+      "name": "shorty_tree_046BFE4C738164D5",
+      "asset": "stage_shorty_pages/texpage-P4-046BFE4C738164D5-7792ACA2D4889137-64x256-0-0-160x128-P0-15.png",
+      "source_dimensions": [
+        160,
+        128
+      ],
+      "texture": "texpage-P4-046BFE4C738164D5-7792ACA2D4889137-64x256-0-0-160x128-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "shorty_grass_0C25153C8332F898",
+      "asset": "stage_shorty_pages/texpage-P4-0C25153C8332F898-D62B253F4ECBE1BC-64x256-16-44-240x212-P0-15.png",
+      "source_dimensions": [
+        240,
+        212
+      ],
+      "texture": "texpage-P4-0C25153C8332F898-D62B253F4ECBE1BC-64x256-16-44-240x212-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_edge_17993B719FA68E9E",
+      "asset": "stage_shorty_pages/texpage-P4-17993B719FA68E9E-D23C9B085812DEDD-64x256-144-0-60x42-P1-15.png",
+      "source_dimensions": [
+        60,
+        42
+      ],
+      "texture": "texpage-P4-17993B719FA68E9E-D23C9B085812DEDD-64x256-144-0-60x42-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_sign_2F00390DAA6BF461",
+      "asset": "stage_shorty_pages/texpage-P4-2F00390DAA6BF461-9505949AC63523F4-64x256-0-12-64x81-P1-15.png",
+      "source_dimensions": [
+        64,
+        81
+      ],
+      "texture": "texpage-P4-2F00390DAA6BF461-9505949AC63523F4-64x256-0-12-64x81-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_403467BAF6437487",
+      "asset": "stage_shorty_pages/texpage-P4-403467BAF6437487-D62B253F4ECBE1BC-64x256-48-213-92x43-P0-15.png",
+      "source_dimensions": [
+        92,
+        43
+      ],
+      "texture": "texpage-P4-403467BAF6437487-D62B253F4ECBE1BC-64x256-48-213-92x43-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_canopy_44B35012297B6730",
+      "asset": "stage_shorty_pages/texpage-P4-44B35012297B6730-E647DE4A1F040760-64x256-88-114-168x141-P0-15.png",
+      "source_dimensions": [
+        168,
+        141
+      ],
+      "texture": "texpage-P4-44B35012297B6730-E647DE4A1F040760-64x256-88-114-168x141-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_canopy_49481A85BEA32001",
+      "asset": "stage_shorty_pages/texpage-P4-49481A85BEA32001-E647DE4A1F040760-64x256-76-114-180x141-P0-15.png",
+      "source_dimensions": [
+        180,
+        141
+      ],
+      "texture": "texpage-P4-49481A85BEA32001-E647DE4A1F040760-64x256-76-114-180x141-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_4AB6F487CF73C868",
+      "asset": "stage_shorty_pages/texpage-P4-4AB6F487CF73C868-D62B253F4ECBE1BC-64x256-16-42-240x214-P0-15.png",
+      "source_dimensions": [
+        240,
+        214
+      ],
+      "texture": "texpage-P4-4AB6F487CF73C868-D62B253F4ECBE1BC-64x256-16-42-240x214-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_527184652C2FA69C",
+      "asset": "stage_shorty_pages/texpage-P4-527184652C2FA69C-D62B253F4ECBE1BC-64x256-16-44-236x212-P0-15.png",
+      "source_dimensions": [
+        236,
+        212
+      ],
+      "texture": "texpage-P4-527184652C2FA69C-D62B253F4ECBE1BC-64x256-16-44-236x212-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_546A04828987E404",
+      "asset": "stage_shorty_pages/texpage-P4-546A04828987E404-D62B253F4ECBE1BC-64x256-16-200-172x56-P0-15.png",
+      "source_dimensions": [
+        172,
+        56
+      ],
+      "texture": "texpage-P4-546A04828987E404-D62B253F4ECBE1BC-64x256-16-200-172x56-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_edge_5814E569539E1AF1",
+      "asset": "stage_shorty_pages/texpage-P4-5814E569539E1AF1-D23C9B085812DEDD-64x256-128-0-128x42-P1-15.png",
+      "source_dimensions": [
+        128,
+        42
+      ],
+      "texture": "texpage-P4-5814E569539E1AF1-D23C9B085812DEDD-64x256-128-0-128x42-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_deck_5902EB3AC4F422D0",
+      "asset": "stage_shorty_pages/texpage-P4-5902EB3AC4F422D0-86F23A6552548079-64x256-0-64-64x32-P1-15.png",
+      "source_dimensions": [
+        64,
+        32
+      ],
+      "texture": "texpage-P4-5902EB3AC4F422D0-86F23A6552548079-64x256-0-64-64x32-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_shrub_593CA8A7E2953DB4",
+      "asset": "stage_shorty_pages/texpage-P4-593CA8A7E2953DB4-F8D4754E953C25B3-64x256-156-200-100x55-P0-15.png",
+      "source_dimensions": [
+        100,
+        55
+      ],
+      "texture": "texpage-P4-593CA8A7E2953DB4-F8D4754E953C25B3-64x256-156-200-100x55-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_bush_5B4CBE6804DEAA2F",
+      "asset": "stage_shorty_pages/texpage-P4-5B4CBE6804DEAA2F-E2D171AE22375361-64x256-0-128-160x127-P0-14.png",
+      "source_dimensions": [
+        160,
+        127
+      ],
+      "texture": "texpage-P4-5B4CBE6804DEAA2F-E2D171AE22375361-64x256-0-128-160x127-P0-14.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_5EF82811D57EA618",
+      "asset": "stage_shorty_pages/texpage-P4-5EF82811D57EA618-D62B253F4ECBE1BC-64x256-16-7-240x249-P0-15.png",
+      "source_dimensions": [
+        240,
+        249
+      ],
+      "texture": "texpage-P4-5EF82811D57EA618-D62B253F4ECBE1BC-64x256-16-7-240x249-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_sign_5F6C652E05DDBFB5",
+      "asset": "stage_shorty_pages/texpage-P4-5F6C652E05DDBFB5-9505949AC63523F4-64x256-0-1-196x92-P1-15.png",
+      "source_dimensions": [
+        196,
+        92
+      ],
+      "texture": "texpage-P4-5F6C652E05DDBFB5-9505949AC63523F4-64x256-0-1-196x92-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_fence_63D5DE713C9CD5B5",
+      "asset": "stage_shorty_pages/texpage-P4-63D5DE713C9CD5B5-BBD7DA30ED22CD81-64x256-128-208-128x47-P0-15.png",
+      "source_dimensions": [
+        128,
+        47
+      ],
+      "texture": "texpage-P4-63D5DE713C9CD5B5-BBD7DA30ED22CD81-64x256-128-208-128x47-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_sign_65B993813CEB334A",
+      "asset": "stage_shorty_pages/texpage-P4-65B993813CEB334A-9505949AC63523F4-64x256-0-1-128x92-P1-15.png",
+      "source_dimensions": [
+        128,
+        92
+      ],
+      "texture": "texpage-P4-65B993813CEB334A-9505949AC63523F4-64x256-0-1-128x92-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_tree_6ED1BD207FDCA564",
+      "asset": "stage_shorty_pages/texpage-P4-6ED1BD207FDCA564-7792ACA2D4889137-64x256-0-0-160x127-P0-15.png",
+      "source_dimensions": [
+        160,
+        127
+      ],
+      "texture": "texpage-P4-6ED1BD207FDCA564-7792ACA2D4889137-64x256-0-0-160x127-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "shorty_grass_72737DD7D987EC32",
+      "asset": "stage_shorty_pages/texpage-P4-72737DD7D987EC32-D62B253F4ECBE1BC-64x256-16-174-172x82-P0-15.png",
+      "source_dimensions": [
+        172,
+        82
+      ],
+      "texture": "texpage-P4-72737DD7D987EC32-D62B253F4ECBE1BC-64x256-16-174-172x82-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_74B744EA2800BC5C",
+      "asset": "stage_shorty_pages/texpage-P4-74B744EA2800BC5C-D62B253F4ECBE1BC-64x256-16-200-168x56-P0-15.png",
+      "source_dimensions": [
+        168,
+        56
+      ],
+      "texture": "texpage-P4-74B744EA2800BC5C-D62B253F4ECBE1BC-64x256-16-200-168x56-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_forest_784C2E209E48B026",
+      "asset": "stage_shorty_pages/texpage-P4-784C2E209E48B026-E004F78F5474F34F-64x256-0-208-256x47-P0-15.png",
+      "source_dimensions": [
+        256,
+        47
+      ],
+      "texture": "texpage-P4-784C2E209E48B026-E004F78F5474F34F-64x256-0-208-256x47-P0-15.png",
+      "scale": 6
+    },
+    {
+      "name": "shorty_grass_79BE6FB761CDEE1E",
+      "asset": "stage_shorty_pages/texpage-P4-79BE6FB761CDEE1E-D62B253F4ECBE1BC-64x256-16-33-240x223-P0-15.png",
+      "source_dimensions": [
+        240,
+        223
+      ],
+      "texture": "texpage-P4-79BE6FB761CDEE1E-D62B253F4ECBE1BC-64x256-16-33-240x223-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_7C14E5F077BCDC88",
+      "asset": "stage_shorty_pages/texpage-P4-7C14E5F077BCDC88-D62B253F4ECBE1BC-64x256-48-213-136x43-P0-15.png",
+      "source_dimensions": [
+        136,
+        43
+      ],
+      "texture": "texpage-P4-7C14E5F077BCDC88-D62B253F4ECBE1BC-64x256-48-213-136x43-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_fence_8E57A86E79EBA456",
+      "asset": "stage_shorty_pages/texpage-P4-8E57A86E79EBA456-BBD7DA30ED22CD81-64x256-152-208-104x47-P0-15.png",
+      "source_dimensions": [
+        104,
+        47
+      ],
+      "texture": "texpage-P4-8E57A86E79EBA456-BBD7DA30ED22CD81-64x256-152-208-104x47-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_sign_A0A08EAF909AAD6F",
+      "asset": "stage_shorty_pages/texpage-P4-A0A08EAF909AAD6F-9505949AC63523F4-64x256-0-1-256x92-P1-15.png",
+      "source_dimensions": [
+        256,
+        92
+      ],
+      "texture": "texpage-P4-A0A08EAF909AAD6F-9505949AC63523F4-64x256-0-1-256x92-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_B129DEE1850E53CE",
+      "asset": "stage_shorty_pages/texpage-P4-B129DEE1850E53CE-D62B253F4ECBE1BC-64x256-16-38-240x218-P0-15.png",
+      "source_dimensions": [
+        240,
+        218
+      ],
+      "texture": "texpage-P4-B129DEE1850E53CE-D62B253F4ECBE1BC-64x256-16-38-240x218-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_edge_C7484AC7F22F6015",
+      "asset": "stage_shorty_pages/texpage-P4-C7484AC7F22F6015-D23C9B085812DEDD-64x256-144-0-100x42-P1-15.png",
+      "source_dimensions": [
+        100,
+        42
+      ],
+      "texture": "texpage-P4-C7484AC7F22F6015-D23C9B085812DEDD-64x256-144-0-100x42-P1-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_C74AD5D9E66B7219",
+      "asset": "stage_shorty_pages/texpage-P4-C74AD5D9E66B7219-D62B253F4ECBE1BC-64x256-16-185-172x71-P0-15.png",
+      "source_dimensions": [
+        172,
+        71
+      ],
+      "texture": "texpage-P4-C74AD5D9E66B7219-D62B253F4ECBE1BC-64x256-16-185-172x71-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_flowers_E65BEB018384739C",
+      "asset": "stage_shorty_pages/texpage-P4-E65BEB018384739C-04BB01E2128F2933-64x256-160-96-96x55-P0-15.png",
+      "source_dimensions": [
+        96,
+        55
+      ],
+      "texture": "texpage-P4-E65BEB018384739C-04BB01E2128F2933-64x256-160-96-96x55-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_canopy_E8B297322A8FB4EC",
+      "asset": "stage_shorty_pages/texpage-P4-E8B297322A8FB4EC-E647DE4A1F040760-64x256-48-114-208x141-P0-15.png",
+      "source_dimensions": [
+        208,
+        141
+      ],
+      "texture": "texpage-P4-E8B297322A8FB4EC-E647DE4A1F040760-64x256-48-114-208x141-P0-15.png",
+      "scale": 4
+    },
+    {
+      "name": "shorty_grass_FC04CC1344622C36",
+      "asset": "stage_shorty_pages/texpage-P4-FC04CC1344622C36-D62B253F4ECBE1BC-64x256-16-0-240x256-P0-15.png",
+      "source_dimensions": [
+        240,
+        256
+      ],
+      "texture": "texpage-P4-FC04CC1344622C36-D62B253F4ECBE1BC-64x256-16-0-240x256-P0-15.png",
+      "scale": 4
+    }
+  ]
+}

@@ -20,6 +20,7 @@ PACK = ROOT / "build-release/mods/texture-packs/SLUS-01159"
 OUT = ROOT / "assets/remaster/stage_disco"
 MANIFEST = ROOT / "assets/remaster/stage_disco_manifest.json"
 SCALE = 4
+HIGHLIGHT_SCALE = 6
 
 # The first upload contains the disco's floor, furniture, steps, wall panels,
 # and display. These two additional uploads hold its plants and coloured lamps.
@@ -42,8 +43,9 @@ FLOOR_TILE_COLORS = {
 }
 
 
-def build_floor_tile(source: Path, target: Path, colors: tuple[str, str, str, str]) -> None:
-    """Repaint the repeating dance-floor panel at 4x, keeping its PS1 alpha."""
+def build_floor_tile(source: Path, target: Path,
+                     colors: tuple[str, str, str, str], scale: int) -> None:
+    """Repaint the repeating dance-floor panel, keeping its PS1 alpha."""
     rim, body, core, shine = colors
     lenses = []
     for x in (26, 89, 152):
@@ -75,9 +77,10 @@ def build_floor_tile(source: Path, target: Path, colors: tuple[str, str, str, st
         tmp = Path(tmp)
         vector, colour, alpha = tmp / "tile.svg", tmp / "colour.png", tmp / "alpha.png"
         vector.write_text(svg)
-        subprocess.run(["rsvg-convert", "-o", str(colour), str(vector)], check=True)
+        subprocess.run(["rsvg-convert", "-w", str(56*scale), "-h", str(56*scale),
+                        "-o", str(colour), str(vector)], check=True)
         subprocess.run(["magick", str(source), "-alpha", "extract", "-filter",
-                        "Point", "-resize", "400%", str(alpha)], check=True)
+                        "Point", "-resize", f"{scale*100}%", str(alpha)], check=True)
         subprocess.run(["magick", str(colour), str(alpha), "-alpha", "off",
                         "-compose", "CopyOpacity", "-composite", "-depth", "8",
                         "-strip", str(target)], check=True)
@@ -104,7 +107,7 @@ def floor_svg(dim: bool) -> bytes:
         viewBox="0 0 512 128">''' + "".join(tiles) + "</svg>").encode()
 
 
-def build_floor(source: Path, target: Path, dim: bool) -> None:
+def build_floor(source: Path, target: Path, dim: bool, scale: int) -> None:
     """Render clean light panels, retaining PS1 cutout/STP coverage exactly."""
     with tempfile.TemporaryDirectory(prefix="bag2-floor-") as tmp:
         tmp = Path(tmp)
@@ -112,9 +115,10 @@ def build_floor(source: Path, target: Path, dim: bool) -> None:
         colour = tmp / "colour.png"
         alpha = tmp / "alpha.png"
         svg.write_bytes(floor_svg(dim))
-        subprocess.run(["rsvg-convert", "-o", str(colour), str(svg)], check=True)
+        subprocess.run(["rsvg-convert", "-w", str(128*scale), "-h", str(32*scale),
+                        "-o", str(colour), str(svg)], check=True)
         subprocess.run(["magick", str(source), "-alpha", "extract", "-filter",
-                        "Point", "-resize", "400%", str(alpha)], check=True)
+                        "Point", "-resize", f"{scale*100}%", str(alpha)], check=True)
         subprocess.run(["magick", str(colour), str(alpha), "-alpha", "off",
                         "-compose", "CopyOpacity", "-composite", "-depth", "8",
                         "-strip", str(target)], check=True)
@@ -170,12 +174,16 @@ def build(pack: Path = PACK, out: Path = OUT, manifest_path: Path = MANIFEST) ->
     for source in selected:
         w, h = image_size(source)
         target = out / source.name
+        scale = HIGHLIGHT_SCALE if (
+            (w, h) == (128, 32) and any(key in source.name for key in FLOOR_HASHES)
+            or (w, h) == (56, 56) and source.stem.split("-")[3] in FLOOR_TILE_COLORS
+        ) else SCALE
         if w == 128 and h == 32 and any(key in source.name for key in FLOOR_HASHES):
-            build_floor(source, target, "75B2BC010CA8B254" in source.name)
+            build_floor(source, target, "75B2BC010CA8B254" in source.name, scale)
         elif w == 92 and h == 16 and any(key in source.name for key in STEP_HASHES):
             build_steps(target, "351F3DE07F679C0D" in source.name)
         elif w == 56 and h == 56 and source.stem.split("-")[3] in FLOOR_TILE_COLORS:
-            build_floor_tile(source, target, FLOOR_TILE_COLORS[source.stem.split("-")[3]])
+            build_floor_tile(source, target, FLOOR_TILE_COLORS[source.stem.split("-")[3]], scale)
         else:
             upscale(source, target, SCALE, "RobidouxSharp", w, h)
         # Normalize all outputs: rsvg includes a creation-time chunk and
@@ -186,15 +194,16 @@ def build(pack: Path = PACK, out: Path = OUT, manifest_path: Path = MANIFEST) ->
             subprocess.run(["magick", str(target), "-strip", "-define",
                             "png:color-type=6", f"PNG32:{rgba}"], check=True)
             rgba.replace(target)
-        if png_header(target)[2] != 6:
+        if png_header(target) != (w*scale, h*scale, 6):
             raise ValueError(f"expected RGBA PNG: {target}")
         assets.append({"name": source.stem.split("-")[3],
                        "asset": f"stage_disco/{source.name}",
-                       "source_dimensions": [w, h], "texture": source.name})
+                       "source_dimensions": [w, h], "texture": source.name,
+                       "scale": scale})
     manifest_path.write_text(json.dumps({"game_serial": "SLUS-01159", "scale": SCALE,
                                          "assets": assets}, indent=2) + "\n")
     return len(assets)
 
 
 if __name__ == "__main__":
-    print(f"built={build()} stage_disco textures at {SCALE}x")
+    print(f"built={build()} stage_disco textures at {SCALE}x/{HIGHLIGHT_SCALE}x")
