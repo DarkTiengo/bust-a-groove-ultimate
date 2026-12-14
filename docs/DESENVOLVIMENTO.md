@@ -100,6 +100,7 @@ git -C psxrecomp apply ../patches/psxrecomp-couch-launcher.diff
 git -C psxrecomp apply ../patches/psxrecomp-postfx-emitters.diff
 git -C psxrecomp apply ../patches/psxrecomp-render-thread-exit.diff
 git -C psxrecomp apply ../patches/psxrecomp-hd-preload-2gb.diff
+git -C psxrecomp apply ../patches/psxrecomp-hd-gpu-compose.diff
 git clone https://github.com/RetroPortingToolKit/recomp-ui.git recomp-ui
 git -C recomp-ui checkout 5c4af8d103678a9a21ed56abc5351fed6353cfd8
 git -C recomp-ui apply ../patches/recomp-ui-couch-launcher.diff
@@ -747,6 +748,9 @@ do runtime também se beneficia.
 [patches/psxrecomp-postfx-emitters.diff](../patches/psxrecomp-postfx-emitters.diff) acrescenta
 a entrada `marks` (emissores e sombras do jogo, bits 3 e 4 do stencil) e copia só a parte visível
 da profundidade.
+[patches/psxrecomp-hd-gpu-compose.diff](../patches/psxrecomp-hd-gpu-compose.diff) monta na GPU as
+superfícies que misturam várias texturas HD (na CPU, um letreiro 4K levava 200 a 300 ms) e guarda
+por desenho qual textura usar, refazendo a busca só quando aquela parte da VRAM muda.
 [patches/psxrecomp-render-thread-exit.diff](../patches/psxrecomp-render-thread-exit.diff) para a
 thread de vídeo antes de o processo terminar; sem isso, fechar o jogo às vezes caía no driver.
 O executável lê `postfx/` ao lado do `game.toml`; o CMake
