@@ -22,7 +22,8 @@ MANIFEST = ROOT / "assets/remaster/stage_heat_pages_manifest.json"
 RUST_ART = ROOT / "assets/remaster/source/heat_rust_generated.png"
 SCALE = 4
 HIGHLIGHT_SCALE = 6
-HIGHLIGHT_KINDS = {"wall", "brace"}
+FOCAL_WALL_SCALE = 15  # The tall back-wall panel reaches 3735 px.
+FOCAL_WALL_GROUP = "D093735324A304FC"
 GROUPS = {
     "D093735324A304FC": "wall",
     "6574EAEC47FE2DC2": "wall",
@@ -99,7 +100,8 @@ def build() -> int:
         if not group:
             raise ValueError(f"missing Heat stage group: {key}")
         parent = max(group, key=lambda p: image_size(p)[0]*image_size(p)[1])
-        scale = HIGHLIGHT_SCALE if GROUPS[key] in HIGHLIGHT_KINDS else SCALE
+        scale = (FOCAL_WALL_SCALE if key == FOCAL_WALL_GROUP else
+                 HIGHLIGHT_SCALE if GROUPS[key] in {"wall", "brace"} else SCALE)
         build_one(parent, OUT/parent.name, GROUPS[key], scale)
         px, py, _, _ = rect(parent)
         for source in group:
@@ -117,7 +119,9 @@ def build() -> int:
     assets = []
     for source in pages:
         width, height = image_size(source)
-        scale = HIGHLIGHT_SCALE if GROUPS[source.name.split('-')[3]] in HIGHLIGHT_KINDS else SCALE
+        key = source.name.split('-')[3]
+        scale = (FOCAL_WALL_SCALE if key == FOCAL_WALL_GROUP else
+                 HIGHLIGHT_SCALE if GROUPS[key] in {"wall", "brace"} else SCALE)
         if png_header(OUT/source.name) != (width*scale, height*scale, 6):
             raise ValueError(f"invalid Heat stage replacement: {source.name}")
         assets.append({"name": f"heat_stage_{GROUPS[source.name.split('-')[3]]}_{source.name.split('-')[2]}",
@@ -130,4 +134,4 @@ def build() -> int:
 
 
 if __name__ == "__main__":
-    print(f"built={build()} Heat stage texture pages at {SCALE}x/{HIGHLIGHT_SCALE}x")
+    print(f"built={build()} Heat stage texture pages with a 4K focal wall")

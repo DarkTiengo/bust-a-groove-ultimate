@@ -22,8 +22,7 @@ PACK = ROOT / "build-release/mods/texture-packs/SLUS-01159"
 OUT = ROOT / "assets/remaster/stage_shorty_pages"
 MANIFEST = ROOT / "assets/remaster/stage_shorty_pages_manifest.json"
 SCALE = 4
-HIGHLIGHT_SCALE = 6
-HIGHLIGHT_KINDS = {"forest", "tree"}
+HIGHLIGHT_SCALES = {"forest": 15, "tree": 24}  # 3840 px wide.
 GROUPS = {
     "D62B253F4ECBE1BC": "grass",
     "9505949AC63523F4": "sign",
@@ -254,7 +253,7 @@ def build() -> int:
             raise ValueError(f"missing Shorty {kind} pages")
         parent = max(group, key=lambda p: image_size(p)[0]*image_size(p)[1])
         target = OUT/parent.name
-        scale = HIGHLIGHT_SCALE if kind in HIGHLIGHT_KINDS else SCALE
+        scale = HIGHLIGHT_SCALES.get(kind, SCALE)
         if kind == "grass":
             build_grass(parent, target)
         elif kind == "deck":
@@ -268,7 +267,7 @@ def build() -> int:
     for source in pages:
         width, height = image_size(source)
         target = OUT/source.name
-        scale = HIGHLIGHT_SCALE if GROUPS[source.name.split('-')[3]] in HIGHLIGHT_KINDS else SCALE
+        scale = HIGHLIGHT_SCALES.get(GROUPS[source.name.split('-')[3]], SCALE)
         if png_header(target) != (width*scale, height*scale, 6):
             raise ValueError(f"invalid Shorty stage replacement: {target.name}")
         assets.append({"name": f"shorty_{GROUPS[source.name.split('-')[3]]}_{source.name.split('-')[2]}",
@@ -281,4 +280,4 @@ def build() -> int:
 
 
 if __name__ == "__main__":
-    print(f"built={build()} Jungle Tours texture pages at {SCALE}x/{HIGHLIGHT_SCALE}x")
+    print(f"built={build()} Jungle Tours texture pages with 4K forest and trees")

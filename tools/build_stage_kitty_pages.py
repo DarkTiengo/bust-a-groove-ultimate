@@ -25,6 +25,8 @@ def build() -> int:
     manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
     if manifest["game_serial"] != PACK.name or manifest["scale"] != 4:
         raise ValueError("unexpected Kitty-N page manifest")
+    backdrop_scale = json.loads((MANIFEST.parent / "stage_kitty_manifest.json").read_text(
+        encoding="utf-8"))["scale"]
     count = 0
     for entry in manifest["assets"]:
         page_name, upload_name = entry["texture"], entry["source_texture"]
@@ -36,7 +38,7 @@ def build() -> int:
         source = MANIFEST.parent / entry["source_asset"]
         target = MANIFEST.parent / entry["asset"]
         w, h = entry["source_dimensions"]
-        scale = 6 if entry["source_asset"].startswith("stage_kitty/") else 4
+        scale = backdrop_scale if entry["source_asset"].startswith("stage_kitty/") else 4
         if png_header(source) != (w*scale, h*scale, 6):
             raise ValueError(f"invalid curated Kitty-N replacement: {source}")
         target.parent.mkdir(parents=True, exist_ok=True)
@@ -48,4 +50,4 @@ def build() -> int:
 
 
 if __name__ == "__main__":
-    print(f"built={build()} Kitty-N texture-page aliases at 4x/6x")
+    print(f"built={build()} Kitty-N texture-page aliases")

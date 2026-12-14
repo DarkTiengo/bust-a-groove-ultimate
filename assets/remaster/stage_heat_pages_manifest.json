@@ -70,7 +70,7 @@
         249
       ],
       "texture": "texpage-P4-0F828BE82EC71B11-D093735324A304FC-64x256-72-3-68x249-P1-15.png",
-      "scale": 6
+      "scale": 15
     },
     {
       "name": "heat_stage_metal_panel_1DCCAB1CAEB6D131",
@@ -110,7 +110,7 @@
         250
       ],
       "texture": "texpage-P4-2BEA84F0F930D029-D093735324A304FC-64x256-96-3-56x250-P1-15.png",
-      "scale": 6
+      "scale": 15
     },
     {
       "name": "heat_stage_wall_349C7AFEF6E2636F",
@@ -140,7 +140,7 @@
         173
       ],
       "texture": "texpage-P4-349C7AFEF6E2636F-D093735324A304FC-64x256-84-79-56x173-P1-15.png",
-      "scale": 6
+      "scale": 15
     },
     {
       "name": "heat_stage_wall_40C7F2C79DD690AE",
@@ -220,7 +220,7 @@
         98
       ],
       "texture": "texpage-P4-52E0C229E5380F6F-D093735324A304FC-64x256-72-154-68x98-P1-15.png",
-      "scale": 6
+      "scale": 15
     },
     {
       "name": "heat_stage_metal_panel_55542CFBE5FB7BE6",
@@ -330,7 +330,7 @@
         249
       ],
       "texture": "texpage-P4-8C31D553548194F5-D093735324A304FC-64x256-84-3-56x249-P1-15.png",
-      "scale": 6
+      "scale": 15
     },
     {
       "name": "heat_stage_wall_9299C9F5AA913B4C",
@@ -390,7 +390,7 @@
         249
       ],
       "texture": "texpage-P4-B757AE554D70E129-D093735324A304FC-64x256-72-3-48x249-P1-15.png",
-      "scale": 6
+      "scale": 15
     },
     {
       "name": "heat_stage_metal_panel_B7DDFE7DFBE0935B",

@@ -10,7 +10,7 @@
         128
       ],
       "texture": "texpage-P4-046BFE4C738164D5-7792ACA2D4889137-64x256-0-0-160x128-P0-15.png",
-      "scale": 6
+      "scale": 24
     },
     {
       "name": "shorty_grass_0C25153C8332F898",
@@ -190,7 +190,7 @@
         127
       ],
       "texture": "texpage-P4-6ED1BD207FDCA564-7792ACA2D4889137-64x256-0-0-160x127-P0-15.png",
-      "scale": 6
+      "scale": 24
     },
     {
       "name": "shorty_grass_72737DD7D987EC32",
@@ -220,7 +220,7 @@
         47
       ],
       "texture": "texpage-P4-784C2E209E48B026-E004F78F5474F34F-64x256-0-208-256x47-P0-15.png",
-      "scale": 6
+      "scale": 15
     },
     {
       "name": "shorty_grass_79BE6FB761CDEE1E",

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Restore the Sushi Boy billboard in Comet's Sushi Planet stage at 4x."""
+"""Restore the prominent Sushi Boy billboard near 4K."""
 
 import json
 from pathlib import Path
@@ -15,7 +15,7 @@ PACK = ROOT / "build-release/mods/texture-packs/SLUS-01159"
 ART = ROOT / "assets/remaster/source/comet_sushi_billboard_generated.png"
 OUT = ROOT / "assets/remaster/stage_comet_billboard"
 MANIFEST = ROOT / "assets/remaster/stage_comet_billboard_manifest.json"
-SCALE = 4
+SCALE = 32  # 112 x 111 becomes 3584 x 3552.
 TEXTURES = {
     "sushi_billboard_lit": "texupload-P4-D9258BCBB95D027C-D6A5ECF6FD1E15DA-64x256-0-144-112x111-P1-15.png",
     "sushi_billboard_unlit": "texupload-P4-D9258BCBB95D027C-3CB111394993E113-64x256-0-144-112x111-P1-15.png",
@@ -48,7 +48,7 @@ def build() -> int:
             target = OUT / filename
             layer = painted if kind == "sushi_billboard_lit" else dark
             subprocess.run(["magick", str(source), "-alpha", "extract", "-filter",
-                            "Point", "-resize", "400%", str(alpha)], check=True)
+                            "Point", "-resize", f"{SCALE * 100}%", str(alpha)], check=True)
             subprocess.run(["magick", str(layer), str(alpha), "-alpha", "off",
                             "-compose", "CopyOpacity", "-composite", "-strip",
                             "-define", "png:color-type=6", f"PNG32:{target}"], check=True)

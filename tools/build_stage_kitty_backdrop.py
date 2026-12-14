@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Slice one coherent remastered Kitty-N backdrop into its 4x4 PS1 atlas."""
+"""Slice one coherent 4K Kitty-N backdrop into its 4x4 PS1 atlas."""
 
 import json
 from pathlib import Path
@@ -16,7 +16,7 @@ ART = ROOT / "assets/remaster/source/kitty_studio_backdrop_generated.png"
 OUT = ROOT / "assets/remaster/stage_kitty"
 MANIFEST = ROOT / "assets/remaster/stage_kitty_manifest.json"
 PREFIX = "texupload-P4-4A7BD1F21B900318-"
-TILE_WIDTH, TILE_HEIGHT, SCALE = 64, 44, 6
+TILE_WIDTH, TILE_HEIGHT, SCALE = 64, 44, 16  # Atlas: 4096 x 2816.
 
 
 def source_position(filename: str) -> tuple[int, int]:

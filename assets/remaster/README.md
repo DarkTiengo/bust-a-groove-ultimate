@@ -61,7 +61,7 @@ em 6×; os demais objetos continuam em 4×.
 O estúdio da Kitty-N recebeu um fundo 2D novo, pintado como uma cena única e
 recortado nas mesmas 16 peças de 64 × 44 pixels do atlas original. A arte-base
 está em `source/kitty_studio_backdrop_generated.png`; o jogo usa as 16 imagens
-de `stage_kitty/` em 6×, próximo da resolução da pintura de origem. A
+de `stage_kitty/` em 16× (atlas final de 4096 × 2816). A
 comparação anterior em jogo está em
 `analysis/stage_kitty_final/fundo_antes_depois.png`. Esse lote não modifica a
 geometria do palco nem acrescenta parallax artificial ao fundo.
@@ -98,7 +98,7 @@ também aparecem como páginas. `tools/build_stage_kitty_pages.py` valida que
 cada original tem os mesmos pixels do upload e copia a mesma arte para as
 páginas listadas em `stage_kitty_pages_manifest.json`. Assim, a alternância
 entre os dois caminhos de renderização não reintroduz a imagem antiga. As 16
-páginas do fundo acompanham os uploads em 6×; as outras 17 seguem em 4×.
+páginas do fundo acompanham os uploads em 16×; as outras 17 seguem em 4×.
 Uma folha de contato das páginas capturadas revelou ainda 19 recortes de
 painéis, treliças, cortinas, TV, emblema e equipamentos do estúdio que
 permaneciam em 2×.
@@ -204,8 +204,9 @@ Compare `analysis/stage_shorty_complete/before_after.png`; os detalhes
 complementares são discretos nesse enquadramento. A água animada foi tratada
 separadamente no lote de líquidos abaixo.
 As duas páginas da árvore principal e a faixa panorâmica da floresta agora
-recebem detalhe fino de `source/shorty_foliage_generated.png` em 6×, mantendo as
-cores, silhuetas e máscaras originais. As outras 29 páginas continuam em 4×.
+recebem detalhe fino de `source/shorty_foliage_generated.png` em 24× e 15×,
+respectivamente: cada uma alcança 3840 pixels de largura. As cores, silhuetas
+e máscaras originais permanecem; as outras 29 páginas continuam em 4×.
 A comparação anterior dos PNGs em 4× está em
 `analysis/foliage_tree_before_after.png` e
 `analysis/foliage_forest_before_after.png`; a comparação da região superior
@@ -273,7 +274,7 @@ novo em tempo de execução.
 O outdoor quadrado do Sushi Boy recebeu uma restauração visual mais forte:
 `source/comet_sushi_billboard_generated.png` conserva a composição da placa
 original, e `stage_comet_billboard/` contém as variantes iluminada e apagada
-em 4×, com alfa idêntico aos uploads originais. A
+em 32× (3584 × 3552), com alfa idêntico aos uploads originais. A
 comparação dentro do jogo está em
 `analysis/stage_comet_billboard_final/outdoor_antes_depois.jpg`.
 O teste de 400 quadros durante Heat × Comet não indicou regressão do lote:
@@ -281,6 +282,29 @@ O teste de 400 quadros durante Heat × Comet não indicou regressão do lote:
 genéricos em 4×, ambos no llvmpipe. Esses números não representam FPS na GPU
 física. Nos dois casos, o runtime registrou um erro de memória ao encerrar o
 teste após salvar as capturas; o defeito não foi causado por estas texturas.
+
+Na passagem de superfícies em destaque, `tools/build_stage_comet_neon_4k.py`
+redesenha os letreiros SUSHI PLANET e SUSHI da Comet com letras nítidas e o
+mesmo esquema de cores neon. O painel frontal usa um atlas de 2380 × 3757,
+com o recorte sobreposto correspondente, e a placa vertical da torre usa
+1280 × 3712; as variantes acesa e apagada conservam o alfa capturado.
+`tools/build_stage_kitty_backdrop.py` amplia o fundo inteiro para 4096 × 2816
+antes de recortar as 16 peças, que são espelhadas nas respectivas páginas por
+`tools/build_stage_kitty_pages.py`. Em Jungle Tours, a faixa da floresta e as
+duas árvores principais chegam a 3840 pixels de largura; no Heat, as seis
+variantes da parede alta do grupo `D093735324A304FC` chegam a 3735 pixels de
+altura. As placas pequenas e os ladrilhos repetidos da discoteca permanecem
+na escala anterior: no replay a 1280 × 720, já excedem o tamanho dos polígonos
+em tela. A ampliação do fundo Kitty-N e do outdoor parte das pinturas-base
+existentes; ela aumenta a amostragem, sem inventar detalhe ausente na fonte.
+No pacote de teste, os 984 arquivos ocuparam 906,3 MiB decodificados em RGBA,
+abaixo do teto de pré-carregamento de 2 GiB; os quatro replays terminaram sem
+falhas de substituição. Em 200 quadros no llvmpipe, Kitty-N passou de 3350 para
+3192 ms. Comet passou de 1852/1811 ms em duas amostras anteriores para 2139 ms
+com todos os novos painéis. Isso mostra custo nessa rota de software; ainda
+falta medir na GPU física. A perda de desempenho percebida antes deste lote
+precisa ser investigada separadamente, pois estes números não identificam sua
+causa. Capturas e logs estão em `analysis/stage_highlights_4k/`.
 Essa contagem não representa todas as cenas do jogo. Personagens secretos,
 fases, finais, vídeos STR e imagens transferidas diretamente para a VRAM podem
 exigir outras capturas ou um método de substituição próprio. A melhoria dos
@@ -346,6 +370,9 @@ python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_liq
 python3 tools/build_stage_comet_billboard.py
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_billboard_manifest.json --check
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_billboard_manifest.json
+python3 tools/build_stage_comet_neon_4k.py
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_neon_4k_manifest.json --check
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_neon_4k_manifest.json
 python3 tools/build_remaster_names.py
 python3 tools/build_remaster_name_pages.py
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/name_pages_manifest.json
@@ -358,6 +385,9 @@ pacote antes da troca. Ative **HD Texture Packs → Load replacements** e deixe
 **Dump textures** desligado. O teste visual automatizado da seleção usa
 `tests/character_gallery.input`; a montagem está em
 `analysis/asset_audit/remaster_gallery_sheet.png`.
+O construtor dos letreiros da Comet usa `rsvg-convert` (librsvg) e a fonte
+Liberation Sans para renderizar letras vetoriais, além do ImageMagick usado
+pelos demais construtores.
 
 Para reconstruir o segundo lote (`rsvg-convert`, FFmpeg e ImageMagick
 necessários):

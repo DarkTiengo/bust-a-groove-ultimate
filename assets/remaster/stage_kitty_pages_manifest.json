@@ -24,7 +24,7 @@
       "texture": "texpage-P4-0BDF13675BFB2CB4-C6A844621A90C319-64x256-64-0-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-C6A844621A90C319-64x256-64-0-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-C6A844621A90C319-64x256-64-0-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_light",
@@ -48,7 +48,7 @@
       "texture": "texpage-P4-0FDE04A0E05C10AE-28FD8A1BD7D8DE05-64x256-128-0-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-28FD8A1BD7D8DE05-64x256-128-0-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-28FD8A1BD7D8DE05-64x256-128-0-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_mono_atlas",
@@ -84,7 +84,7 @@
       "texture": "texpage-P4-33AA806472A48D20-71CA3CB11C82B2C0-64x256-128-132-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-71CA3CB11C82B2C0-64x256-128-132-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-71CA3CB11C82B2C0-64x256-128-132-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_monitor",
@@ -108,7 +108,7 @@
       "texture": "texpage-P4-392AD9A639D6D7B1-5991E045E01EF58D-64x256-64-44-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-5991E045E01EF58D-64x256-64-44-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-5991E045E01EF58D-64x256-64-44-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_support",
@@ -132,7 +132,7 @@
       "texture": "texpage-P4-4A7A4556A8DA22D0-8DB8D8473F2C55EF-64x256-128-88-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-8DB8D8473F2C55EF-64x256-128-88-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-8DB8D8473F2C55EF-64x256-128-88-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_kitty_backdrop_64_88",
@@ -144,7 +144,7 @@
       "texture": "texpage-P4-4FA10B028DA02A01-A8A52F0445D1D5BF-64x256-64-88-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-A8A52F0445D1D5BF-64x256-64-88-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-A8A52F0445D1D5BF-64x256-64-88-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_kitty_backdrop_0_0",
@@ -156,7 +156,7 @@
       "texture": "texpage-P4-501ACC5A31FC160E-2D2CBDF21A3FC280-64x256-0-0-64x44-P1-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-2D2CBDF21A3FC280-64x256-0-0-64x44-P1-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-2D2CBDF21A3FC280-64x256-0-0-64x44-P1-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_monitor_side",
@@ -192,7 +192,7 @@
       "texture": "texpage-P4-6EF4926AF77181D4-366CED72B75F2CD9-64x256-0-132-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-366CED72B75F2CD9-64x256-0-132-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-366CED72B75F2CD9-64x256-0-132-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_monitor_trim",
@@ -216,7 +216,7 @@
       "texture": "texpage-P4-79BF56008F5E6E68-04D3F32C7092D57E-64x256-0-44-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-04D3F32C7092D57E-64x256-0-44-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-04D3F32C7092D57E-64x256-0-44-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_camera_a",
@@ -264,7 +264,7 @@
       "texture": "texpage-P4-8B47B30E09EF535C-307D91AFDEB682E0-64x256-128-44-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-307D91AFDEB682E0-64x256-128-44-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-307D91AFDEB682E0-64x256-128-44-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_kitty_backdrop_192_0",
@@ -276,7 +276,7 @@
       "texture": "texpage-P4-8F9EA66BF9AC25DA-1CC02F6583C85753-64x256-192-0-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-1CC02F6583C85753-64x256-192-0-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-1CC02F6583C85753-64x256-192-0-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_red_crop",
@@ -300,7 +300,7 @@
       "texture": "texpage-P4-945A0FC6B72EED42-BEBAB4265592D963-64x256-64-132-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-BEBAB4265592D963-64x256-64-132-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-BEBAB4265592D963-64x256-64-132-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_exit",
@@ -336,7 +336,7 @@
       "texture": "texpage-P4-AFFBAD12467A283D-7672646DDA5446A5-64x256-0-88-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-7672646DDA5446A5-64x256-0-88-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-7672646DDA5446A5-64x256-0-88-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_kitty_backdrop_192_88",
@@ -348,7 +348,7 @@
       "texture": "texpage-P4-C5EAA2194A624E93-C85AD38882A6FAE8-64x256-192-88-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-C85AD38882A6FAE8-64x256-192-88-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-C85AD38882A6FAE8-64x256-192-88-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_kitty_backdrop_192_132",
@@ -360,7 +360,7 @@
       "texture": "texpage-P4-D52188CE3B6727B9-23AFD435D4F80DBF-64x256-192-132-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-23AFD435D4F80DBF-64x256-192-132-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-23AFD435D4F80DBF-64x256-192-132-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     },
     {
       "name": "kitty_page_studio_camera_b",
@@ -396,7 +396,7 @@
       "texture": "texpage-P4-EE6B2E6B36A7A683-81DC8342F1A2C1E1-64x256-192-44-64x44-P0-15.png",
       "source_texture": "texupload-P4-4A7BD1F21B900318-81DC8342F1A2C1E1-64x256-192-44-64x44-P0-15.png",
       "source_asset": "stage_kitty/texupload-P4-4A7BD1F21B900318-81DC8342F1A2C1E1-64x256-192-44-64x44-P0-15.png",
-      "scale": 6
+      "scale": 16
     }
   ]
 }

@@ -515,6 +515,26 @@ janelas de 600 quadros no llvmpipe, Shorty marcou 12.383 ms antes e 12.359 ms
 depois; Heat, 11.546 ms e 11.584 ms. A diferença ficou abaixo de 0,4% em cada
 janela. Os logs e quadros estão em `analysis/texture_highres_benchmark/`.
 
+A passagem de superfícies em destaque para 4K mantém os atlas e a malha
+originais. `tools/build_stage_comet_neon_4k.py` redesenha o texto neon dos
+painéis frontal e vertical da Comet, incluindo as variantes acesa/apagada e o
+recorte sobreposto; `tools/build_stage_comet_billboard.py` recompõe o outdoor
+em 3584 × 3552. O fundo pintado de Kitty-N é recortado de um atlas de
+4096 × 2816 por `tools/build_stage_kitty_backdrop.py`; as 16 páginas
+equivalentes acompanham o mesmo tamanho por
+`tools/build_stage_kitty_pages.py`. A faixa de floresta e as árvores de Shorty
+alcançam 3840 pixels de largura, enquanto seis variantes da parede alta do
+Heat alcançam 3735 pixels de altura. Os manifestos em `assets/remaster/`
+registram a escala por textura. A lista reproduzível de construção e
+instalação está em `assets/remaster/README.md`.
+Os replays isolados de Comet, Kitty-N, Shorty e Heat carregaram 984/984
+substituições sem erros, somando 906,3 MiB RGBA. Os quadros e logs estão em
+`analysis/stage_highlights_4k/`. Em 200 quadros no llvmpipe, Kitty-N foi de
+3350 para 3192 ms; Comet foi de 1852/1811 ms (duas amostras anteriores) para
+2139 ms. A diferença da Comet exige medição na GPU física antes de qualquer
+conclusão sobre FPS real. Uma queda percebida antes desta passagem é uma
+investigação separada.
+
 **Peças de maior destaque nos cenários anteriores.** A barraca central do
 Sushi Planet ganhou veios finos de madeira em quatro uploads já tratados,
 usando `assets/remaster/source/sushi_wood_generated.png`. Duas imagens ficam

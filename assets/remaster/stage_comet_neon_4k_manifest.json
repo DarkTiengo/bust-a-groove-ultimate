@@ -1,0 +1,53 @@
+{
+  "game_serial": "SLUS-01159",
+  "scale": 17,
+  "assets": [
+    {
+      "name": "comet_front_neon_lit",
+      "asset": "stage_comet_neon_4k/texupload-P4-DF399F50D0440C6B-A04B2EE7723C98F0-64x256-116-3-140x221-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-A04B2EE7723C98F0-64x256-116-3-140x221-P0-15.png",
+      "source_dimensions": [
+        140,
+        221
+      ]
+    },
+    {
+      "name": "comet_front_neon_lit_crop",
+      "asset": "stage_comet_neon_4k/texupload-P4-DF399F50D0440C6B-A04B2EE7723C98F0-64x256-116-13-132x98-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-A04B2EE7723C98F0-64x256-116-13-132x98-P0-15.png",
+      "source_dimensions": [
+        132,
+        98
+      ]
+    },
+    {
+      "name": "comet_front_neon_unlit",
+      "asset": "stage_comet_neon_4k/texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-116-3-140x221-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-116-3-140x221-P0-15.png",
+      "source_dimensions": [
+        140,
+        221
+      ]
+    },
+    {
+      "name": "comet_tower_neon_lit",
+      "asset": "stage_comet_neon_4k/texupload-P4-DF399F50D0440C6B-2C38B4EB7B5C5EBD-64x256-160-1-40x116-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-2C38B4EB7B5C5EBD-64x256-160-1-40x116-P0-15.png",
+      "source_dimensions": [
+        40,
+        116
+      ],
+      "scale": 32
+    },
+    {
+      "name": "comet_tower_neon_unlit",
+      "asset": "stage_comet_neon_4k/texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-160-1-40x116-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-160-1-40x116-P0-15.png",
+      "source_dimensions": [
+        40,
+        116
+      ],
+      "scale": 32
+    }
+  ]
+}
