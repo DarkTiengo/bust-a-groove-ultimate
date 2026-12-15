@@ -19,7 +19,8 @@ code from **your own disc** on your own computer.
 
 - A 64-bit (x86-64) Linux PC with an OpenGL GPU
 - Your US disc, **SLUS-01159**, as `.cue` + `.bin` with a single track
-  (`.chd` also works if `chdman` is installed).
+  (the `.bin` alone also works, and `.chd` if `chdman` is installed).
+  `--disc` accepts the `.cue`, the `.bin` or the `.chd`.
   SHA-1 of the `.bin`: `451e6a20f719c0cb718c1eea3575f7959627a5bb`
 - Internet access, about 5 GB of free space and 8 GB of RAM for the build
 

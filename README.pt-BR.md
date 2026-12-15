@@ -19,7 +19,8 @@ disco**, no seu computador.
 
 - PC Linux de 64 bits (x86-64) com placa de vídeo OpenGL
 - O seu disco americano, **SLUS-01159**, em `.cue` + `.bin` com uma única trilha
-  (`.chd` também serve, se o `chdman` estiver instalado).
+  (o `.bin` sozinho também serve, e o `.chd` se o `chdman` estiver instalado).
+  Pode apontar `--disc` para o `.cue`, o `.bin` ou o `.chd`.
   SHA-1 do `.bin`: `451e6a20f719c0cb718c1eea3575f7959627a5bb`
 - Internet, cerca de 5 GB livres e 8 GB de memória para compilar
 

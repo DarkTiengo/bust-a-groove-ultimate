@@ -4,6 +4,7 @@
 #
 #   ./install.sh                      asks for what it needs / pergunta o que precisa
 #   ./install.sh --disc FILE.cue      US disc, SLUS-01159 / disco americano
+#                                     (.cue, .bin or/ou .chd)
 #     --yes       no questions / sem perguntas
 #     --steam     add a Steam shortcut / cria o atalho na Steam
 #     --no-deps   do not install system packages / não instala pacotes do sistema
@@ -43,13 +44,13 @@ fi
 # --- disc -------------------------------------------------------------------
 NAME="Bust A Groove 2 (USA)"; LOCAL="$ROOT/$NAME/$NAME.cue"
 if [[ -z "$DISC" && ! -f "$LOCAL" ]]; then
-    [[ $YES == 0 ]] || die "Use --disc FILE.cue" "Use --disc ARQUIVO.cue"
-    read -r -p "$(t "Path to your disc's .cue file: " "Caminho do .cue do seu disco: ")" DISC
+    [[ $YES == 0 ]] || die "Use --disc FILE.cue (or .bin/.chd)" "Use --disc ARQUIVO.cue (ou .bin/.chd)"
+    read -r -p "$(t "Path to your disc (.cue, .bin or .chd): " "Caminho do seu disco (.cue, .bin ou .chd): ")" DISC
     DISC="${DISC/#\~/$HOME}"; DISC="${DISC#[\'\"]}"; DISC="${DISC%[\'\"]}"
     DISC="$(realpath -- "$DISC")"
 fi
 [[ -z "$DISC" || -f "$DISC" ]] || die "File not found: $DISC" "Arquivo não encontrado: $DISC"
-[[ -z "$DISC" || "${DISC,,}" == *.cue || "${DISC,,}" == *.chd ]] || die "Give the .cue (or .chd) file." "Aponte o arquivo .cue (ou .chd)."
+case "${DISC,,}" in ""|*.cue|*.bin|*.chd) ;; *) die "Give the .cue, .bin or .chd file." "Aponte o arquivo .cue, .bin ou .chd." ;; esac
 
 # --- immutable systems: build inside a Distrobox ------------------------------
 if [[ $DEPS == 1 && ! -f /run/.containerenv && ! -f /.dockerenv ]] &&
@@ -145,6 +146,8 @@ if [[ ! -f "$LOCAL" ]]; then
     if [[ "${DISC,,}" == *.chd ]]; then
         command -v chdman >/dev/null || die "Reading .chd here needs chdman (mame-tools). Or use the .cue/.bin." "Para ler .chd aqui é preciso o chdman (mame-tools). Ou use o .cue/.bin."
         chdman extractcd -i "$DISC" -o "$TMP/$NAME.cue" -ob "$TMP/$NAME.bin"
+    elif [[ "${DISC,,}" == *.bin ]]; then   # single-track image: the .bin alone is the whole disc
+        cp --reflink=auto -- "$DISC" "$TMP/$NAME.bin"
     else
         mapfile -t BINS < <(tr -d '\r' < "$DISC" | sed -nE 's/^[[:space:]]*FILE[[:space:]]+"?([^"]*[^" ])"?[[:space:]]+BINARY.*/\1/Ip')
         [[ ${#BINS[@]} == 1 ]] || die "The .cue must have exactly one .bin track." "O .cue precisa ter exatamente um .bin."

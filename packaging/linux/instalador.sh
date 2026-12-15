@@ -3,7 +3,7 @@
 # Não pede senha: instala só para o usuário atual.
 #   ./BustAGroove2-linux.run                 com janelas (ou perguntas no terminal)
 #   ./BustAGroove2-linux.run --sim           sem perguntas
-#     --disco ARQUIVO.cue|.chd   já deixa o disco escolhido
+#     --disco ARQUIVO.cue|.bin|.chd já deixa o disco escolhido
 #     --steam                    cria o atalho na Steam
 #     --pasta PASTA              onde instalar
 set -euo pipefail
@@ -45,13 +45,13 @@ pergunta() { [[ $SIM == 0 ]] || return 1
     zenity) zenity --question --title "$NOME" --width 420 --text "$1" ;;
     *) local r; read -r -p "$1 [s/N] " r; [[ "$r" == [sSyY]* ]] ;; esac; }
 escolhe_disco() { case $UI in
-    kdialog) kdialog --title "Disco do jogo" --getopenfilename "$HOME" "Disco de PlayStation (*.cue *.chd)" ;;
-    zenity) zenity --file-selection --title "Disco do jogo" --file-filter="Disco de PlayStation | *.cue *.chd" ;;
-    *) local r; read -r -p "Caminho do .cue ou .chd (vazio para depois): " r; printf '%s' "${r/#\~/$HOME}" ;; esac; }
+    kdialog) kdialog --title "Disco do jogo" --getopenfilename "$HOME" "Disco de PlayStation (*.cue *.bin *.chd)" ;;
+    zenity) zenity --file-selection --title "Disco do jogo" --file-filter="Disco de PlayStation | *.cue *.bin *.chd" ;;
+    *) local r; read -r -p "Caminho do .cue, .bin ou .chd (vazio para depois): " r; printf '%s' "${r/#\~/$HOME}" ;; esac; }
 
 [[ "$(uname -m)" == x86_64 ]] || erro "Este jogo precisa de um computador x86-64."
 if [[ -z "$DISCO" && ! -f "$DESTINO/settings.toml" ]] &&
-   pergunta "O jogo precisa do seu disco americano (SLUS-01159) em .cue/.bin ou .chd. Quer apontar o arquivo agora? (Dá para fazer depois, com o controle.)"; then
+   pergunta "O jogo precisa do seu disco americano (SLUS-01159) em .cue, .bin ou .chd. Quer apontar o arquivo agora? (Dá para fazer depois, com o controle.)"; then
     DISCO="$(escolhe_disco || true)"
 fi
 [[ -z "$DISCO" || -f "$DISCO" ]] || erro "Não achei o arquivo $DISCO"
