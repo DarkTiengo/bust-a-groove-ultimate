@@ -111,8 +111,13 @@ Cerca de 16 minutos em tela cheia, 165 Hz, 4x, com jogador (59.411 quadros).
 - **Engasgos a cada 60 vblanks:** 208 dos 244 atrasos acima de 3 ms caíram em
   múltiplos de 60. A gravação de replays resume o estado do jogo nesse mesmo
   intervalo, a 2,2 ms de CPU por vez (gdb, nos menus). `jogar.sh` agora a
-  desliga. Os engasgos não se repetiram fora da tela nem com a gravação
-  ligada, então falta confirmar a melhora em tela cheia.
+  desliga. Numa segunda sessão em tela cheia sem a gravação
+  (6,7 min, 24.062 quadros), nenhum dos 400 quadros múltiplos de 60 atrasou
+  mais de 0,7 ms; no mesmo trecho da primeira, 12 passaram de 1 ms (máximo
+  4,96 ms). Os engasgos fortes da primeira sessão vieram depois dos 8 min,
+  duração que a segunda não atingiu. A fila de áudio ficou entre 34 e 74 ms,
+  sem falhas nem rajadas de velocidade, mesmo com Alt+Tab (confirmado pelo
+  jogador).
 
 ## Repetição
 
