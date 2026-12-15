@@ -290,7 +290,7 @@ fetch() {   # dir url patch...
 }
 step "Downloading PSXRecomp and Recomp UI" "Baixando PSXRecomp e Recomp UI"
 fetch psxrecomp https://github.com/RetroPortingToolKit/psxrecomp \
-    patches/psxrecomp-{ascii-patch,hd-menu-upload,2d-widescreen-art,postfx-lighting,hd-composition-cache,hd-page-priority,couch-launcher,postfx-emitters,render-thread-exit,hd-preload-2gb,hd-gpu-compose,linux-vblank}.diff
+    patches/psxrecomp-{ascii-patch,hd-menu-upload,2d-widescreen-art,postfx-lighting,hd-composition-cache,hd-page-priority,couch-launcher,postfx-emitters,render-thread-exit,hd-preload-2gb,hd-gpu-compose,linux-vblank,ntsc-vblank-rate}.diff
 fetch recomp-ui https://github.com/RetroPortingToolKit/recomp-ui patches/recomp-ui-couch-launcher.diff
 bash psxrecomp/tools/ci/vendor_deps.sh psx_libwebp
 

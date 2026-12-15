@@ -102,6 +102,7 @@ git -C psxrecomp apply ../patches/psxrecomp-render-thread-exit.diff
 git -C psxrecomp apply ../patches/psxrecomp-hd-preload-2gb.diff
 git -C psxrecomp apply ../patches/psxrecomp-hd-gpu-compose.diff
 git -C psxrecomp apply ../patches/psxrecomp-linux-vblank.diff
+git -C psxrecomp apply ../patches/psxrecomp-ntsc-vblank-rate.diff
 git clone https://github.com/RetroPortingToolKit/recomp-ui.git recomp-ui
 git -C recomp-ui checkout 5c4af8d103678a9a21ed56abc5351fed6353cfd8
 git -C recomp-ui apply ../patches/recomp-ui-couch-launcher.diff
@@ -703,6 +704,13 @@ sem underruns ou descartes nos dez segundos medidos. O teste de áudio usou
 `--hidden-window`, portanto não exibiu imagem no monitor. Para jogar com a
 janela visível, use o comando acima sem essa opção. Se outra máquina tiver
 estalos de áudio, aumente `buffer_ms` em passos de 10–20 ms e repita a medição.
+
+O jogo conta as batidas em vblanks e só consulta a posição do CD no começo da
+música. Por isso [patches/psxrecomp-ntsc-vblank-rate.diff](../patches/psxrecomp-ntsc-vblank-rate.diff)
+usa o vblank NTSC do console (59,826 Hz) no lugar dos 60 Hz redondos do
+framework, que adiantavam as batidas até 357 ms na mesma música. Detalhes em
+[TIMING_REPORT.md](../TIMING_REPORT.md). `tools/measure_rhythm_sync.py` repete
+a medição em tempo real; a música toca e a tela é ocupada por uns dois minutos.
 
 O próximo marco é vencer uma música com controle real e comparar a
 sincronização acústica com a execução original. Só depois faz sentido elevar

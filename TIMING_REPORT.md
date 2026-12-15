@@ -62,6 +62,39 @@ uma gravação acústica simultânea de tela e alto-falantes. Ainda falta compar
 a fase com o console/emulador de referência e medir a cadeia física de entrada
 e saída em diferentes PCs.
 
+## Batida × música ao longo da fase (15 de dezembro de 2026)
+
+As medições acima cobrem trechos curtos e não viam uma deriva lenta. O jogo lê
+a posição do CD (GetlocL) só no início da música. Depois, o callback de vblank
+incrementa `0x8008A354` e a batida vem da tabela em `0x8005F7E0`, gerada como
+`início + i × vblanks/batidas`. Nada ressincroniza com o áudio.
+
+| Música capturada | BPM medido no áudio do CD | Vblanks por batida | Vblank presumido pela tabela |
+| --- | ---: | ---: | ---: |
+| 1 | 132,00 | 27,198 | 59,83 Hz |
+| 2 | 125,04 | 28,705 | 59,82 Hz |
+
+O console NTSC tem 59,826 Hz; o framework usava 60,00 Hz. Diferença acumulada
+entre a batida do áudio e a da tabela, em relação ao início:
+
+| Instante | 60,00 Hz (antes) | 59,826 Hz (depois) |
+| ---: | ---: | ---: |
+| 54 s | −115 ms | +1 ms |
+| 98 s | −231 ms | −20 ms |
+| 143 s | −357 ms | +15 ms |
+
+Em tempo real (tela cheia, 4×, painel de 165 Hz, 110 s): vblank do jogo de
+16,715 ms em média (ideal 16,715) com desvio de 0,46 ms, 737,139 amostras por
+vblank (ideal 737,138), fila de áudio de 31 a 78 ms, nenhum underrun ou
+descarte. A correção média de taxa do áudio caiu de cerca de −0,1 % para
+−0,004 %.
+
+**Em aberto:** em algumas execuções na fase da Comet a imagem ficou 485 ms
+parada (29 vblanks), com música e lógica em dia, e houve atrasos de cerca de
+5 ms a cada 60 vblanks. O contador de quadros desenhados do jogo para no mesmo
+trecho. Não ocorreu em execuções ocultas sem comandos. `PSX_HOST_VBLANK=0`
+não elimina os atrasos. Causa ainda não identificada.
+
 ## Repetição
 
 Os scripts usam o disco local, o build em `build-release/` e o estado em

@@ -1,0 +1,117 @@
+diff --git a/runtime/include/psx_video_timing.h b/runtime/include/psx_video_timing.h
+index 1769fd13..77e97841 100644
+--- a/runtime/include/psx_video_timing.h
++++ b/runtime/include/psx_video_timing.h
+@@ -15,8 +15,14 @@
+  * frame on the period is exactly the new standard's. No extra state is
+  * needed across savestates: the GPU snapshot carries the mode bit.
+  *
+- * The periods keep the framework's round 60/50 Hz constants so NTSC timing
+- * is bit-identical to the region-only model this replaces. */
++ * NTSC is the hardware's non-interlaced rate: 263 lines at 15734.26 Hz =
++ * 59.826 Hz. The round 60 Hz used before is 0.29 % fast against the CD/XA and
++ * SPU clock, which is invisible in most games but not in one that counts
++ * VBlanks to follow a song: Bust A Groove 2 reads the disc position once, at
++ * the start of the song, then takes every beat from a VBlank table. Its
++ * tables only match the recorded music (132.00 and 125.04 BPM measured) at
++ * 59.82-59.83 Hz; at 60 Hz the beats ran 2.8 ms per second ahead of the music,
++ * about 0.45 s by the end of a song. PAL keeps the round 50 Hz. */
+ 
+ #include <stdint.h>
+ 
+@@ -24,12 +30,12 @@
+ extern "C" {
+ #endif
+ 
+-#define PSX_VBLANK_CYCLES_NTSC   564480u  /* 33.8688 MHz / 60 Hz */
++#define PSX_VBLANK_CYCLES_NTSC   566122u  /* 33.8688 MHz / 59.826 Hz */
+ #define PSX_VBLANK_CYCLES_PAL    677376u  /* 33.8688 MHz / 50 Hz */
+ #define PSX_LINES_PER_FRAME_NTSC 263u
+ #define PSX_LINES_PER_FRAME_PAL  314u
+ /* Timer 1 HBlank clock: one frame's cycles spread over its scanlines,
+- * truncated (NTSC 564480 / 263 = 2146, PAL 677376 / 314 = 2157). */
++ * truncated (NTSC 566122 / 263 = 2152, PAL 677376 / 314 = 2157). */
+ #define PSX_HBLANK_CYCLES_NTSC   (PSX_VBLANK_CYCLES_NTSC / PSX_LINES_PER_FRAME_NTSC)
+ #define PSX_HBLANK_CYCLES_PAL    (PSX_VBLANK_CYCLES_PAL / PSX_LINES_PER_FRAME_PAL)
+ 
+diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
+index b3c97bd9..f3f6512b 100644
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -1665,7 +1665,10 @@ static_assert((int)PSX_MOD_CONTROLLER_DIGITAL ==
+               (int)PSXRecompV4::PAD_MODE_DIGITAL);
+ static double        g_host_refresh_hz = 0.0;
+ static double        g_host_refresh_max_hz = 0.0;   /* panel maximum (VRR) */
+-static constexpr double PSX_FRAME_PERIOD_MS = 1000.0 / 59.94;
++/* The guest's own VBlank period in wall time, so one second of play produces
++ * one second of SPU/XA audio and the audio bridge has no standing skew. */
++static constexpr double PSX_FRAME_PERIOD_MS =
++    1000.0 * (double)PSX_VBLANK_CYCLES_NTSC / 33868800.0;
+ static double        g_guest_frame_period_ms = PSX_FRAME_PERIOD_MS;
+ static double        g_frame_period_ms = PSX_FRAME_PERIOD_MS;
+ static int           g_host_refresh_display_idx = -2;
+diff --git a/runtime/tests/test_psx_video_timing.c b/runtime/tests/test_psx_video_timing.c
+index a4ce4fe8..62811ff6 100644
+--- a/runtime/tests/test_psx_video_timing.c
++++ b/runtime/tests/test_psx_video_timing.c
+@@ -15,7 +15,7 @@
+ #include <stdio.h>
+ 
+ #define MAX_EDGES 64u
+-#define STEP      16u   /* divides both periods and every switch point */
++#define STEP      2u    /* divides both periods and every switch point */
+ 
+ static uint64_t s_now;
+ static uint32_t s_since_vblank;
+@@ -69,9 +69,9 @@ int main(void) {
+ 
+     /* Power-on default and the derived clocks for each standard. */
+     expect_u64("default ntsc", (uint64_t)psx_video_timing_is_pal(), 0u);
+-    expect_u64("ntsc period", g_psx_vblank_cycles, 564480u);
++    expect_u64("ntsc period", g_psx_vblank_cycles, 566122u);
+     expect_u64("ntsc lines", g_psx_lines_per_frame, 263u);
+-    expect_u64("ntsc hblank", g_psx_hblank_cycles, 2146u);
++    expect_u64("ntsc hblank", g_psx_hblank_cycles, 2152u);
+     expect_u64("gp1 0x08000008 is pal",
+                (uint64_t)psx_gp1_display_mode_is_pal(0x08000008u), 1u);
+     expect_u64("gp1 0x08000002 is ntsc",
+@@ -84,7 +84,7 @@ int main(void) {
+                    psx_video_timing_generation(), gen);
+     }
+ 
+-    /* 1. NTSC frames: 564480 cycles each. */
++    /* 1. NTSC frames: 566122 cycles each. */
+     run_until(2u * N);
+     expect_edge(0, N);
+     expect_edge(1, 2u * N);
+@@ -107,13 +107,13 @@ int main(void) {
+     expect_edge(4, 2u * N + 3u * P);
+ 
+     /* 3. PAL -> NTSC before the NTSC period elapsed (WipEout 3 PAL + NTSC
+-     * patch writes GP1(08h)=0x08000002): the frame ends 564480 from its
+-     * start, then every frame is 564480. */
++     * patch writes GP1(08h)=0x08000002): the frame ends 566122 from its
++     * start, then every frame is 566122. */
+     {
+         const uint64_t start = 2u * N + 3u * P;
+         run_until(start + 200000u);
+         gp1_display_mode(0x08000002u);
+-        expect_u64("ntsc after GP1(08h) bit 3 clear", g_psx_vblank_cycles, 564480u);
++        expect_u64("ntsc after GP1(08h) bit 3 clear", g_psx_vblank_cycles, 566122u);
+         run_until(start + 3u * N);
+         expect_u64("edges through ntsc", s_edge_count, 8u);
+         expect_edge(5, start + N);
+@@ -123,11 +123,11 @@ int main(void) {
+ 
+     /* 4. PAL -> NTSC after the NTSC period already elapsed: the frame in
+      * progress ends at the switch; the overshoot carries, so the frame grid
+-     * stays on start + k * 564480. */
++     * stays on start + k * 566122. */
+     {
+         const uint64_t start = 2u * N + 3u * P + 3u * N;
+         gp1_display_mode(0x08000008u);           /* back to PAL at an edge */
+-        run_until(start + 600000u);              /* past 564480, short of PAL */
++        run_until(start + 600000u);              /* past 566122, short of PAL */
+         expect_u64("no edge yet in pal frame", s_edge_count, 8u);
+         gp1_display_mode(0x08000000u);           /* NTSC */
+         expect_u64("edge at switch", s_edge_count, 9u);
