@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build matching 4x replacements for the visible Sushi Planet texture pages."""
+"""Build Sushi Planet pages, including crops of the high-res Comet neon signs."""
 
 import json
 import math
@@ -71,6 +71,11 @@ CURATED_UPLOAD = {
     141: "texupload-P4-5007C63394CEDBB6-EA311CFC5C403320-64x256-0-36-128x47-P1-15.png",
 }
 
+GUITAR_PAGE_PALETTE = {80: "87E62821C1A5DD25", 81: "BB6674740FE6F03A"}
+SUSHINO_PAGE_PALETTE = {170: "30C5485254E2FC89", 171: "BB6674740FE6F03A"}
+PAGE_SCALE = {80: 16, 81: 16, 170: 12, 171: 12}
+COMET_NEON = ROOT / "assets/remaster/stage_comet_guitar_neon"
+
 
 def detail_color(base: Path, source: Path, target: Path, style: str) -> None:
     """Add small, color-aware material detail without changing the PS1 alpha."""
@@ -135,6 +140,26 @@ def detail_color(base: Path, source: Path, target: Path, style: str) -> None:
 def build_one(page: int) -> None:
     name = PAGES[page]
     source, target = SOURCE/name, OUT/name
+    if page in GUITAR_PAGE_PALETTE:
+        palette = GUITAR_PAGE_PALETTE[page]
+        full = COMET_NEON / ("texupload-P4-DF399F50D0440C6B-" + palette +
+                             "-64x256-0-0-160x254-P0-15.png")
+        if not full.is_file():
+            raise FileNotFoundError(f"build stage_comet_guitar_neon first: {full}")
+        scale = PAGE_SCALE[page]
+        subprocess.run(["magick", str(full), "-crop",
+                        f"{160*scale}x{187*scale}+0+{67*scale}", "+repage",
+                        "-strip", "-define", "png:color-type=6",
+                        f"PNG32:{target}"], check=True)
+        return
+    if page in SUSHINO_PAGE_PALETTE:
+        palette = SUSHINO_PAGE_PALETTE[page]
+        full = COMET_NEON / ("texupload-P4-5007C63394CEDBB6-" + palette +
+                             "-64x256-156-146-100x110-P0-15.png")
+        if not full.is_file():
+            raise FileNotFoundError(f"build stage_comet_guitar_neon first: {full}")
+        shutil.copyfile(full, target)
+        return
     if page in CURATED_UPLOAD:
         reference = ROOT/"assets/remaster/stage_sushi_main"/CURATED_UPLOAD[page]
         if not reference.is_file():
@@ -186,15 +211,19 @@ def build() -> int:
     for page, name in PAGES.items():
         size = image_size(SOURCE/name)
         target = OUT/name
-        if image_size(target) != (size[0]*SCALE, size[1]*SCALE) or png_header(target)[2] != 6:
-            raise ValueError(f"invalid 4x RGBA page: {target}")
-        assets.append({"name": f"sushi_{NAMES[page]}",
-                       "asset": f"stage_sushi_pages/{name}",
-                       "source_dimensions": list(size), "texture": name})
+        scale = PAGE_SCALE.get(page, SCALE)
+        if image_size(target) != (size[0]*scale, size[1]*scale) or png_header(target)[2] != 6:
+            raise ValueError(f"invalid RGBA page: {target}")
+        entry = {"name": f"sushi_{NAMES[page]}",
+                 "asset": f"stage_sushi_pages/{name}",
+                 "source_dimensions": list(size), "texture": name}
+        if scale != SCALE:
+            entry["scale"] = scale
+        assets.append(entry)
     MANIFEST.write_text(json.dumps({"game_serial": "SLUS-01159", "scale": SCALE,
                                     "assets": assets}, indent=2)+"\n", encoding="utf-8")
     return len(assets)
 
 
 if __name__ == "__main__":
-    print(f"built={build()} Sushi Planet texture pages at {SCALE}x")
+    print(f"built={build()} Sushi Planet texture pages (base {SCALE}x, neon 16x/12x)")

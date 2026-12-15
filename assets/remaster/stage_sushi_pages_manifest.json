@@ -54,7 +54,8 @@
         160,
         187
       ],
-      "texture": "texpage-P4-82BA381A4B01BB45-87E62821C1A5DD25-64x256-0-67-160x187-P0-15.png"
+      "texture": "texpage-P4-82BA381A4B01BB45-87E62821C1A5DD25-64x256-0-67-160x187-P0-15.png",
+      "scale": 16
     },
     {
       "name": "sushi_logo_neon_apagado",
@@ -63,7 +64,8 @@
         160,
         187
       ],
-      "texture": "texpage-P4-82BA381A4B01BB45-BB6674740FE6F03A-64x256-0-67-160x187-P0-15.png"
+      "texture": "texpage-P4-82BA381A4B01BB45-BB6674740FE6F03A-64x256-0-67-160x187-P0-15.png",
+      "scale": 16
     },
     {
       "name": "sushi_barraca_a",
@@ -198,7 +200,8 @@
         100,
         110
       ],
-      "texture": "texpage-P4-F3127DDF0DEDFB15-30C5485254E2FC89-64x256-156-146-100x110-P0-15.png"
+      "texture": "texpage-P4-F3127DDF0DEDFB15-30C5485254E2FC89-64x256-156-146-100x110-P0-15.png",
+      "scale": 12
     },
     {
       "name": "sushi_placa_sushino_apagada",
@@ -207,7 +210,8 @@
         100,
         110
       ],
-      "texture": "texpage-P4-F3127DDF0DEDFB15-BB6674740FE6F03A-64x256-156-146-100x110-P0-15.png"
+      "texture": "texpage-P4-F3127DDF0DEDFB15-BB6674740FE6F03A-64x256-156-146-100x110-P0-15.png",
+      "scale": 12
     },
     {
       "name": "sushi_detalhe_decorativo",

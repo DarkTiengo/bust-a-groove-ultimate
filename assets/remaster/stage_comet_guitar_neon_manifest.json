@@ -1,0 +1,65 @@
+{
+  "game_serial": "SLUS-01159",
+  "assets": [
+    {
+      "name": "comet_guitar_lit_full",
+      "asset": "stage_comet_guitar_neon/texupload-P4-DF399F50D0440C6B-87E62821C1A5DD25-64x256-0-0-160x254-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-87E62821C1A5DD25-64x256-0-0-160x254-P0-15.png",
+      "source_dimensions": [
+        160,
+        254
+      ],
+      "scale": 16
+    },
+    {
+      "name": "comet_guitar_lit_top",
+      "asset": "stage_comet_guitar_neon/texupload-P4-DF399F50D0440C6B-87E62821C1A5DD25-64x256-0-0-160x191-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-87E62821C1A5DD25-64x256-0-0-160x191-P0-15.png",
+      "source_dimensions": [
+        160,
+        191
+      ],
+      "scale": 16
+    },
+    {
+      "name": "comet_guitar_unlit_full",
+      "asset": "stage_comet_guitar_neon/texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-0-0-160x254-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-0-0-160x254-P0-15.png",
+      "source_dimensions": [
+        160,
+        254
+      ],
+      "scale": 16
+    },
+    {
+      "name": "comet_guitar_unlit_top",
+      "asset": "stage_comet_guitar_neon/texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-0-0-160x191-P0-15.png",
+      "texture": "texupload-P4-DF399F50D0440C6B-BB6674740FE6F03A-64x256-0-0-160x191-P0-15.png",
+      "source_dimensions": [
+        160,
+        191
+      ],
+      "scale": 16
+    },
+    {
+      "name": "comet_sushino_lit",
+      "asset": "stage_comet_guitar_neon/texupload-P4-5007C63394CEDBB6-30C5485254E2FC89-64x256-156-146-100x110-P0-15.png",
+      "texture": "texupload-P4-5007C63394CEDBB6-30C5485254E2FC89-64x256-156-146-100x110-P0-15.png",
+      "source_dimensions": [
+        100,
+        110
+      ],
+      "scale": 12
+    },
+    {
+      "name": "comet_sushino_unlit",
+      "asset": "stage_comet_guitar_neon/texupload-P4-5007C63394CEDBB6-BB6674740FE6F03A-64x256-156-146-100x110-P0-15.png",
+      "texture": "texupload-P4-5007C63394CEDBB6-BB6674740FE6F03A-64x256-156-146-100x110-P0-15.png",
+      "source_dimensions": [
+        100,
+        110
+      ],
+      "scale": 12
+    }
+  ]
+}

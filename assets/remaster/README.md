@@ -167,14 +167,15 @@ capturada em `analysis/stage_sushi_floor_detail_verified/floor_scene_before_afte
 (antes à esquerda, depois à direita). O replay Heat × Comet terminou sem erro
 com 716/716 texturas pré-carregadas e 293,5 MiB estimados.
 As páginas de textura restantes identificadas no Sushi Planet estão em
-`stage_sushi_pages/`: 26 substituições em 4× para piso lateral, fundo e painel
+`stage_sushi_pages/`: 26 substituições originalmente em 4× para piso lateral, fundo e painel
 do balcão, alimentos, cobertura, detalhes verdes, panorama, barracas,
 guarda-sóis, letreiros acesos/apagados e miniatura da fase na seleção.
 `tools/build_stage_sushi_pages.py` usa os originais
 capturados em `source/sushi_pages/`. Recortes compartilhados e três materiais já
 tratados em `stage_sushi_main/` são reaproveitados pixel a pixel, evitando
-costuras quando o runtime alterna entre página e upload. As 26 máscaras alfa
-foram comparadas exatamente às originais ampliadas por vizinho mais próximo.
+costuras quando o runtime alterna entre página e upload. Na primeira passagem,
+as 26 máscaras alfa foram comparadas às originais ampliadas por vizinho mais
+próximo; os quatro letreiros ampliados depois usam bordas suavizadas.
 As superfícies verdes de cor sólida são parte da malha 3D e não ganham detalhe
 apenas com a substituição de texturas.
 O replay Heat × Comet encerrou sem erro com 658/658 substituições carregadas.
@@ -299,12 +300,31 @@ em tela. A ampliação do fundo Kitty-N e do outdoor parte das pinturas-base
 existentes; ela aumenta a amostragem, sem inventar detalhe ausente na fonte.
 No pacote de teste, os 984 arquivos ocuparam 906,3 MiB decodificados em RGBA,
 abaixo do teto de pré-carregamento de 2 GiB; os quatro replays terminaram sem
-falhas de substituição. Em 200 quadros no llvmpipe, Kitty-N passou de 3350 para
-3192 ms. Comet passou de 1852/1811 ms em duas amostras anteriores para 2139 ms
-com todos os novos painéis. Isso mostra custo nessa rota de software; ainda
-falta medir na GPU física. A perda de desempenho percebida antes deste lote
+falhas de substituição. Em 200 quadros com OpenGL na RTX 4060, Kitty-N passou
+de 3350 para 3192 ms. Comet passou de 1852/1811 ms em duas amostras anteriores
+para 2139 ms com todos os novos painéis. Isso mostra custo nessa janela de
+replay. A perda de desempenho percebida antes deste lote
 precisa ser investigada separadamente, pois estes números não identificam sua
-causa. Capturas e logs estão em `analysis/stage_highlights_4k/`.
+causa. Os logs registram OpenGL na RTX 4060; a amostra curta não substitui uma
+medição na sessão interativa. Capturas e logs estão em
+`analysis/stage_highlights_4k/`.
+O letreiro em forma de guitarra que domina a abertura de Sushi Planet usa
+outra textura. `tools/build_stage_comet_guitar_neon.py` recompõe as variantes
+acesa e apagada do upload completo de 160 × 254 em 2560 × 4064, redesenhando
+as letras do cardápio e de SUSHI PLANET na variante acesa. O desenho da
+dançarina e o contorno seguem a arte original. O upload superior de 160 × 191
+e a página de 160 × 187 são recortes do mesmo arquivo ampliado, para que não
+haja deslocamento ao mudar a câmera. A placa vermelha SUSHI em segundo plano foi
+ampliada de 100 × 110 para 2400 × 2640; as páginas correspondentes são
+reconstruídas por `tools/build_stage_sushi_pages.py`. A captura da abertura
+está em `analysis/stage_comet_guitar_neon_final/frame_006750.png`. Com esse
+lote, o pacote completo ocupa 1193,0 MiB RGBA e pré-carrega 984/984 imagens.
+Na mesma janela de 50 quadros da abertura, com o mesmo executável, a RTX 4060
+marcou 350,3 ms antes e 398,8 ms depois (7,01 e 7,98 ms/quadro). O custo é
+mensurável nesse trecho,
+embora ambas as amostras fiquem abaixo do orçamento de 16,68 ms para 60 fps;
+isso não mede todos os momentos da partida. Os logs estão em
+`analysis/stage_comet_guitar_neon_bench/`.
 Essa contagem não representa todas as cenas do jogo. Personagens secretos,
 fases, finais, vídeos STR e imagens transferidas diretamente para a VRAM podem
 exigir outras capturas ou um método de substituição próprio. A melhoria dos
@@ -355,6 +375,9 @@ python3 tools/build_stage_sushi_main.py
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_sushi_main_manifest.json
 python3 tools/build_stage_sushi_floor.py
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_sushi_floor_manifest.json
+python3 tools/build_stage_comet_guitar_neon.py
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_guitar_neon_manifest.json --check
+python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_comet_guitar_neon_manifest.json
 python3 tools/build_stage_sushi_pages.py
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_sushi_pages_manifest.json --check
 python3 tools/install_remaster_portraits.py --manifest assets/remaster/stage_sushi_pages_manifest.json
@@ -386,7 +409,7 @@ pacote antes da troca. Ative **HD Texture Packs → Load replacements** e deixe
 `tests/character_gallery.input`; a montagem está em
 `analysis/asset_audit/remaster_gallery_sheet.png`.
 O construtor dos letreiros da Comet usa `rsvg-convert` (librsvg) e a fonte
-Liberation Sans para renderizar letras vetoriais, além do ImageMagick usado
+Liberation Sans/Serif para renderizar letras vetoriais, além do ImageMagick usado
 pelos demais construtores.
 
 Para reconstruir o segundo lote (`rsvg-convert`, FFmpeg e ImageMagick

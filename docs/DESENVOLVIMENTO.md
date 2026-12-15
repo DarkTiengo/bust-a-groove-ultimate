@@ -531,11 +531,24 @@ registram a escala por textura. A lista reproduzível de construção e
 instalação está em `assets/remaster/README.md`.
 Os replays isolados de Comet, Kitty-N, Shorty e Heat carregaram 984/984
 substituições sem erros, somando 906,3 MiB RGBA. Os quadros e logs estão em
-`analysis/stage_highlights_4k/`. Em 200 quadros no llvmpipe, Kitty-N foi de
+`analysis/stage_highlights_4k/`. Em 200 quadros com OpenGL na RTX 4060, Kitty-N foi de
 3350 para 3192 ms; Comet foi de 1852/1811 ms (duas amostras anteriores) para
-2139 ms. A diferença da Comet exige medição na GPU física antes de qualquer
+2139 ms. Essa amostra curta exige medição na sessão interativa antes de qualquer
 conclusão sobre FPS real. Uma queda percebida antes desta passagem é uma
 investigação separada.
+
+**Letreiro da abertura da Comet.** A guitarra neon com a dançarina e o
+cardápio era outro conjunto de texturas, diferente do painel frontal da
+barraca. `tools/build_stage_comet_guitar_neon.py` produz o upload completo
+em 2560 × 4064, seus recortes e a placa vermelha SUSHI em segundo plano. As páginas
+de VRAM equivalentes são derivadas dos mesmos PNGs por
+`tools/build_stage_sushi_pages.py`; só o texto é redesenhado na variante
+acesa. A imagem renderizada está em
+`analysis/stage_comet_guitar_neon_final/frame_006750.png`. O pacote agora soma
+1193,0 MiB RGBA e pré-carrega 984/984 imagens. No replay de 50 quadros da
+abertura na RTX 4060, com o mesmo executável, o tempo passou de 350,3 a
+398,8 ms; essa diferença é
+local ao trecho medido e não identifica a perda anterior relatada pelo jogador.
 
 **Peças de maior destaque nos cenários anteriores.** A barraca central do
 Sushi Planet ganhou veios finos de madeira em quatro uploads já tratados,
