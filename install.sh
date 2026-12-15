@@ -10,6 +10,11 @@
 #     --no-deps   do not install system packages / não instala pacotes do sistema
 #     --dir DIR   install folder / pasta de instalação
 #     --jobs N    parallel compile jobs / compilações em paralelo
+#
+#   ./install.sh --uninstall          remove the game; keeps saves, asks about the rest
+#                                     remove o jogo; mantém os saves, pergunta o resto
+#     --purge     also saves, build files, disc copy and the Distrobox container
+#                 também saves, arquivos de compilação, cópia do disco e o Distrobox
 set -euo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 cd "$ROOT"
@@ -18,7 +23,7 @@ t() { if [[ $PT == 1 ]]; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }
 step() { printf '\n\033[1m==> %s\033[0m\n' "$(t "$1" "$2")"; }
 die() { printf '\033[31m%s\033[0m\n' "$(t "$1" "$2")" >&2; exit 1; }
 
-DISC=""; YES=0; STEAM=0; DEPS=1; DIR=""; JOBS=""
+DISC=""; YES=0; STEAM=0; DEPS=1; DIR=""; JOBS=""; UNINSTALL=0; PURGE=0
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --disc|--dir|--jobs) [[ $# -ge 2 ]] || die "$1 needs a value" "falta o valor de $1"
@@ -27,14 +32,74 @@ while [[ $# -gt 0 ]]; do
         --yes) YES=1 ;;
         --steam) STEAM=1 ;;
         --no-deps) DEPS=0 ;;
-        -h|--help) sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --uninstall) UNINSTALL=1 ;;
+        --purge) UNINSTALL=1; PURGE=1 ;;
+        -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option: $1" "opção desconhecida: $1" ;;
     esac
     shift
 done
+[[ -t 0 ]] || YES=1
+
+# --- uninstall ------------------------------------------------------------------
+if [[ $UNINSTALL == 1 ]]; then
+    ask() {   # --purge: yes. --yes or no terminal: no. Otherwise ask, default no.
+        [[ $PURGE == 0 ]] || return 0
+        [[ $YES == 0 ]] || return 1
+        local r; read -r -p "$(t "$1" "$2") [$(t y/N s/N)] " r; [[ "$r" == [sSyY]* ]]
+    }
+    DATA="${XDG_DATA_HOME:-$HOME/.local/share}"; ID="bust-a-groove-2-recompiled"
+    GAME="${DIR:-$DATA/BustAGroove2}"
+    step "Removing the game" "Removendo o jogo"
+    if [[ -f "$GAME/desinstalar.sh" ]]; then
+        bash "$GAME/desinstalar.sh" >/dev/null
+    else
+        rm -f "$DATA/applications/$ID.desktop" "$DATA/icons/hicolor/512x512/apps/$ID.png"
+    fi
+    command -v update-desktop-database >/dev/null && update-desktop-database -q "$DATA/applications" 2>/dev/null || true
+    t "Game and menu shortcut removed." "Jogo e atalho do menu removidos."
+
+    if [[ -d "$GAME" ]] && ask "Delete your saves and settings in $GAME too?" "Apagar também os saves e ajustes em $GAME?"; then
+        # Only what the game writes there; anything else of yours stays.
+        # Só o que o jogo grava lá; qualquer outro arquivo seu fica.
+        rm -rf "$GAME/saves" "$GAME/overlay_cache" "$GAME/mods"
+        rm -f "$GAME/settings.toml" "$GAME/settings.novo" "$GAME/psx_crash.txt" "$GAME"/psx_*.json
+        if rmdir "$GAME" 2>/dev/null; then t "Saves and settings deleted." "Saves e ajustes apagados."
+        else t "Saves deleted; other files of yours in $GAME were kept." "Saves apagados; outros arquivos seus em $GAME foram mantidos."; fi
+    elif [[ -d "$GAME" ]]; then
+        t "Saves and settings kept in $GAME" "Saves e ajustes mantidos em $GAME"
+    fi
+
+    have=()
+    for f in dist disc generated psxrecomp recomp-ui translations/bust2_ptbr_images.toml translations/keyboard_prompts.toml; do
+        [[ ! -e "$ROOT/$f" ]] || have+=("$ROOT/$f")
+    done
+    if (( ${#have[@]} )); then
+        size="$(du -sch "${have[@]}" 2>/dev/null | tail -1 | cut -f1)"
+        if ask "Delete the build files in this folder ($size)?" "Apagar os arquivos de compilação nesta pasta ($size)?"; then
+            rm -rf "${have[@]}" "$ROOT"/.disc.*
+            t "Build files deleted." "Arquivos de compilação apagados."
+        fi
+    fi
+    NAME="Bust A Groove 2 (USA)"
+    if [[ -d "$ROOT/$NAME" ]] &&
+       ask "Delete the copy of your disc in \"$NAME/\"? (Your original file is not touched.)" \
+           "Apagar a cópia do seu disco em \"$NAME/\"? (O seu arquivo original não é mexido.)"; then
+        rm -rf "${ROOT:?}/$NAME"
+        t "Disc copy deleted." "Cópia do disco apagada."
+    fi
+    if command -v distrobox >/dev/null && distrobox list --no-color 2>/dev/null | grep -qw bag2-build &&
+       ask "Delete the Distrobox container 'bag2-build' used to compile?" "Apagar o contêiner Distrobox 'bag2-build' usado na compilação?"; then
+        distrobox rm --force bag2-build >/dev/null 2>&1 || true
+        t "Container deleted." "Contêiner apagado."
+    fi
+    t "If you added the game to Steam, remove it there (right click > Manage > Remove non-Steam game shortcut)." \
+      "Se adicionou o jogo à Steam, remova por lá (botão direito > Gerenciar > Remover atalho de jogo não Steam)."
+    exit 0
+fi
+
 [[ "$(uname -m)" == x86_64 ]] || die "An x86-64 computer is required." "É preciso um computador x86-64."
 [[ $EUID != 0 || -n "${container:-}" || -f /.dockerenv ]] || die "Do not run as root: the game installs for your user." "Não rode como root: o jogo é instalado para o seu usuário."
-[[ -t 0 ]] || YES=1
 if [[ -z "$JOBS" ]]; then   # ~2 GB per job: the generated C files are large
     JOBS=$(( $(awk '/MemAvailable/ {print $2}' /proc/meminfo) / 2000000 ))
     (( JOBS <= $(nproc) )) || JOBS="$(nproc)"

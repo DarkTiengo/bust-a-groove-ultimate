@@ -75,11 +75,20 @@ Alt+Enter alterna a tela cheia. Se o jogo não mantiver 60 fps, passe a
 ## Atualizar e desinstalar
 
 ```bash
-git pull && ./install.sh                                # atualizar
-~/.local/share/BustAGroove2/desinstalar.sh              # desinstalar
+git pull && ./install.sh          # atualizar
+./install.sh --uninstall          # desinstalar
+./install.sh --purge              # desinstalar e apagar tudo
 ```
 
-Os dois mantêm seus saves e ajustes.
+Atualizar mantém seus saves e ajustes. O `--uninstall` remove o jogo e o atalho
+do menu e depois pergunta se também deve apagar os saves, os arquivos de
+compilação na pasta do projeto (vários GB), a cópia do seu disco e o contêiner
+Distrobox. A resposta padrão é não; `--uninstall --yes` não pergunta nada e só
+remove o jogo. O `--purge` apaga tudo sem perguntar. O seu arquivo de disco
+original nunca é mexido. Um atalho na Steam precisa ser removido pela Steam.
+
+Sem a pasta do projeto, `~/.local/share/BustAGroove2/desinstalar.sh` remove o
+jogo e mantém os saves.
 
 ## Windows
 

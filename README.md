@@ -75,11 +75,20 @@ the **3D resolution**, if the game does not hold 60 fps.
 ## Update and uninstall
 
 ```bash
-git pull && ./install.sh                                # update
-~/.local/share/BustAGroove2/desinstalar.sh              # uninstall
+git pull && ./install.sh          # update
+./install.sh --uninstall          # uninstall
+./install.sh --purge              # uninstall and delete everything
 ```
 
-Both keep your saves and settings.
+Updating keeps your saves and settings. `--uninstall` removes the game and its
+menu shortcut, then asks whether to also delete your saves, the build files in
+the project folder (several GB), the copy of your disc and the Distrobox
+container. The default answer is no; `--uninstall --yes` asks nothing and only
+removes the game. `--purge` deletes all of it without asking. Your original
+disc file is never touched. A Steam shortcut has to be removed in Steam itself.
+
+Without the project folder, `~/.local/share/BustAGroove2/desinstalar.sh`
+removes the game and keeps the saves.
 
 ## Windows
 
