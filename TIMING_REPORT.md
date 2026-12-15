@@ -89,11 +89,30 @@ vblank (ideal 737,138), fila de áudio de 31 a 78 ms, nenhum underrun ou
 descarte. A correção média de taxa do áudio caiu de cerca de −0,1 % para
 −0,004 %.
 
-**Em aberto:** em algumas execuções na fase da Comet a imagem ficou 485 ms
-parada (29 vblanks), com música e lógica em dia, e houve atrasos de cerca de
-5 ms a cada 60 vblanks. O contador de quadros desenhados do jogo para no mesmo
-trecho. Não ocorreu em execuções ocultas sem comandos. `PSX_HOST_VBLANK=0`
-não elimina os atrasos. Causa ainda não identificada.
+### Sessão jogada na fase da Comet (15/12/2026)
+
+Cerca de 16 minutos em tela cheia, 165 Hz, 4x, com jogador (59.411 quadros).
+
+- **Imagem parada por 485 ms:** ocorreu 4 vezes, sempre entre partidas. Nas
+  três que o histórico de CD cobre, a música já tinha recebido Pause e o jogo
+  lia dados do disco (ReadN) por 16 vblanks. É carregamento do jogo, não
+  travamento durante a dança. As execuções automáticas anteriores tinham a
+  mesma assinatura (19 vblanks sem desenhar), mas sem histórico de CD.
+- **Música atrasada depois de acelerar:** o jogo passou de 59,83 Hz em rajadas
+  (até ~200 Hz) entre os quadros 34383 e 36243, e a fila de áudio subiu de
+  ~55 para 281 ms, levando cerca de um minuto para voltar. O atalho de
+  acelerar é Tab e o jogador confirmou ter usado Alt+Tab: se o Alt é solto
+  antes do Tab, ou o foco volta com o Tab pressionado, o jogo via só Tab. O
+  patch `psxrecomp-alt-tab-turbo.diff` ignora esse Tab até ele ser solto. O
+  atraso depois de acelerar é corrigido pelo
+  mod `bag2.fix.audio-sync`: com Tab por 4 s em teste fora da tela, a fila
+  voltou a ~75 ms em 1 s; sem o mod, 281 ms e ainda 94 ms após 25 s. Ao soltar
+  Tab há uma falha curta de áudio (1 underrun).
+- **Engasgos a cada 60 vblanks:** 208 dos 244 atrasos acima de 3 ms caíram em
+  múltiplos de 60. A gravação de replays resume o estado do jogo nesse mesmo
+  intervalo, a 2,2 ms de CPU por vez (gdb, nos menus). `jogar.sh` agora a
+  desliga. Os engasgos não se repetiram fora da tela nem com a gravação
+  ligada, então falta confirmar a melhora em tela cheia.
 
 ## Repetição
 

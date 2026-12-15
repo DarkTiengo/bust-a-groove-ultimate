@@ -1,0 +1,22 @@
+format_version = 5
+id = "bag2.fix.audio-sync"
+version = "1.0.0"
+name = "Music in time"
+author = "Bust A Groove Ultimate"
+description = "Keeps the music in time with the beats after a fast-forward or a stall."
+resolver = "declarative"
+save_compatibility = "shared"
+
+[[target]]
+game_id = "SLUS-01159"
+
+[[feature]]
+id = "audio-sync"
+name = "Music in time with the beats"
+description = "Drops sound made while the game runs faster than real time instead of playing it late. Keeps a 60 ms audio buffer."
+group = "Audio"
+default_enabled = true
+
+[[plugin]]
+feature = "audio-sync"
+id = "bag2.audio-sync"

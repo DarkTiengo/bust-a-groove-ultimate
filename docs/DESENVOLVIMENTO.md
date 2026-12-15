@@ -103,6 +103,7 @@ git -C psxrecomp apply ../patches/psxrecomp-hd-preload-2gb.diff
 git -C psxrecomp apply ../patches/psxrecomp-hd-gpu-compose.diff
 git -C psxrecomp apply ../patches/psxrecomp-linux-vblank.diff
 git -C psxrecomp apply ../patches/psxrecomp-ntsc-vblank-rate.diff
+git -C psxrecomp apply ../patches/psxrecomp-alt-tab-turbo.diff
 git clone https://github.com/RetroPortingToolKit/recomp-ui.git recomp-ui
 git -C recomp-ui checkout 5c4af8d103678a9a21ed56abc5351fed6353cfd8
 git -C recomp-ui apply ../patches/recomp-ui-couch-launcher.diff

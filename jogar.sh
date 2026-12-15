@@ -35,6 +35,10 @@ export PSX_TEXTURE_FILTER="${PSX_TEXTURE_FILTER:-0}"
 export PSX_RENDER_THREAD="${PSX_RENDER_THREAD:-1}"
 export PSX_RENDER_THREAD_FRAMES="${PSX_RENDER_THREAD_FRAMES:-1}"
 export PSX_PRESENT_THREAD="${PSX_PRESENT_THREAD:-0}"
+# Sem gravar um replay a cada partida: a cada 60 quadros a gravação resume o
+# estado do jogo, e só isso custa uns 2 ms de CPU nesse quadro. A versão
+# instalada também não grava. PSX_REPLAY_RECORD_BOOT=1 ./jogar.sh grava.
+export PSX_REPLAY_RECORD_BOOT="${PSX_REPLAY_RECORD_BOOT:-0}"
 # Recorte de faces com a geometria precisa do PGXP. Sem ele o jogo decide
 # frente/verso pelo triângulo arredondado para pixels inteiros e, nos
 # triângulos quase de perfil (rosto, boca, cabelo), desenha faces viradas do

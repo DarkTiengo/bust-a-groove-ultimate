@@ -1,0 +1,106 @@
+diff --git a/runtime/include/host_keymap.h b/runtime/include/host_keymap.h
+index 3811352..ebdc96d 100644
+--- a/runtime/include/host_keymap.h
++++ b/runtime/include/host_keymap.h
+@@ -48,6 +48,13 @@ int host_keymap_match_event(HostKeymapAction action, int keycode,
+ /* 1 if any configured bind for `action` is currently held. */
+ int host_keymap_down(HostKeymapAction action, const uint8_t *keys, int mod);
+ 
++/* host_keymap_down() for holds that must begin in the game. A window switch
++ * can leave the key down by itself: Alt+Tab with Alt released first, or focus
++ * returning before Tab is up. Such a press stays ignored until the key is
++ * released. Poll every frame, also while unfocused. */
++int host_keymap_held(HostKeymapAction action, const uint8_t *keys, int mod,
++                     int focused);
++
+ /* Format the primary bind for `action` into out (e.g. "F8", "Ctrl+R",
+  * "GRAVE"). Punctuation key names are tokenized for the rewind overlay font.
+  * Returns out, or "F8" / "" on empty action. Always NUL-terminates. */
+diff --git a/runtime/src/host_keymap.c b/runtime/src/host_keymap.c
+index fa6d2ce..2c638a3 100644
+--- a/runtime/src/host_keymap.c
++++ b/runtime/src/host_keymap.c
+@@ -295,6 +295,24 @@ int host_keymap_down(HostKeymapAction action, const uint8_t *keys, int mod) {
+     return 0;
+ }
+ 
++int host_keymap_held(HostKeymapAction action, const uint8_t *keys, int mod,
++                     int focused) {
++    static uint8_t ignored[HOST_KEYMAP_ACTION_COUNT];
++    const HostKeyAction *a;
++    int i, pressed = 0;
++    if (!keys || action < 0 || action >= HOST_KEYMAP_ACTION_COUNT) return 0;
++    if (!focused) { ignored[action] = 1; return 0; }
++    if (host_keymap_down(action, keys, mod)) return !ignored[action];
++    a = &s_actions[action];
++    for (i = 0; i < a->count; i++) {
++        const int sc = a->binds[i].scancode;
++        if (sc > 0 && sc < SDL_NUM_SCANCODES && keys[sc]) pressed = 1;
++    }
++    if (!pressed) ignored[action] = 0;
++    else if (mod & (int)(KMOD_ALT | KMOD_GUI)) ignored[action] = 1;
++    return 0;
++}
++
+ /* Rewind overlay FONT8 only draws ASCII 32..90 (space..Z); lowercase is
+  * uppercased by the drawer. Map punctuation / odd SDL single-glyph names to
+  * short tokens so binds like backtick don't render as "?". */
+diff --git a/runtime/src/main.cpp b/runtime/src/main.cpp
+index f3f6512..46f6d68 100644
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -9146,8 +9146,8 @@ static void fast_forward_toggle_poll_buttons(void) {
+     static int primary_was_down;
+     uint8_t host_keys[SDL_NUM_SCANCODES];
+     psx_keybinds_host_keys(SDL_GetKeyboardState(NULL), host_keys);
+-    int primary_down = (host_hotkey_input_focused() &&
+-        host_keymap_down(HOST_KEYMAP_TURBO, host_keys, (int)SDL_GetModState())) ||
++    int primary_down = host_keymap_held(HOST_KEYMAP_TURBO, host_keys,
++            (int)SDL_GetModState(), host_hotkey_input_focused()) ||
+         hotkey_shortcut_down(PSX_ASSIST_BIND_FAST_FORWARD, g_hotkey_pad_fast_forward);
+     if (g_fast_forward_toggle_mode && primary_down && !primary_was_down && !down)
+         fast_forward_toggle_flip();
+@@ -10945,8 +10945,8 @@ static NetplayVblankEpilogue sdl_vblank_present_body(void) {
+          * fast_forward_toggle_pad) and drives the same path. */
+         uint8_t host_keys[SDL_NUM_SCANCODES];
+         psx_keybinds_host_keys(keys, host_keys);
+-        const bool kb_turbo = host_hotkey_input_focused() &&
+-            host_keymap_down(HOST_KEYMAP_TURBO, host_keys, (int)SDL_GetModState()) &&
++        const bool kb_turbo = host_keymap_held(HOST_KEYMAP_TURBO, host_keys,
++                (int)SDL_GetModState(), host_hotkey_input_focused()) &&
+             !steam_desktop_echo_guard();
+         manual_turbo_requested = g_manual_turbo_latched || (!g_fast_forward_toggle_mode &&
+             (kb_turbo || hotkey_shortcut_down(PSX_ASSIST_BIND_FAST_FORWARD,
+diff --git a/runtime/tests/test_host_keymap.c b/runtime/tests/test_host_keymap.c
+index 2421dd6..55fdf7d 100644
+--- a/runtime/tests/test_host_keymap.c
++++ b/runtime/tests/test_host_keymap.c
+@@ -64,6 +64,28 @@ int main(int argc, char **argv) {
+     keys[SDL_SCANCODE_TAB] = 1;
+     check(host_keymap_down(HOST_KEYMAP_TURBO, keys, 0),
+           "default turbo is held by Tab");
++    /* Tab pressed in the game holds; one left over from Alt+Tab does not. */
++    keys[SDL_SCANCODE_TAB] = 0;
++    check(!host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1), "nothing held");
++    keys[SDL_SCANCODE_TAB] = 1;
++    check(host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1), "fresh Tab holds");
++    keys[SDL_SCANCODE_TAB] = 0;
++    host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1);
++    keys[SDL_SCANCODE_TAB] = 1;
++    check(!host_keymap_held(HOST_KEYMAP_TURBO, keys, (int)KMOD_LALT, 1) &&
++          !host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1),
++          "releasing Alt before Tab does not start turbo");
++    keys[SDL_SCANCODE_TAB] = 0;
++    host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1);
++    host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 0);
++    keys[SDL_SCANCODE_TAB] = 1;
++    check(!host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1),
++          "Tab still down when focus returns does not start turbo");
++    keys[SDL_SCANCODE_TAB] = 0;
++    host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1);
++    keys[SDL_SCANCODE_TAB] = 1;
++    check(host_keymap_held(HOST_KEYMAP_TURBO, keys, 0, 1),
++          "Tab works again after its release");
+     keys[SDL_SCANCODE_TAB] = 0;
+     check(host_keymap_match(HOST_KEYMAP_VOLUME_UP, (int)SDLK_KP_PLUS, 0),
+           "default volume up is keypad plus");

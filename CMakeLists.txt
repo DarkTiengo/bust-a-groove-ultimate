@@ -19,6 +19,7 @@ psxrecomp_add_game_runtime(psx-runtime
     PRELOADED_MODS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/mods/preloaded"
     EXTRAS_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/src/bag2_widescreen.c"
         "${CMAKE_CURRENT_SOURCE_DIR}/src/bag2_lighting.c"
+        "${CMAKE_CURRENT_SOURCE_DIR}/src/bag2_audio_sync.c"
     WINDOW_TITLE "Bust A Groove 2 Recompiled"
     DEFAULT_GAME_CONFIG_PATH "game.toml"
     MAX_PLAYERS 2
