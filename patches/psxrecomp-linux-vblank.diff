@@ -1,0 +1,317 @@
+--- a/runtime/include/host_vblank.h
++++ b/runtime/include/host_vblank.h
+@@ -3,8 +3,10 @@
+  * Windows: DwmGetCompositionTimingInfo (dwmapi.dll, loaded on first use):
+  * the last vblank and the exact refresh period of the display the desktop
+  * compositor drives, on the QueryPerformanceCounter clock converted to ns
+- * exactly as rt_now_ns()/the present thread do. Other platforms: 0.
+- * Thread-safe; cheap enough to call once per present. */
++ * exactly as rt_now_ns()/the present thread do. Linux: the kernel's vblank
++ * timestamps (DRM, CLOCK_MONOTONIC like rt_now_ns()) and the period from the
++ * mode timings of the CRTC that drives the window's display (host_vblank.c).
++ * Other platforms: 0. Thread-safe; cheap enough to call once per present. */
+ #ifndef PSX_HOST_VBLANK_H
+ #define PSX_HOST_VBLANK_H
+ #include <stdint.h>
+@@ -13,6 +15,9 @@
+ #endif
+ /* 1 and the last vblank time / refresh period (ns), or 0 when unknown. */
+ int psx_host_vblank(uint64_t *last_vblank_ns, uint64_t *period_ns);
++/* The window's display mode (pixels and refresh), so Linux can pick that
++ * display's CRTC when several are lit. No-op elsewhere. */
++void psx_host_vblank_set_display_hint(int width, int height, double refresh_hz);
+ #ifdef __cplusplus
+ }
+ #endif
+--- a/runtime/src/host_vblank.c
++++ b/runtime/src/host_vblank.c
+@@ -33,9 +33,212 @@
+     if (period_ns) *period_ns = (uint64_t)((double)qpc_period * 1e9 / (double)f.QuadPart);
+     return 1;
+ }
++void psx_host_vblank_set_display_hint(int width, int height, double refresh_hz) {
++    (void)width; (void)height; (void)refresh_hz;
++}
++#elif defined(__linux__)
++/* Linux: the kernel's own vblank timestamps (DRM_IOCTL_WAIT_VBLANK with a
++ * relative count of 0 returns at once with the last vblank) on the CRTC that
++ * scans out the window's display, and the exact period from that CRTC's mode
++ * timings. Read-only queries any client may make on a primary node; no DRM
++ * master and no libdrm needed. Timestamps are CLOCK_MONOTONIC, like
++ * rt_now_ns(). The compositor (X11, Wayland or XWayland) still decides which
++ * refresh shows a swap; this only reports the grid it latches to.
++ * PSX_HOST_VBLANK=0 turns it off. */
++#include <errno.h>
++#include <fcntl.h>
++#include <pthread.h>
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#include <sys/ioctl.h>
++#include <time.h>
++#include <unistd.h>
++#include <drm/drm.h>
++#include <drm/drm_mode.h>
++#include <math.h>
++
++#define HV_MAX_CARDS 16
++#define HV_MAX_CRTCS 32
++#define HV_RECHECK_NS 1000000000ull     /* re-read the CRTC mode once a second */
++#define HV_RETRY_NS   2000000000ull     /* after a failure, rescan every 2 s */
++
++static pthread_mutex_t s_hv_lock = PTHREAD_MUTEX_INITIALIZER;
++static int s_hv_off = -1;               /* -1: env not read yet */
++static int s_hv_fd = -1, s_hv_pipe = -1;
++static uint32_t s_hv_crtc_id;
++static uint64_t s_hv_period_ns, s_hv_next_check_ns, s_hv_next_scan_ns;
++static int s_hint_w, s_hint_h;
++static double s_hint_hz;
++
++static uint64_t hv_now_ns(void) {
++    struct timespec ts;
++    clock_gettime(CLOCK_MONOTONIC, &ts);
++    return (uint64_t)ts.tv_sec * 1000000000ull + (uint64_t)ts.tv_nsec;
++}
++
++static int hv_ioctl(int fd, unsigned long request, void *arg) {
++    int r;
++    do r = ioctl(fd, request, arg);
++    while (r == -1 && (errno == EINTR || errno == EAGAIN));
++    return r;
++}
++
++/* Refresh period of a progressive mode from its pixel clock (kHz) and totals. */
++static uint64_t hv_mode_period_ns(const struct drm_mode_modeinfo *m) {
++    if (!m->clock || !m->htotal || !m->vtotal || (m->flags & DRM_MODE_FLAG_INTERLACE))
++        return 0;
++    double lines = m->vtotal;
++    if (m->flags & DRM_MODE_FLAG_DBLSCAN) lines *= 2.0;
++    if (m->vscan > 1) lines *= m->vscan;
++    return (uint64_t)((double)m->htotal * lines * 1e6 / (double)m->clock + 0.5);
++}
++
++static void hv_close(void) {
++    if (s_hv_fd >= 0) close(s_hv_fd);
++    s_hv_fd = s_hv_pipe = -1;
++    s_hv_crtc_id = 0;
++    s_hv_period_ns = 0;
++}
++
++typedef struct { int fd, pipe, w, h; uint32_t crtc_id; uint64_t period; } hv_cand;
++
++/* Finds the active CRTCs on every card. One active CRTC is the display. With
++ * several, the window's display hint (refresh, then size) must leave exactly
++ * one; otherwise the grid is unknown and the caller keeps its own clock. */
++static void hv_scan(void) {
++    hv_close();
++    hv_cand c[HV_MAX_CRTCS];
++    int n = 0;
++    for (int card = 0; card < HV_MAX_CARDS && n < HV_MAX_CRTCS; ++card) {
++        char path[32];
++        snprintf(path, sizeof path, "/dev/dri/card%d", card);
++        int fd = open(path, O_RDWR | O_CLOEXEC);
++        if (fd < 0) fd = open(path, O_RDONLY | O_CLOEXEC);
++        if (fd < 0) continue;
++        int used = 0;
++        struct drm_get_cap cap = { DRM_CAP_TIMESTAMP_MONOTONIC, 0 };
++        struct drm_mode_card_res res;
++        memset(&res, 0, sizeof res);
++        if (hv_ioctl(fd, DRM_IOCTL_GET_CAP, &cap) == 0 && cap.value &&
++            hv_ioctl(fd, DRM_IOCTL_MODE_GETRESOURCES, &res) == 0 && res.count_crtcs) {
++            uint32_t ids[HV_MAX_CRTCS];
++            struct drm_mode_card_res list;
++            memset(&list, 0, sizeof list);
++            list.count_crtcs = res.count_crtcs < HV_MAX_CRTCS ? res.count_crtcs : HV_MAX_CRTCS;
++            list.crtc_id_ptr = (uint64_t)(uintptr_t)ids;
++            if (hv_ioctl(fd, DRM_IOCTL_MODE_GETRESOURCES, &list) == 0) {
++                const uint32_t count = list.count_crtcs < HV_MAX_CRTCS ? list.count_crtcs : HV_MAX_CRTCS;
++                for (uint32_t i = 0; i < count && n < HV_MAX_CRTCS; ++i) {
++                    struct drm_mode_crtc crtc;
++                    memset(&crtc, 0, sizeof crtc);
++                    crtc.crtc_id = ids[i];
++                    if (hv_ioctl(fd, DRM_IOCTL_MODE_GETCRTC, &crtc) || !crtc.mode_valid) continue;
++                    const uint64_t period = hv_mode_period_ns(&crtc.mode);
++                    if (!period) continue;
++                    c[n++] = (hv_cand){ fd, (int)i, crtc.mode.hdisplay, crtc.mode.vdisplay, ids[i], period };
++                    used = 1;
++                }
++            }
++        }
++        if (!used) close(fd);
++    }
++    int pick = n == 1 ? 0 : -1;
++    if (n > 1 && s_hint_hz > 0.0) {
++        int match = -1, matches = 0;
++        for (int i = 0; i < n; ++i)
++            if (fabs(1e9 / (double)c[i].period - s_hint_hz) < 1.0) { match = i; ++matches; }
++        if (matches > 1) {
++            int sized = -1, sizes = 0;
++            for (int i = 0; i < n; ++i)
++                if (fabs(1e9 / (double)c[i].period - s_hint_hz) < 1.0 &&
++                    c[i].w == s_hint_w && c[i].h == s_hint_h) { sized = i; ++sizes; }
++            match = sizes == 1 ? sized : -1;
++            matches = sizes;
++        }
++        if (matches == 1) pick = match;
++    }
++    for (int i = 0; i < n; ++i) {
++        int keep = pick >= 0 && c[i].fd == c[pick].fd, seen = 0;
++        for (int j = 0; j < i; ++j) seen |= c[j].fd == c[i].fd;
++        if (!keep && !seen) close(c[i].fd);
++    }
++    if (pick >= 0) {
++        s_hv_fd = c[pick].fd;
++        s_hv_pipe = c[pick].pipe;
++        s_hv_crtc_id = c[pick].crtc_id;
++        s_hv_period_ns = c[pick].period;
++    }
++}
++
++/* Re-reads the chosen CRTC's mode: a refresh change (120 -> 119.88 Hz) keeps
++ * the same CRTC with a new period; a disabled CRTC forces a rescan. */
++static int hv_recheck(void) {
++    struct drm_mode_crtc crtc;
++    memset(&crtc, 0, sizeof crtc);
++    crtc.crtc_id = s_hv_crtc_id;
++    if (hv_ioctl(s_hv_fd, DRM_IOCTL_MODE_GETCRTC, &crtc) || !crtc.mode_valid) return 0;
++    const uint64_t period = hv_mode_period_ns(&crtc.mode);
++    if (!period) return 0;
++    s_hv_period_ns = period;
++    return 1;
++}
++
++void psx_host_vblank_set_display_hint(int width, int height, double refresh_hz) {
++    pthread_mutex_lock(&s_hv_lock);
++    if (width != s_hint_w || height != s_hint_h || fabs(refresh_hz - s_hint_hz) > 0.01) {
++        s_hint_w = width; s_hint_h = height; s_hint_hz = refresh_hz;
++        s_hv_next_scan_ns = 0;          /* the window may be on another display */
++        hv_close();
++    }
++    pthread_mutex_unlock(&s_hv_lock);
++}
++
++int psx_host_vblank(uint64_t *last_vblank_ns, uint64_t *period_ns) {
++    pthread_mutex_lock(&s_hv_lock);
++    if (s_hv_off < 0) {
++        const char *e = getenv("PSX_HOST_VBLANK");
++        s_hv_off = e && e[0] == '0';
++    }
++    const uint64_t now = hv_now_ns();
++    int ok = 0;
++    if (!s_hv_off) {
++        if (s_hv_fd < 0 && now >= s_hv_next_scan_ns) {
++            hv_scan();
++            s_hv_next_scan_ns = now + HV_RETRY_NS;
++            s_hv_next_check_ns = now + HV_RECHECK_NS;
++        }
++        if (s_hv_fd >= 0 && now >= s_hv_next_check_ns) {
++            if (!hv_recheck()) hv_close();
++            s_hv_next_check_ns = now + HV_RECHECK_NS;
++        }
++        if (s_hv_fd >= 0) {
++            union drm_wait_vblank vbl;
++            memset(&vbl, 0, sizeof vbl);
++            vbl.request.type = (enum drm_vblank_seq_type)(_DRM_VBLANK_RELATIVE |
++                ((s_hv_pipe << _DRM_VBLANK_HIGH_CRTC_SHIFT) & _DRM_VBLANK_HIGH_CRTC_MASK));
++            vbl.request.sequence = 0;
++            if (hv_ioctl(s_hv_fd, DRM_IOCTL_WAIT_VBLANK, &vbl) == 0 && vbl.reply.tval_sec > 0) {
++                if (last_vblank_ns)
++                    *last_vblank_ns = (uint64_t)vbl.reply.tval_sec * 1000000000ull +
++                                      (uint64_t)vbl.reply.tval_usec * 1000ull;
++                if (period_ns) *period_ns = s_hv_period_ns;
++                ok = 1;
++            } else {
++                hv_close();             /* CRTC off (DPMS) or gone: rescan later */
++                s_hv_next_scan_ns = now + HV_RETRY_NS;
++            }
++        }
++    }
++    pthread_mutex_unlock(&s_hv_lock);
++    return ok;
++}
+ #else
+ int psx_host_vblank(uint64_t *last_vblank_ns, uint64_t *period_ns) {
+     (void)last_vblank_ns; (void)period_ns;
+     return 0;
+ }
++void psx_host_vblank_set_display_hint(int width, int height, double refresh_hz) {
++    (void)width; (void)height; (void)refresh_hz;
++}
+ #endif
+--- a/runtime/src/gpu_gl_renderer.c
++++ b/runtime/src/gpu_gl_renderer.c
+@@ -10012,7 +10012,17 @@
+ /* The swap: direct, or queued to the present thread (at_ns != 0: an
+  * optional image the present thread shows at that time, see pt_submit_at). */
+ static void gl_present_swap_at(uint64_t at_ns, uint64_t expire_ns) {
+-    if (!s_pt_on) { gl_window_swap(); return; }
++    if (!s_pt_on) {
++        const uint64_t t0 = rt_now_ns();
++        gl_window_swap();
++        /* Under a compositor the swap only queues the image and returns at
++         * once, so its time is where the native image enters the refresh
++         * grid (main.cpp vblank lock). A swap that blocked until a vblank
++         * tells nothing about the pacer's phase: it is not reported, and
++         * with no reports the lock stays off. */
++        if (at_ns == 0 && rt_now_ns() - t0 < 1000000ull) vblank_note_present(1);
++        return;
++    }
+     (void)pt_target_fbo();   /* a frame that never bound 0 still has its slot */
+     void *ready = p_glFenceSync(PT_SYNC_GPU_COMMANDS_COMPLETE, 0);
+     glFlush();
+--- a/runtime/src/main.cpp
++++ b/runtime/src/main.cpp
+@@ -102,6 +102,7 @@
+ #include "frame_pacing.h"
+ #include "present_sync.h"
+ #include "latency_ring.h"
++#include "host_vblank.h"
+ #include "sio.h"
+ #include <recomp_input_effects.h>
+ #include "psx_jogcon_ffb.h"
+@@ -3982,6 +3983,8 @@
+             host_hz = (double)dm.refresh_rate;
+             /* The panel's maximum refresh at this size (VRR targets it). */
+             max_hz = psx_sdl_display_max_refresh(disp_idx);
++            /* Linux: which lit display's vblank grid to read (host_vblank.c). */
++            psx_host_vblank_set_display_hint(dm.w, dm.h, host_hz);
+         }
+     }
+     /* Simulated displays (headless tests): PSX_HOST_REFRESH_HZ and
+@@ -4173,9 +4176,10 @@
+         manual_fast_forward_multiplier(), g_fast_forward_toggle_mode ? 1 : 0, swaps);
+ }
+ 
+-/* Vblank lock (OpenGL with the present thread, compositor timing from
+- * host_vblank.h): when the display refresh is a whole multiple of the guest
+- * rate (120 Hz for NTSC 59.94), pace the guest at exactly that multiple of
++/* Vblank lock (OpenGL, display timing from
++ * host_vblank.h: DWM on Windows, the kernel's DRM vblanks on Linux): when
++ * the display refresh is a whole multiple of the guest rate (120 Hz for
++ * NTSC 59.94), pace the guest at exactly that multiple of
+  * the measured refresh period, and nudge the pacer's deadline so each native
+  * image is swapped at a fixed phase of the refresh (40 % in), clear of the
+  * boundary. Paced at 59.94 Hz on its own clock, the swaps drifted through
+@@ -4186,8 +4190,9 @@
+  * swaps in the wrong refresh with frame interpolation (3.3 % without),
+  * 0.3 % locked. On by default; PSX_VBLANK_LOCK=0 turns it off;
+  * {"cmd":"vblank_lock","mode":0|1} switches it live. Not a multiple, no
+- * compositor timing (Vulkan, SDL renderer, exclusive fullscreen without
+- * DWM) or no present thread: the pacer runs exactly as before. */
++ * display timing (Vulkan, SDL renderer, exclusive fullscreen without DWM,
++ * several lit displays Linux cannot tell apart) or swaps that block until a
++ * vblank without the present thread: the pacer runs exactly as before. */
+ static int g_vblank_lock = -1;   /* -1: not read yet (default on; PSX_VBLANK_LOCK=0 off) */
+ static double s_vbl_saved_period_ms = 0.0;
+ static double s_vbl_applied_period_ms = 0.0;
+@@ -4206,7 +4211,9 @@
+         g_vblank_lock = !(e && e[0] == '0');
+     }
+     uint64_t phase = 0, period = 0, seq = 0;
+-    const int usable = g_vblank_lock > 0 && g_gl_active && g_present_thread &&
++    /* The present thread reports every native swap; without it the direct
++     * swap reports only when it did not block (gl_present_swap_at). */
++    const int usable = g_vblank_lock > 0 && g_gl_active &&
+         g_guest_frame_period_ms > 0.0 &&
+         gl_renderer_native_present_phase(&phase, &period, &seq) && period > 0;
+     int k = 0;

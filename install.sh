@@ -253,6 +253,21 @@ fi
 tools() { if [[ $KIT == 1 ]]; then ( source "$KIT_DIR/env.sh"; "$@" ); else "$@"; fi; }
 
 # --- sources at the pinned revisions, plus this project's patches --------------
+# Undoes the patches an earlier run applied (an update may add or change one),
+# newest first, only those still applied. Succeeds only if that leaves the
+# folder clean; any other change is put back exactly and kept.
+# Desfaz os patches de uma execução anterior; só segue se a pasta ficar limpa.
+unpatch() {   # dir patch...
+    local dir="$1" saved i; shift
+    local list=("$@")
+    saved="$(mktemp)"; git -C "$dir" diff --binary > "$saved"
+    for (( i = ${#list[@]} - 1; i >= 0; i-- )); do
+        git -C "$dir" apply -R --check "$ROOT/${list[i]}" 2>/dev/null && git -C "$dir" apply -R "$ROOT/${list[i]}"
+    done
+    if [[ -z "$(git -C "$dir" status --porcelain --ignore-submodules=all)" ]]; then rm -f "$saved"; return 0; fi
+    git -C "$dir" checkout -q -- . && git -C "$dir" apply "$saved"
+    rm -f "$saved"; return 1
+}
 fetch() {   # dir url patch...
     local dir="$1" url="$2" rev marker; shift 2
     rev="$(awk -v u="$url" '$0 ~ u {getline; print $2; exit}' framework_pins.txt)"
@@ -260,7 +275,8 @@ fetch() {   # dir url patch...
     marker="$ROOT/$dir/.git/bag2-patches"
     local want; want="$rev $(cat "$@" | sha256sum | cut -d' ' -f1)"
     [[ "$(cat "$marker" 2>/dev/null || true)" != "$want" ]] || { t "$dir: ready" "$dir: pronto"; return; }
-    if [[ -d "$dir/.git" && -n "$(git -C "$dir" status --porcelain --ignore-submodules=all)" ]]; then
+    if [[ -d "$dir/.git" && -n "$(git -C "$dir" status --porcelain --ignore-submodules=all)" ]] &&
+       ! { [[ -f "$marker" ]] && unpatch "$dir" "$@"; }; then
         # Never discard someone's edits. / Nunca descarta edições.
         die "$dir has local changes that do not match this version. Move that folder away and run again." \
             "$dir tem mudanças locais diferentes desta versão. Tire essa pasta do lugar e rode de novo."
@@ -274,7 +290,7 @@ fetch() {   # dir url patch...
 }
 step "Downloading PSXRecomp and Recomp UI" "Baixando PSXRecomp e Recomp UI"
 fetch psxrecomp https://github.com/RetroPortingToolKit/psxrecomp \
-    patches/psxrecomp-{ascii-patch,hd-menu-upload,2d-widescreen-art,postfx-lighting,hd-composition-cache,hd-page-priority,couch-launcher,postfx-emitters,render-thread-exit,hd-preload-2gb,hd-gpu-compose}.diff
+    patches/psxrecomp-{ascii-patch,hd-menu-upload,2d-widescreen-art,postfx-lighting,hd-composition-cache,hd-page-priority,couch-launcher,postfx-emitters,render-thread-exit,hd-preload-2gb,hd-gpu-compose,linux-vblank}.diff
 fetch recomp-ui https://github.com/RetroPortingToolKit/recomp-ui patches/recomp-ui-couch-launcher.diff
 bash psxrecomp/tools/ci/vendor_deps.sh psx_libwebp
 
