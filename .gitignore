@@ -107,3 +107,6 @@ assets/remaster/stage_sushi_pages/
 assets/remaster/stage_comet_billboard/*-3CB111394993E113-*.png
 assets/widescreen/*
 !assets/widescreen/scene_outpaint_atlas.png
+
+# Marca do kit de compilação (psxrecomp ensure-toolchain).
+toolchain/

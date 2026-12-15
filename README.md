@@ -22,7 +22,10 @@ code from **your own disc** on your own computer.
   (the `.bin` alone also works, and `.chd` if `chdman` is installed).
   `--disc` accepts the `.cue`, the `.bin` or the `.chd`.
   SHA-1 of the `.bin`: `451e6a20f719c0cb718c1eea3575f7959627a5bb`
-- Internet access, about 5 GB of free space and 8 GB of RAM for the build
+- Internet access (about 800 MB to download, once), about 4 GB of free space
+  and 8 GB of RAM for the build
+- `git`, `curl`, Python 3, ImageMagick and the Liberation Sans font. Bazzite
+  ships all of them; on other distributions the script installs what is missing
 
 You do not need a PlayStation BIOS; the free OpenBIOS is used.
 
@@ -34,24 +37,28 @@ cd bust-a-groove-ultimate
 ./install.sh --disc "/path/to/your/disc.cue"
 ```
 
-The script installs the build tools (it may ask for your password), checks the
-disc, compiles, and installs to `~/.local/share/BustAGroove2`. The game then
-appears in your applications menu. The first build takes a while.
+The script downloads PSXRecomp's prebuilt build kit once (clang, CMake, Ninja,
+SDL3 and Python, kept in `~/.local/share/retcomm`), checks the disc, compiles,
+and installs to `~/.local/share/BustAGroove2`. The game then appears in your
+applications menu. No compilers or libraries are installed on the system, and
+`.bashrc` is left alone.
 
 | Option | Effect |
 | --- | --- |
 | `--steam` | also add a Steam shortcut |
 | `--yes` | ask nothing |
 | `--no-deps` | do not install system packages |
+| `--system-tools` | compilers and SDL3 from system packages instead of the kit (many packages; on Bazzite/SteamOS, inside a Distrobox) |
 | `--dir DIR` | install somewhere else |
 | `--jobs N` | parallel compile jobs; lower it if memory runs out |
 
-Packages are handled on Arch, Fedora, Debian/Ubuntu and their derivatives.
+Missing packages are installed on Arch, Fedora, Debian/Ubuntu and their derivatives.
 
 ### Bazzite and SteamOS (Game Mode)
 
 1. Switch to **Desktop Mode** and open a terminal.
-2. Run the commands above with `--steam`. The system is read-only, so the script
+2. Run the commands above with `--steam`. On Bazzite nothing needs to be
+   installed. If one of the tools above is missing (as on SteamOS), the script
    builds inside a [Distrobox](https://distrobox.it) container.
 3. Go back to **Game Mode**: the game is under Library › Non-Steam.
 
@@ -82,8 +89,8 @@ git pull && ./install.sh          # update
 
 Updating keeps your saves and settings. `--uninstall` removes the game and its
 menu shortcut, then asks whether to also delete your saves, the build files in
-the project folder (several GB), the copy of your disc and the Distrobox
-container. The default answer is no; `--uninstall --yes` asks nothing and only
+the project folder (about 1.3 GB), the copy of your disc, the build kit
+(2.5 GB) and the Distrobox container. The default answer is no; `--uninstall --yes` asks nothing and only
 removes the game. `--purge` deletes all of it without asking. Your original
 disc file is never touched. A Steam shortcut has to be removed in Steam itself.
 

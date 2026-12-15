@@ -22,7 +22,10 @@ disco**, no seu computador.
   (o `.bin` sozinho também serve, e o `.chd` se o `chdman` estiver instalado).
   Pode apontar `--disc` para o `.cue`, o `.bin` ou o `.chd`.
   SHA-1 do `.bin`: `451e6a20f719c0cb718c1eea3575f7959627a5bb`
-- Internet, cerca de 5 GB livres e 8 GB de memória para compilar
+- Internet (cerca de 800 MB para baixar, uma vez só), cerca de 4 GB livres e
+  8 GB de memória para compilar
+- `git`, `curl`, Python 3, ImageMagick e a fonte Liberation Sans. O Bazzite já
+  vem com todos; em outras distros o script instala o que faltar
 
 Não é preciso BIOS do PlayStation; o jogo usa o OpenBIOS, que é livre.
 
@@ -34,25 +37,29 @@ cd bust-a-groove-ultimate
 ./install.sh --disc "/caminho/do/seu/disco.cue"
 ```
 
-O script instala as ferramentas (pode pedir a sua senha), confere o disco, compila
-e instala em `~/.local/share/BustAGroove2`. Depois o jogo aparece no menu de
-aplicativos. A primeira compilação demora.
+O script baixa uma vez o kit de compilação pronto do PSXRecomp (clang, CMake,
+Ninja, SDL3 e Python já compilados, guardado em `~/.local/share/retcomm`), confere
+o disco, compila e instala em `~/.local/share/BustAGroove2`. Depois o jogo
+aparece no menu de aplicativos. Não instala compiladores nem bibliotecas no
+sistema e não mexe no `.bashrc`.
 
 | Opção | O que faz |
 | --- | --- |
 | `--steam` | cria também o atalho na Steam |
 | `--yes` | não faz perguntas |
 | `--no-deps` | não instala pacotes do sistema |
+| `--system-tools` | usa compiladores e SDL3 dos pacotes do sistema em vez do kit (muitos pacotes; no Bazzite/SteamOS, dentro de um Distrobox) |
 | `--dir PASTA` | instala em outro lugar |
 | `--jobs N` | compilações em paralelo; diminua se faltar memória |
 
-Os pacotes são resolvidos no Arch, Fedora, Debian/Ubuntu e derivados.
+Os pacotes que faltarem são instalados no Arch, Fedora, Debian/Ubuntu e derivados.
 
 ### Bazzite e SteamOS (modo jogo)
 
 1. Vá para o **modo desktop** e abra um terminal.
-2. Rode os comandos acima com `--steam`. Como o sistema é somente leitura, o
-   script compila dentro de um contêiner [Distrobox](https://distrobox.it).
+2. Rode os comandos acima com `--steam`. No Bazzite não é preciso instalar
+   nada. Se faltar alguma das ferramentas acima (como no SteamOS), o script
+   compila dentro de um contêiner [Distrobox](https://distrobox.it).
 3. Volte ao **modo jogo**: o jogo está em Biblioteca › Não Steam.
 
 Se o atalho não aparecer, use *Adicionar um jogo não Steam* na Steam e escolha
@@ -82,8 +89,8 @@ git pull && ./install.sh          # atualizar
 
 Atualizar mantém seus saves e ajustes. O `--uninstall` remove o jogo e o atalho
 do menu e depois pergunta se também deve apagar os saves, os arquivos de
-compilação na pasta do projeto (vários GB), a cópia do seu disco e o contêiner
-Distrobox. A resposta padrão é não; `--uninstall --yes` não pergunta nada e só
+compilação na pasta do projeto (cerca de 1,3 GB), a cópia do seu disco, o kit
+de compilação (2,5 GB) e o contêiner Distrobox. A resposta padrão é não; `--uninstall --yes` não pergunta nada e só
 remove o jogo. O `--purge` apaga tudo sem perguntar. O seu arquivo de disco
 original nunca é mexido. Um atalho na Steam precisa ser removido pela Steam.
 

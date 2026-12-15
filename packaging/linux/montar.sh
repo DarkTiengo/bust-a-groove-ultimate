@@ -4,7 +4,7 @@
 set -euo pipefail
 AQUI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 STAGE="$1"; OUT="$2"; NAME=Bust_A_Groove_2_Recompiled
-strip "$STAGE/$NAME"
+"${STRIP:-strip}" "$STAGE/$NAME"
 cp "$AQUI/../icone.png" "$AQUI/iniciar.sh" "$AQUI/desinstalar.sh" "$STAGE/"
 chmod +x "$STAGE/$NAME" "$STAGE/"*.sh
 { cat "$AQUI/instalador.sh"; tar -C "$STAGE" --owner=0 --group=0 -czf - .; } > "$OUT.tmp"

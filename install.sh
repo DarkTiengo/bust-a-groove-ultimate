@@ -8,13 +8,15 @@
 #     --yes       no questions / sem perguntas
 #     --steam     add a Steam shortcut / cria o atalho na Steam
 #     --no-deps   do not install system packages / não instala pacotes do sistema
+#     --system-tools  compilers and SDL3 from system packages instead of the
+#                 prebuilt kit / compiladores e SDL3 do sistema em vez do kit pronto
 #     --dir DIR   install folder / pasta de instalação
 #     --jobs N    parallel compile jobs / compilações em paralelo
 #
 #   ./install.sh --uninstall          remove the game; keeps saves, asks about the rest
 #                                     remove o jogo; mantém os saves, pergunta o resto
-#     --purge     also saves, build files, disc copy and the Distrobox container
-#                 também saves, arquivos de compilação, cópia do disco e o Distrobox
+#     --purge     also saves, build files, disc copy, build kit and Distrobox container
+#                 também saves, arquivos de compilação, cópia do disco, kit e Distrobox
 set -euo pipefail
 ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)"
 cd "$ROOT"
@@ -23,7 +25,7 @@ t() { if [[ $PT == 1 ]]; then printf '%s\n' "$2"; else printf '%s\n' "$1"; fi; }
 step() { printf '\n\033[1m==> %s\033[0m\n' "$(t "$1" "$2")"; }
 die() { printf '\033[31m%s\033[0m\n' "$(t "$1" "$2")" >&2; exit 1; }
 
-DISC=""; YES=0; STEAM=0; DEPS=1; DIR=""; JOBS=""; UNINSTALL=0; PURGE=0
+DISC=""; YES=0; STEAM=0; DEPS=1; DIR=""; JOBS=""; UNINSTALL=0; PURGE=0; KIT=1
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --disc|--dir|--jobs) [[ $# -ge 2 ]] || die "$1 needs a value" "falta o valor de $1"
@@ -32,9 +34,10 @@ while [[ $# -gt 0 ]]; do
         --yes) YES=1 ;;
         --steam) STEAM=1 ;;
         --no-deps) DEPS=0 ;;
+        --system-tools) KIT=0 ;;
         --uninstall) UNINSTALL=1 ;;
         --purge) UNINSTALL=1; PURGE=1 ;;
-        -h|--help) sed -n '2,17p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+        -h|--help) sed -n '2,19p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) die "unknown option: $1" "opção desconhecida: $1" ;;
     esac
     shift
@@ -63,7 +66,7 @@ if [[ $UNINSTALL == 1 ]]; then
         # Only what the game writes there; anything else of yours stays.
         # Só o que o jogo grava lá; qualquer outro arquivo seu fica.
         rm -rf "$GAME/saves" "$GAME/overlay_cache" "$GAME/mods"
-        rm -f "$GAME/settings.toml" "$GAME/settings.novo" "$GAME/psx_crash.txt" "$GAME"/psx_*.json
+        rm -f "$GAME/settings.toml" "$GAME/settings.novo" "$GAME/input.ini" "$GAME/keybinds.ini" "$GAME/psx_crash.txt" "$GAME"/psx_*.json
         if rmdir "$GAME" 2>/dev/null; then t "Saves and settings deleted." "Saves e ajustes apagados."
         else t "Saves deleted; other files of yours in $GAME were kept." "Saves apagados; outros arquivos seus em $GAME foram mantidos."; fi
     elif [[ -d "$GAME" ]]; then
@@ -71,7 +74,7 @@ if [[ $UNINSTALL == 1 ]]; then
     fi
 
     have=()
-    for f in dist disc generated psxrecomp recomp-ui translations/bust2_ptbr_images.toml translations/keyboard_prompts.toml; do
+    for f in dist disc generated psxrecomp recomp-ui toolchain translations/bust2_ptbr_images.toml translations/keyboard_prompts.toml; do
         [[ ! -e "$ROOT/$f" ]] || have+=("$ROOT/$f")
     done
     if (( ${#have[@]} )); then
@@ -87,6 +90,15 @@ if [[ $UNINSTALL == 1 ]]; then
            "Apagar a cópia do seu disco em \"$NAME/\"? (O seu arquivo original não é mexido.)"; then
         rm -rf "${ROOT:?}/$NAME"
         t "Disc copy deleted." "Cópia do disco apagada."
+    fi
+    KITS="$DATA/retcomm/toolchains/cmake-clang-v1"
+    if [[ -d "$KITS" ]]; then
+        size="$(du -sh "$KITS" 2>/dev/null | cut -f1)"
+        if ask "Delete the build kit in $KITS ($size)? Other PSXRecomp games may use it too." \
+               "Apagar o kit de compilação em $KITS ($size)? Outros jogos do PSXRecomp podem usá-lo também."; then
+            rm -rf "$KITS"; rmdir -p "$DATA/retcomm/toolchains" 2>/dev/null || true
+            t "Build kit deleted." "Kit de compilação apagado."
+        fi
     fi
     if command -v distrobox >/dev/null && distrobox list --no-color 2>/dev/null | grep -qw bag2-build &&
        ask "Delete the Distrobox container 'bag2-build' used to compile?" "Apagar o contêiner Distrobox 'bag2-build' usado na compilação?"; then
@@ -117,17 +129,37 @@ fi
 [[ -z "$DISC" || -f "$DISC" ]] || die "File not found: $DISC" "Arquivo não encontrado: $DISC"
 case "${DISC,,}" in ""|*.cue|*.bin|*.chd) ;; *) die "Give the .cue, .bin or .chd file." "Aponte o arquivo .cue, .bin ou .chd." ;; esac
 
-# --- immutable systems: build inside a Distrobox ------------------------------
-if [[ $DEPS == 1 && ! -f /run/.containerenv && ! -f /.dockerenv ]] &&
-   { [[ -e /run/ostree-booted ]] || command -v steamos-readonly >/dev/null; }; then
+# --- build tools ----------------------------------------------------------------
+# Default: the prebuilt PSXRecomp kit (clang, cmake, ninja, SDL3, zlib, Python),
+# so the system only needs git, curl, Python 3, ImageMagick and Liberation Sans.
+# Padrão: o kit pronto do PSXRecomp; o sistema só precisa de git, curl, Python 3,
+# ImageMagick e da fonte Liberation Sans.
+KIT_VER=1.0.14
+KIT_SHA256=597c8d343a3cf02ba6f6b2ae7cf6fe2fef125dde8feff62a144e8dd3da3d484e
+KIT_URL="https://github.com/RetroPortingToolKit/RetroPorting-Toolchains/releases/download/v$KIT_VER/cmake-clang-v1-linux-x64.zip"
+KIT_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/retcomm/toolchains/cmake-clang-v1/$KIT_VER"
+host_ready() {   # what the kit does not bring / o que o kit não traz
+    local c
+    for c in git curl python3; do command -v "$c" >/dev/null || return 1; done
+    command -v magick >/dev/null || command -v convert >/dev/null || return 1
+    { fc-list 2>/dev/null | grep -q 'LiberationSans-Bold'; } ||
+        [[ -n "$(find /usr/share/fonts -name LiberationSans-Bold.ttf -print -quit 2>/dev/null)" ]]
+}
+IMMUTABLE=0
+if [[ ! -f /run/.containerenv && ! -f /.dockerenv ]] &&
+   { [[ -e /run/ostree-booted ]] || command -v steamos-readonly >/dev/null; }; then IMMUTABLE=1; fi
+
+# --- read-only systems missing tools: build inside a Distrobox --------------------
+if [[ $DEPS == 1 && $IMMUTABLE == 1 ]] && { [[ $KIT == 0 ]] || ! host_ready; }; then
     command -v distrobox >/dev/null ||
-        die "This system is read-only and Distrobox was not found. Install it, or use --no-deps inside your own container." \
-            "Este sistema é somente leitura e não achei o Distrobox. Instale-o, ou use --no-deps no seu próprio contêiner."
+        die "This system is read-only and lacks git, curl, Python 3, ImageMagick or Liberation Sans, and Distrobox was not found. Install it, or use --no-deps inside your own container." \
+            "Este sistema é somente leitura, falta git, curl, Python 3, ImageMagick ou a fonte Liberation Sans, e não achei o Distrobox. Instale-o, ou use --no-deps no seu próprio contêiner."
     step "Read-only system: building in the Distrobox container 'bag2-build'" "Sistema somente leitura: compilando no contêiner Distrobox 'bag2-build'"
     distrobox list --no-color 2>/dev/null | grep -qw bag2-build ||
         distrobox create --yes --name bag2-build --image registry.fedoraproject.org/fedora:42
+    extra=(); [[ $KIT == 1 ]] || extra+=(--system-tools)
     distrobox enter bag2-build -- env LANG="${LANG:-C.UTF-8}" BAG2_PACKAGE_ONLY=1 "$ROOT/install.sh" \
-        --yes --jobs "$JOBS" ${DISC:+--disc "$DISC"}
+        --yes --jobs "$JOBS" ${DISC:+--disc "$DISC"} "${extra[@]}"
     BUILT=1
 fi
 
@@ -142,9 +174,46 @@ install_game() {
 if [[ "${BUILT:-0}" == 1 ]]; then install_game; exit 0; fi
 
 # --- packages -----------------------------------------------------------------
-if [[ $DEPS == 1 ]]; then
+SUDO=(); [[ $EUID == 0 ]] || SUDO=(sudo)
+if [[ $KIT == 1 ]]; then
+    if [[ $DEPS == 1 ]] && ! host_ready; then
+        step "A few system packages (may ask for your password)" "Alguns pacotes do sistema (pode pedir a sua senha)"
+        if command -v pacman >/dev/null; then
+            "${SUDO[@]}" pacman -S --needed --noconfirm git curl python imagemagick ttf-liberation
+        elif command -v dnf >/dev/null; then
+            "${SUDO[@]}" dnf install -y git curl python3 ImageMagick liberation-sans-fonts
+        elif command -v apt-get >/dev/null; then
+            "${SUDO[@]}" apt-get update
+            "${SUDO[@]}" env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+                git curl python3 ca-certificates imagemagick fonts-liberation
+        else
+            die "Unknown package manager. Install git, curl, Python 3, ImageMagick and Liberation Sans, then use --no-deps." \
+                "Gerenciador de pacotes desconhecido. Instale git, curl, Python 3, ImageMagick e a fonte Liberation Sans e use --no-deps."
+        fi
+    fi
+    host_ready || die "Missing one of: git, curl, python3, ImageMagick, Liberation Sans font." \
+                      "Falta um destes: git, curl, python3, ImageMagick, fonte Liberation Sans."
+    if [[ ! -x "$KIT_DIR/bin/clang" || ! -f "$KIT_DIR/retcomm-toolchain.json" ]]; then
+        step "Downloading the build kit (about 800 MB, only once)" "Baixando o kit de compilação (cerca de 800 MB, só uma vez)"
+        mkdir -p "$(dirname "$KIT_DIR")"; zip="$KIT_DIR.zip.part"
+        curl -fL --retry 3 -C - --progress-bar -o "$zip" "$KIT_URL"
+        echo "$KIT_SHA256  $zip" | sha256sum -c --status ||
+            { rm -f "$zip"; die "The build kit download is damaged. Run again." "O download do kit veio corrompido. Rode de novo."; }
+        rm -rf "$KIT_DIR.tmp"
+        python3 -I - "$zip" "$KIT_DIR.tmp" <<'PY'
+import os, sys, zipfile
+with zipfile.ZipFile(sys.argv[1]) as z:
+    for info in z.infolist():
+        path = z.extract(info, sys.argv[2])
+        mode = (info.external_attr >> 16) & 0o777
+        if mode and not info.is_dir():
+            os.chmod(path, mode)
+PY
+        rm -rf "$KIT_DIR"; mv "$KIT_DIR.tmp" "$KIT_DIR"; rm -f "$zip"
+    fi
+    "$KIT_DIR/bin/clang" --version >/dev/null || die "The build kit does not run on this system." "O kit de compilação não roda neste sistema."
+elif [[ $DEPS == 1 ]]; then
     step "System packages (may ask for your password)" "Pacotes do sistema (pode pedir a sua senha)"
-    SUDO=(); [[ $EUID == 0 ]] || SUDO=(sudo)
     if command -v pacman >/dev/null; then
         PKGS=(base-devel clang cmake ninja git python curl pkgconf zlib imagemagick librsvg ttf-liberation
               libglvnd mesa libx11 libxext libxrandr libxcursor libxfixes libxi libxss libxtst libxkbcommon
@@ -173,10 +242,15 @@ if [[ $DEPS == 1 ]]; then
             "Gerenciador de pacotes desconhecido. Instale os pacotes listados neste script e use --no-deps."
     fi
 fi
-for c in git cmake ninja python3 curl clang clang++ strip; do
-    command -v "$c" >/dev/null || die "Missing program: $c" "Falta o programa: $c"
-done
-command -v magick >/dev/null || command -v convert >/dev/null || die "Missing program: ImageMagick" "Falta o programa: ImageMagick"
+if [[ $KIT == 0 ]]; then
+    for c in git cmake ninja python3 curl clang clang++ strip; do
+        command -v "$c" >/dev/null || die "Missing program: $c" "Falta o programa: $c"
+    done
+    command -v magick >/dev/null || command -v convert >/dev/null || die "Missing program: ImageMagick" "Falta o programa: ImageMagick"
+fi
+# Runs a command with the kit's tools first on PATH (or as is, with --system-tools).
+# Roda um comando com as ferramentas do kit (ou do sistema, com --system-tools).
+tools() { if [[ $KIT == 1 ]]; then ( source "$KIT_DIR/env.sh"; "$@" ); else "$@"; fi; }
 
 # --- sources at the pinned revisions, plus this project's patches --------------
 fetch() {   # dir url patch...
@@ -227,18 +301,34 @@ if [[ ! -f "$LOCAL" ]]; then
     mkdir -p "$ROOT/$NAME"; mv "$TMP/$NAME.bin" "$TMP/$NAME.cue" "$ROOT/$NAME/"
 fi
 step "Recompiling the game code" "Recompilando o código do jogo"
-CMAKE_BUILD_PARALLEL_LEVEL="$JOBS" python3 psxrecomp/psxrecomp_cli.py generate --config game.toml \
+CMAKE_BUILD_PARALLEL_LEVEL="$JOBS" tools python3 psxrecomp/psxrecomp_cli.py generate --config game.toml \
     --project-root . --disc "$LOCAL" --no-toolchain-download
+rm -rf "$ROOT/toolchain"    # stamp psxrecomp leaves behind / marca que o psxrecomp deixa
 python3 tools/translate_images.py
 python3 tools/keyboard_prompts.py
 
 # --- build --------------------------------------------------------------------
-BUILD="$ROOT/dist/build-local"; STAGE="$ROOT/dist/stage-local"; PACK="$ROOT/dist/pack-local/SLUS-01159"
+STAGE="$ROOT/dist/stage-local"; PACK="$ROOT/dist/pack-local/SLUS-01159"
 EXE=Bust_A_Groove_2_Recompiled
 step "Compiling ($JOBS jobs; this takes a while)" "Compilando ($JOBS por vez; demora um pouco)"
-cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
-    -DPSXRECOMP_BIOS_STEMS=OpenBIOS -DPSX_SDL3_FETCH=ON -DBUILD_TESTING=OFF
-nice cmake --build "$BUILD" -j "$JOBS"
+if [[ $KIT == 1 ]]; then
+    # SDL3 and zlib come built in the kit. OpenSSL is optional (file hashes have a
+    # portable fallback) and the system's cannot be used with the kit's sysroot.
+    # SDL3 e zlib vêm prontas no kit. O OpenSSL é opcional e o do sistema não
+    # serve com o sysroot do kit.
+    BUILD="$ROOT/dist/build-kit"
+    tools cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release \
+        -DCMAKE_C_COMPILER="$KIT_DIR/bin/clang" -DCMAKE_CXX_COMPILER="$KIT_DIR/bin/clang++" \
+        -DCMAKE_SYSROOT="$KIT_DIR/sysroot" -DSDL3_DIR="$KIT_DIR/deps/lib/cmake/SDL3" -DZLIB_ROOT="$KIT_DIR/deps" \
+        -DPSX_SDL3_FETCH=OFF -DCMAKE_DISABLE_FIND_PACKAGE_OpenSSL=ON \
+        -DPSXRECOMP_BIOS_STEMS=OpenBIOS -DBUILD_TESTING=OFF
+    export STRIP="$KIT_DIR/bin/llvm-strip"
+else
+    BUILD="$ROOT/dist/build-local"
+    cmake -S . -B "$BUILD" -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=clang -DCMAKE_CXX_COMPILER=clang++ \
+        -DPSXRECOMP_BIOS_STEMS=OpenBIOS -DPSX_SDL3_FETCH=ON -DBUILD_TESTING=OFF
+fi
+tools nice cmake --build "$BUILD" -j "$JOBS"
 
 step "Packaging" "Empacotando"
 REPL="$ROOT/build-release/mods/texture-packs/SLUS-01159/replacements"
